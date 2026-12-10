@@ -20,7 +20,7 @@ canvas#jogo{position:fixed;inset:0;display:block}
 #armas{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);display:flex;gap:6px}
 .slot{pointer-events:auto;background:#0008;border:2px solid #fff4;border-radius:8px;padding:3px 8px;min-width:96px;text-align:center;font-size:11px;font-weight:700}
 .slot.ativo{border-color:#ffd43b;background:#5a4300aa}
-#mira{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px #000}
+#mira{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px;pointer-events:none;opacity:.95;filter:drop-shadow(0 1px 2px #000);background:linear-gradient(#fff,#fff) center top/2px 8px no-repeat,linear-gradient(#fff,#fff) center bottom/2px 8px no-repeat,linear-gradient(#fff,#fff) left center/8px 2px no-repeat,linear-gradient(#fff,#fff) right center/8px 2px no-repeat;transition:transform .1s,filter .1s}
 #marca{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:34px;font-weight:300;opacity:0}
 #capa{position:absolute;left:50%;top:28%;transform:translate(-50%,-50%);font-size:44px;font-weight:900;font-style:italic;color:#ff2d2d;-webkit-text-stroke:1px #fff;opacity:0}
 .dano{position:absolute;font-weight:900;font-size:18px;transform:translate(-50%,-50%)}
@@ -148,7 +148,7 @@ body.edit :is(#joy,.bt,#mini,#info,#vida,#armas){outline:2px dashed #fde047}
 }
 
 #capa{text-shadow:0 0 18px #f00,0 4px 0 #7a0000;line-height:.9;text-align:center}#capa b{display:block;font-size:.9em;font-style:normal}
-#mira.trava{background:#ff2020;transform:scale(2.4);box-shadow:0 0 0 1px #fff,0 0 12px 4px #f00}
+#mira.trava{filter:drop-shadow(0 0 5px #ffd43b);transform:scale(1.18);background:linear-gradient(#ffd43b,#ffd43b) center top/2px 8px no-repeat,linear-gradient(#ffd43b,#ffd43b) center bottom/2px 8px no-repeat,linear-gradient(#ffd43b,#ffd43b) left center/8px 2px no-repeat,linear-gradient(#ffd43b,#ffd43b) right center/8px 2px no-repeat}
 #puxBar{position:absolute;left:calc(50% + 22px);top:calc(50% - 30px);width:5px;height:60px;background:#0007;border-radius:3px;overflow:hidden;display:flex;align-items:flex-end;opacity:0}
 #puxBar i{display:block;width:100%;background:linear-gradient(0deg,#ffd43b,#ff2d2d)}
 #lojaGrade{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;width:min(560px,94vw)}
@@ -220,7 +220,7 @@ body.edit :is(#joy,.bt,#mini,#info,#vida,#armas){outline:2px dashed #fde047}
     <div class="uqOwnerTop"><div><h2>👑 Administração do Última Queda</h2><div style="font-size:12px;color:#b7cce5">Acesso restrito à conta proprietária</div></div><div><button class="alt" id="uqOwnerRefresh">Atualizar</button><button class="alt" id="uqOwnerClose">Fechar</button></div></div>
     <div id="uqOwnerStatus" role="status"></div>
     <div id="uqOwnerStats" style="font-size:13px;color:#d6e4f7;margin:6px 0 12px"></div>
-    <section style="padding:12px;border:1px solid #ffd43b55;border-radius:12px;margin:12px 0"><strong>🎯 Calibração manual da mira online</strong><p style="font-size:12px;color:#c6d8ed">Somente Cirilo. Ajusta a velocidade do movimento que você controla nas partidas online. Não trava em jogadores, não altera dano, precisão ou hitboxes e fica desativada no treinamento.</p><label for="uqOwnerSens" style="display:block;margin-top:8px">Sensibilidade exclusiva: <b id="uqOwnerSensValue">100%</b></label><input id="uqOwnerSens" type="range" min="70" max="150" step="5" value="100" style="width:100%"><span id="uqOwnerAimStatus" style="font-size:12px">Ativa apenas nas partidas online</span></section>
+    <section style="padding:12px;border:1px solid #ffd43b55;border-radius:12px;margin:12px 0"><strong>🎯 Mira especial do Cirilo</strong><p style="font-size:12px;color:#c6d8ed">Disponível somente para a conta proprietária durante partidas online. Não funciona no treinamento. A mira procura jogadores visíveis dentro do cone configurado.</p><label style="display:flex;align-items:center;gap:8px;margin:10px 0"><input id="uqOwnerAim" type="checkbox" style="width:auto"><b>Ativar assistência de mira</b></label><label for="uqOwnerAimMode" style="display:block">Modo</label><select id="uqOwnerAimMode" style="width:100%;padding:8px;border-radius:8px;background:#07111f;color:#fff"><option value="lock">Grudar na cabeça</option><option value="soft">Suave</option></select><label for="uqOwnerAimFov" style="display:block;margin-top:8px">Cone de captura: <b id="uqOwnerAimFovValue">20°</b></label><input id="uqOwnerAimFov" type="range" min="5" max="45" value="20" style="width:100%"><label for="uqOwnerAimStrength" style="display:block;margin-top:8px">Suavidade: <b id="uqOwnerAimStrengthValue">25%</b></label><input id="uqOwnerAimStrength" type="range" min="5" max="60" value="25" style="width:100%"><label for="uqOwnerSens" style="display:block;margin-top:8px">Sensibilidade manual: <b id="uqOwnerSensValue">100%</b></label><input id="uqOwnerSens" type="range" min="70" max="150" step="5" value="100" style="width:100%"><span id="uqOwnerAimStatus" style="font-size:12px">Desativada até entrar em uma partida online.</span></section>
     <div id="uqOwnerPlayers"></div>
   </div>
 </div>
@@ -360,7 +360,7 @@ const NOMES = ['Brasa','Tuco','Faísca','Gume','Nanquim','Piaba','Trovão','Jil�
 const FASES = [[40,32,140,2],[30,26,80,3],[25,22,40,5],[18,20,18,8],[14,22,0,12]];
 
 /* ===== Configurações salvas ===== */
-const cfg = {skinsArma:{}, volume:70, sens:100, musica:true, sons:true, dif:'auto', clima:'auto', jog:30, nome:'', hud:{}, hudEsc:100, hudOp:100, roupa:0, cabelo:0, estilo:0, olhos:0, boca:0, traje:0, pq:0, prancha:0, hab:0, tr:0, ajuda:false, armas:0, gelo:0, granada:0, sensDono:100};
+const cfg = {skinsArma:{}, volume:70, sens:100, musica:true, sons:true, dif:'auto', clima:'auto', jog:30, nome:'', hud:{}, hudEsc:100, hudOp:100, roupa:0, cabelo:0, estilo:0, olhos:0, boca:0, traje:0, pq:0, prancha:0, hab:0, tr:0, ajuda:false, armas:0, gelo:0, granada:0, sensDono:100, aimDono:false, aimModo:'lock', aimFov:20, aimForca:25};
 // dificuldade dos bots e clima do mapa
 const DIFS = {facil:{nome:'Fácil',erro:1.8,dano:.4,reacao:1.6,cab:.03}, normal:{nome:'Normal',erro:1,dano:.55,reacao:1,cab:.07}, dificil:{nome:'Difícil',erro:.55,dano:.8,reacao:.6,cab:.13}};
 const CLIMAS = {dia:{nome:'Dia',ceu:0x8ecae6,hemi:.85,sol:.65,solCor:0xfff0cc,far:300}, tarde:{nome:'Entardecer',ceu:0xf4a261,hemi:.7,sol:.7,solCor:0xff9f43,far:260}, noite:{nome:'Noite',ceu:0x0b1530,hemi:.4,sol:.2,solCor:0x8aa5ff,far:180}};
@@ -770,7 +770,7 @@ function aplicarVolume(){
   $('bMusica').textContent = 'Música: ' + (cfg.musica ? 'ligada' : 'desligada');
   $('bSons').textContent = 'Sons: ' + (cfg.sons ? 'ligados' : 'desligados');
   $('bDif').textContent = 'Bots: ' + (cfg.dif === 'auto' ? 'Auto (' + DIF().nome + ')' : DIF().nome);
-  $('bAjuda').textContent = 'Auxílio de mira: exclusivo do ADM no treino';
+  $('bAjuda').textContent = 'Mira especial: configure no painel ADM';
   $('bClima').textContent = 'Clima: ' + (cfg.clima === 'auto' ? 'Sorteado por partida' : (CLIMAS[cfg.clima] || CLIMAS.dia).nome);
   if (!ac) return;
   gMestre.gain.value = cfg.volume/100;
@@ -1360,6 +1360,34 @@ function temVisao(a,b){
   return raioMundo(o,d,dist) >= dist - .3;
 }
 
+// Assistência exclusiva do proprietário: só considera jogadores remotos visíveis.
+function aplicarAssistenciaDono(dt){
+  if (!cfg.aimDono || modoTreino || !net || !window.UQAuth || !window.UQAuth.isOwner() || estado!=='jogando' || !(mirando || fogo || gatilho)) return;
+  const origem = olho(jogador); origem.y += .05;
+  const cp = Math.cos(jogador.pitch);
+  const frente = new THREE.Vector3(-Math.sin(jogador.yaw)*cp, Math.sin(jogador.pitch), -Math.cos(jogador.yaw)*cp).normalize();
+  const limiteAng = limitar(Number(cfg.aimFov)||20,5,45)*Math.PI/180;
+  let alvo=null, melhor=limiteAng, direcao=null;
+  for(const c of chars){
+    if(!c.remoto || !c.vivo) continue;
+    const cabeca = new THREE.Vector3(c.pos.x,c.pos.y+1.66-(c.agachado?.5:0),c.pos.z);
+    const v = cabeca.clone().sub(origem), dist=v.length();
+    if(dist>60 || dist<1) continue;
+    v.normalize(); const ang=frente.angleTo(v);
+    if(ang>=melhor) continue;
+    if(raioMundo(origem,v,dist)<dist-.25) continue;
+    melhor=ang; alvo=c; direcao=v;
+  }
+  const mr=$('mira');
+  if(!alvo || !direcao){mr.classList.remove('trava');return;}
+  mr.classList.add('trava');
+  const yawAlvo=Math.atan2(-direcao.x,-direcao.z), pitchAlvo=Math.asin(limitar(direcao.y,-1,1));
+  let dy=yawAlvo-jogador.yaw; dy=Math.atan2(Math.sin(dy),Math.cos(dy));
+  const k=cfg.aimModo==='lock'?1:1-Math.pow(1-limitar(Number(cfg.aimForca)||25,5,60)/100,dt*60);
+  jogador.yaw+=dy*k; jogador.pitch=limitar(jogador.pitch+(pitchAlvo-jogador.pitch)*k,-1.3,1.3);
+  camera.rotation.set(jogador.pitch,jogador.yaw,0); camera.updateMatrixWorld();
+}
+
 /* ===== Efeitos ===== */
 let tracos = [];
 function tracar(a,b,cor = 0xffe066){
@@ -1937,6 +1965,7 @@ function atualizarJogador(dt){
   mover(c, mx, mz, dt);
   coletar(c);
   ajudaMira(dt);
+  if(c===jogador) aplicarAssistenciaDono(dt);
   const arma = armaDe(c);
   if (fogo || gatilho) {
     if (!arma) { if (gatilho) aviso('Você está sem arma. Procure no chão!'); }
@@ -2542,7 +2571,7 @@ $('bDif').onclick = () => { const l = ['auto', ...Object.keys(DIFS)]; cfg.dif = 
 const jogUI = () => { $('bJog').textContent = 'Jogadores (solo): ' + cfg.jog; $('nSalt').textContent = cfg.jog + ' saltam. Só 1 fica de pé.'; };
 $('bJog').onclick = () => { cfg.jog = cfg.jog === 12 ? 20 : cfg.jog === 20 ? 30 : 12; jogUI(); salvar(); };
 jogUI();
-$('bAjuda').onclick = () => { aviso('O auxílio especial é controlado pelo painel ADM e só funciona no treinamento.'); };
+$('bAjuda').onclick = () => { aviso('A mira especial do Cirilo é configurada no painel ADM e só funciona online.'); };
 $('bClima').onclick = () => { const l = ['auto', ...Object.keys(CLIMAS)]; cfg.clima = l[(l.indexOf(cfg.clima)+1) % l.length]; aplicarClima(); aplicarVolume(); salvar(); };
 aplicarVolume();
 // áudio só começa depois do primeiro toque
@@ -2638,7 +2667,7 @@ requestAnimationFrame(quadro);
     if (launcher) launcher.style.display = currentRole === 'owner' ? 'block' : 'none';
     const claimButton = $a('uqOwnerClaim');
     if (claimButton) claimButton.style.display = currentRole !== 'owner' && player && String(player.username || '').toLowerCase() === 'cirilo' ? 'block' : 'none';
-    if (currentRole === 'owner') { const sl=$a('uqOwnerSens'), val=$a('uqOwnerSensValue'); if(sl)sl.value=String(Math.max(70,Math.min(150,Number(cfg.sensDono)||100))); if(val)val.textContent=(sl?sl.value:(Number(cfg.sensDono)||100))+'%'; }
+    if (currentRole === 'owner') { const sl=$a('uqOwnerSens'), val=$a('uqOwnerSensValue'); if(sl)sl.value=String(Math.max(70,Math.min(150,Number(cfg.sensDono)||100))); if(val)val.textContent=(sl?sl.value:(Number(cfg.sensDono)||100))+'%'; const on=$a('uqOwnerAim'), mode=$a('uqOwnerAimMode'), fov=$a('uqOwnerAimFov'), strength=$a('uqOwnerAimStrength'); if(on)on.checked=!!cfg.aimDono; if(mode)mode.value=cfg.aimModo||'lock'; if(fov)fov.value=String(cfg.aimFov||20); if(strength)strength.value=String(cfg.aimForca||25); if($a('uqOwnerAimFovValue'))$a('uqOwnerAimFovValue').textContent=(fov?fov.value:20)+'°'; if($a('uqOwnerAimStrengthValue'))$a('uqOwnerAimStrengthValue').textContent=(strength?strength.value:25)+'%'; }
     if (currentRole === 'owner' && typeof prog !== 'undefined') {
       prog.moedas = 999999999;
       try {
@@ -2714,6 +2743,10 @@ requestAnimationFrame(quadro);
   $a('uqOwnerClose').addEventListener('click', () => { $a('uqOwnerPanel').style.display = 'none'; });
   $a('uqOwnerRefresh').addEventListener('click', loadOwnerPlayers);
   $a('uqOwnerSens').addEventListener('input', e => { if(currentRole!=='owner') return; cfg.sensDono=Math.max(70,Math.min(150,Number(e.target.value)||100)); $a('uqOwnerSensValue').textContent=cfg.sensDono+'%'; salvar(); });
+  $a('uqOwnerAim').addEventListener('change', e => { if(currentRole!=='owner') return; cfg.aimDono=!!e.target.checked; salvar(); $a('uqOwnerAimStatus').textContent=cfg.aimDono?'Armada: só atua ao mirar ou atirar em partida online.':'Assistência desativada.'; });
+  $a('uqOwnerAimMode').addEventListener('change', e => { if(currentRole!=='owner') return; cfg.aimModo=e.target.value==='soft'?'soft':'lock'; salvar(); });
+  $a('uqOwnerAimFov').addEventListener('input', e => { if(currentRole!=='owner') return; cfg.aimFov=limitar(Number(e.target.value)||20,5,45); $a('uqOwnerAimFovValue').textContent=cfg.aimFov+'°'; salvar(); });
+  $a('uqOwnerAimStrength').addEventListener('input', e => { if(currentRole!=='owner') return; cfg.aimForca=limitar(Number(e.target.value)||25,5,60); $a('uqOwnerAimStrengthValue').textContent=cfg.aimForca+'%'; salvar(); });
 
   function message(text, error=false) {
     $a('uqAuthMsg').textContent = text;
