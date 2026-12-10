@@ -6,7 +6,7 @@ VARIAVEIS DO RENDER
 Mantenha DATABASE_URL e JWT_SECRET. Depois de enviar este codigo, adicione OWNER_USERNAME=Cirilo e OWNER_SETUP_KEY com uma chave longa e aleatoria. A chave deve ficar apenas nas variaveis do Render, nunca no GitHub ou em mensagens.
 
 PRIMEIRO ACESSO DO PROPRIETARIO
-Apos o deploy, abra o jogo, selecione Criar conta, use Cirilo e abra Configuracao inicial do dono para informar OWNER_SETUP_KEY. Depois de criar a conta, remova OWNER_SETUP_KEY do Render. Mantenha OWNER_USERNAME, DATABASE_URL e JWT_SECRET.
+Apos o deploy, abra o jogo, entre na conta Cirilo que ja existe e abra Configuracao inicial do dono para informar OWNER_SETUP_KEY. A chave promove a conta existente, sem criar outra e sem apagar o progresso. Depois de promover a conta existente, remova OWNER_SETUP_KEY do Render. Mantenha OWNER_USERNAME, DATABASE_URL e JWT_SECRET.
 
 SAUDE DO SERVICO
 O endpoint /health testa a conexao com o PostgreSQL. Ele retorna status de erro se o banco nao estiver acessivel.

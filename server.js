@@ -9,6 +9,7 @@ const app = express();
 const server = http.createServer(app);
 const PORT = process.env.PORT || 3000;
 const JWT_SECRET = process.env.JWT_SECRET;
+const OWNER_USERNAME = String(process.env.OWNER_USERNAME || 'Cirilo').trim().toLowerCase();
 const pool = process.env.DATABASE_URL ? new Pool({
   connectionString: process.env.DATABASE_URL,
   ssl: process.env.PGSSL === 'true' ? { rejectUnauthorized: false } : undefined,
@@ -35,27 +36,39 @@ async function initDatabase() {
     password_hash TEXT NOT NULL,
     role VARCHAR(12) NOT NULL DEFAULT 'player' CHECK (role IN ('player','owner')),
     game_data JSONB NOT NULL DEFAULT '{}'::jsonb,
+    is_banned BOOLEAN NOT NULL DEFAULT FALSE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   )`);
+  await pool.query('ALTER TABLE players ADD COLUMN IF NOT EXISTS is_banned BOOLEAN NOT NULL DEFAULT FALSE');
+  await pool.query("CREATE UNIQUE INDEX IF NOT EXISTS players_single_owner ON players (role) WHERE role = 'owner'");
 }
 
 function issueToken(player) {
-  return jwt.sign({ sub: String(player.id), username: player.username, role: player.role }, JWT_SECRET, { expiresIn: '7d' });
+  return jwt.sign({ sub: String(player.id) }, JWT_SECRET, { expiresIn: '7d' });
 }
-function auth(req, res, next) {
-  const header = req.headers.authorization || '';
-  const token = header.startsWith('Bearer ') ? header.slice(7) : '';
+
+async function auth(req, res, next) {
   try {
-    if (!token) throw new Error('missing');
-    req.user = jwt.verify(token, JWT_SECRET);
+    const header = req.headers.authorization || '';
+    const token = header.startsWith('Bearer ') ? header.slice(7) : '';
+    if (!token) return res.status(401).json({ error: 'Entre na sua conta para continuar.' });
+    const decoded = jwt.verify(token, JWT_SECRET);
+    const result = await pool.query('SELECT id, username, role, is_banned FROM players WHERE id = $1', [decoded.sub]);
+    const player = result.rows[0];
+    if (!player || player.is_banned) return res.status(401).json({ error: 'Sessão inválida ou conta indisponível.' });
+    req.user = { id: String(player.id), username: player.username, role: player.role };
     next();
   } catch (_e) {
     res.status(401).json({ error: 'Sessão inválida ou expirada. Entre novamente.' });
   }
 }
 
-// Limite simples por IP para dificultar tentativas automatizadas de senha.
+function ownerOnly(req, res, next) {
+  if (!req.user || req.user.role !== 'owner') return res.status(403).json({ error: 'Acesso permitido somente à conta do proprietário.' });
+  next();
+}
+
 const attempts = new Map();
 function authRateLimit(req, res, next) {
   const key = req.ip;
@@ -68,7 +81,13 @@ function authRateLimit(req, res, next) {
   next();
 }
 
-app.get('/health', (_req, res) => res.status(200).json({ ok: true, game: 'Ultima Queda', database: Boolean(pool) }));
+app.get('/health', async (_req, res) => {
+  let database = false;
+  if (pool) {
+    try { await pool.query('SELECT 1'); database = true; } catch (_e) {}
+  }
+  res.status(database ? 200 : 503).json({ ok: database, game: 'Ultima Queda', database });
+});
 
 app.post('/api/auth/register', requireDatabase, authRateLimit, async (req, res) => {
   try {
@@ -79,11 +98,13 @@ app.post('/api/auth/register', requireDatabase, authRateLimit, async (req, res) 
     if (Buffer.byteLength(password, 'utf8') < 8 || Buffer.byteLength(password, 'utf8') > 72) return res.status(400).json({ error: 'A senha precisa ter entre 8 e 72 bytes.' });
 
     let role = 'player';
-    const ownerUsername = String(process.env.OWNER_USERNAME || '').trim().toLowerCase();
-    const ownerKey = String(process.env.OWNER_SETUP_KEY || '');
-    if (ownerUsername && username.toLowerCase() === ownerUsername && ownerKey && setupKey && setupKey === ownerKey) {
+    if (username.toLowerCase() === OWNER_USERNAME) {
+      const ownerKey = String(process.env.OWNER_SETUP_KEY || '');
+      if (!ownerKey) return res.status(503).json({ error: 'A configuração inicial do proprietário ainda não foi ativada.' });
+      if (!setupKey || setupKey !== ownerKey) return res.status(403).json({ error: 'Código de configuração do proprietário inválido.' });
       const existingOwner = await pool.query("SELECT id FROM players WHERE role = 'owner' LIMIT 1");
-      if (existingOwner.rowCount === 0) role = 'owner';
+      if (existingOwner.rowCount > 0) return res.status(409).json({ error: 'A conta do proprietário já foi configurada.' });
+      role = 'owner';
     }
     const passwordHash = await bcrypt.hash(password, 12);
     const result = await pool.query(
@@ -93,7 +114,7 @@ app.post('/api/auth/register', requireDatabase, authRateLimit, async (req, res) 
     const player = result.rows[0];
     return res.status(201).json({ token: issueToken(player), player: { username: player.username, role: player.role }, gameData: player.game_data });
   } catch (error) {
-    if (error.code === '23505') return res.status(409).json({ error: 'Esse nome de usuário já está em uso.' });
+    if (error.code === '23505') return res.status(409).json({ error: 'Esse nome de usuário já está em uso ou o proprietário já foi configurado.' });
     console.error('register error:', error.message);
     return res.status(500).json({ error: 'Não foi possível criar a conta agora.' });
   }
@@ -103,9 +124,25 @@ app.post('/api/auth/login', requireDatabase, authRateLimit, async (req, res) => 
   try {
     const username = String(req.body.username || '').trim().toLowerCase();
     const password = String(req.body.password || '');
-    const result = await pool.query('SELECT id, username, password_hash, role, game_data FROM players WHERE username_norm = $1', [username]);
+    const result = await pool.query('SELECT id, username, password_hash, role, game_data, is_banned FROM players WHERE username_norm = $1', [username]);
     const player = result.rows[0];
     if (!player || !(await bcrypt.compare(password, player.password_hash))) return res.status(401).json({ error: 'Nome de usuário ou senha incorretos.' });
+    if (player.is_banned) return res.status(403).json({ error: 'Esta conta está temporariamente bloqueada.' });
+
+    // Permite reivindicar a conta existente do proprietário sem criar outra conta.
+    // A senha da conta e a chave privada do Render são exigidas; a promoção é feita no banco.
+    const setupKey = String(req.body.ownerSetupKey || '');
+    if (setupKey && player.role !== 'owner' && username === OWNER_USERNAME) {
+      const ownerKey = String(process.env.OWNER_SETUP_KEY || '');
+      if (!ownerKey) return res.status(503).json({ error: 'A configuração inicial do proprietário ainda não foi ativada.' });
+      if (setupKey !== ownerKey) return res.status(403).json({ error: 'Código de configuração do proprietário inválido.' });
+      const existingOwner = await pool.query("SELECT id FROM players WHERE role = 'owner' LIMIT 1");
+      if (existingOwner.rowCount > 0) return res.status(409).json({ error: 'A conta do proprietário já foi configurada.' });
+      const promoted = await pool.query("UPDATE players SET role = 'owner', updated_at = NOW() WHERE id = $1 AND role = 'player' RETURNING id, username, role, game_data", [player.id]);
+      if (!promoted.rowCount) return res.status(409).json({ error: 'Não foi possível ativar esta conta como proprietária.' });
+      player.role = promoted.rows[0].role;
+      player.game_data = promoted.rows[0].game_data;
+    }
     return res.json({ token: issueToken(player), player: { username: player.username, role: player.role }, gameData: player.game_data });
   } catch (error) {
     console.error('login error:', error.message);
@@ -114,7 +151,7 @@ app.post('/api/auth/login', requireDatabase, authRateLimit, async (req, res) => 
 });
 
 app.get('/api/auth/me', requireDatabase, auth, async (req, res) => {
-  const result = await pool.query('SELECT username, role, game_data FROM players WHERE id = $1', [req.user.sub]);
+  const result = await pool.query('SELECT username, role, game_data FROM players WHERE id = $1', [req.user.id]);
   if (!result.rowCount) return res.status(401).json({ error: 'Conta não encontrada.' });
   const player = result.rows[0];
   res.json({ player: { username: player.username, role: player.role }, gameData: player.game_data });
@@ -124,13 +161,61 @@ app.put('/api/game/save', requireDatabase, auth, async (req, res) => {
   try {
     const data = req.body && req.body.gameData;
     if (!data || typeof data !== 'object' || Array.isArray(data)) return res.status(400).json({ error: 'Dados de jogo inválidos.' });
-    const serialized = JSON.stringify(data);
+    const safeData = JSON.parse(JSON.stringify(data));
+    if (req.user.role === 'owner') {
+      safeData.prog = safeData.prog && typeof safeData.prog === 'object' ? safeData.prog : {};
+      safeData.prog.moedas = 999999999;
+    }
+    const serialized = JSON.stringify(safeData);
     if (Buffer.byteLength(serialized, 'utf8') > 180000) return res.status(413).json({ error: 'Dados de progresso muito grandes.' });
-    await pool.query('UPDATE players SET game_data = $1::jsonb, updated_at = NOW() WHERE id = $2', [serialized, req.user.sub]);
+    await pool.query('UPDATE players SET game_data = $1::jsonb, updated_at = NOW() WHERE id = $2', [serialized, req.user.id]);
     res.json({ ok: true, savedAt: new Date().toISOString() });
   } catch (error) {
     console.error('save error:', error.message);
     res.status(500).json({ error: 'Não foi possível salvar o progresso.' });
+  }
+});
+
+app.get('/api/owner/players', requireDatabase, auth, ownerOnly, async (_req, res) => {
+  try {
+    const result = await pool.query(`SELECT id, username, role, is_banned, created_at, updated_at,
+      CASE WHEN COALESCE(game_data #>> '{prog,moedas}', '') ~ '^[0-9]+$' THEN (game_data #>> '{prog,moedas}')::BIGINT ELSE 0 END AS coins
+      FROM players ORDER BY created_at DESC LIMIT 250`);
+    res.json({ players: result.rows });
+  } catch (error) {
+    console.error('owner list error:', error.message);
+    res.status(500).json({ error: 'Não foi possível carregar os jogadores.' });
+  }
+});
+
+app.patch('/api/owner/players/:id/coins', requireDatabase, auth, ownerOnly, async (req, res) => {
+  const amount = Number(req.body.amount);
+  if (!Number.isSafeInteger(amount) || amount < 0 || amount > 1000000000) return res.status(400).json({ error: 'Informe um total de moedas válido.' });
+  try {
+    const result = await pool.query('SELECT id, role, game_data FROM players WHERE id = $1', [req.params.id]);
+    if (!result.rowCount) return res.status(404).json({ error: 'Jogador não encontrado.' });
+    if (result.rows[0].role === 'owner') return res.status(400).json({ error: 'O saldo do proprietário é reservado.' });
+    const data = result.rows[0].game_data || {};
+    data.prog = data.prog && typeof data.prog === 'object' ? data.prog : {};
+    data.prog.moedas = amount;
+    await pool.query('UPDATE players SET game_data = $1::jsonb, updated_at = NOW() WHERE id = $2', [JSON.stringify(data), req.params.id]);
+    res.json({ ok: true, coins: amount });
+  } catch (error) {
+    console.error('owner coins error:', error.message);
+    res.status(500).json({ error: 'Não foi possível atualizar o saldo.' });
+  }
+});
+
+app.patch('/api/owner/players/:id/ban', requireDatabase, auth, ownerOnly, async (req, res) => {
+  const banned = req.body && req.body.banned;
+  if (typeof banned !== 'boolean') return res.status(400).json({ error: 'Estado de bloqueio inválido.' });
+  try {
+    const result = await pool.query('UPDATE players SET is_banned = $1, updated_at = NOW() WHERE id = $2 AND role <> \'owner\' RETURNING id', [banned, req.params.id]);
+    if (!result.rowCount) return res.status(404).json({ error: 'Jogador não encontrado ou não pode ser bloqueado.' });
+    res.json({ ok: true, banned });
+  } catch (error) {
+    console.error('owner ban error:', error.message);
+    res.status(500).json({ error: 'Não foi possível atualizar a conta.' });
   }
 });
 
