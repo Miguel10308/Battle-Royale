@@ -1,17 +1,21 @@
-ULTIMA QUEDA - PACOTE PARA RENDER
+ULTIMA QUEDA - PUBLICACAO NO RENDER
 
-Este projeto mantém apenas o modo Battle Royale. O lobby online usa PeerJS hospedado no mesmo serviço Render, em /peerjs.
+O servico Render existente esta conectado ao repositorio Miguel10308/Battle-Royale, branch main, diretorio raiz e deploy automatico. Os arquivos server.js, package.json, index.html e render.yaml devem ficar na raiz do repositorio.
 
-PUBLICAR:
-1. Extraia esta pasta e envie os arquivos para um repositório GitHub.
-2. No Render, escolha New > Blueprint e conecte o repositório.
-3. O Render encontrará render.yaml e criará o serviço web.
-4. Aguarde o deploy e abra o endereço *.onrender.com.
+VARIAVEIS DO RENDER
+Mantenha DATABASE_URL e JWT_SECRET. Depois de enviar este codigo, adicione OWNER_USERNAME=Cirilo e OWNER_SETUP_KEY com uma chave longa e aleatoria. A chave deve ficar apenas nas variaveis do Render, nunca no GitHub ou em mensagens.
 
-O serviço usa o plano gratuito quando disponível. No plano free, o Render pode suspender o serviço após inatividade; a primeira abertura pode demorar.
+PRIMEIRO ACESSO DO PROPRIETARIO
+Apos o deploy, abra o jogo, selecione Criar conta, use Cirilo e abra Configuracao inicial do dono para informar OWNER_SETUP_KEY. Depois de criar a conta, remova OWNER_SETUP_KEY do Render. Mantenha OWNER_USERNAME, DATABASE_URL e JWT_SECRET.
 
-IMPORTANTE:
-- Não coloque senhas, tokens ou chaves privadas no código.
-- O arquivo index.html já aponta o PeerJS para o mesmo domínio do jogo.
-- O clima automático tem 65% de chance de dia, 25% de entardecer, 10% de noite e 12% de chance independente de chuva.
-- A lógica multiplayer original foi preservada; esta configuração prepara o servidor de sinalização PeerJS, mas não substitui testes com vários celulares após publicar.
+SAUDE DO SERVICO
+O endpoint /health testa a conexao com o PostgreSQL. Ele retorna status de erro se o banco nao estiver acessivel.
+
+PLANO GRATUITO
+O Render pode suspender servicos gratuitos apos periodos sem atividade. A primeira abertura depois da suspensao pode demorar.
+
+ANDROID
+O projeto Android carrega https://ultima-queda.onrender.com/ para usar a versao web atual. O workflow do GitHub gera um APK debug como artefato depois de um push.
+
+ANTES DE ABRIR A TODOS
+Faca backup do banco e teste /health, cadastro e login do proprietario, cadastro de jogador, salvamento, painel administrativo, bloqueio/desbloqueio e o APK. O codigo foi verificado estaticamente; ainda nao houve teste de ponta a ponta com o banco real.

@@ -1,29 +1,29 @@
-ULTIMA QUEDA - PROJETO ANDROID + BATTLE ROYALE ONLINE
+ULTIMA QUEDA - ATUALIZACAO ONLINE + PAINEL DO PROPRIETARIO
 
-ESTRUTURA
-- index.html, server.js, package.json e render.yaml: versão web online (Battle Royale).
-- UltimaQuedaAndroid/: projeto Android existente.
-- .github/workflows/apk.yml: automação para compilar o APK no GitHub Actions.
-- O workflow antigo dentro de UltimaQuedaAndroid foi preservado.
+ARQUIVOS NA RAIZ
+- server.js: API, autenticacao, PostgreSQL e painel administrativo.
+- index.html: jogo web atualizado com login e painel do dono.
+- package.json e render.yaml: configuracao do servico Render.
+- UltimaQuedaAndroid/: projeto Android atualizado.
+- .github/workflows/apk.yml: gera o APK debug quando houver push.
 
-PUBLICAR A VERSÃO ONLINE NO RENDER
-1. Envie o conteúdo deste ZIP para a raiz do repositório GitHub.
-2. No Render, crie um Web Service/Blueprint conectado a esse repositório.
-3. O Render usa render.yaml, npm install e npm start.
-4. Aguarde o deploy e teste /health e o jogo no endereço onrender.com.
+CONFIGURACAO NO RENDER (depois de enviar os arquivos ao GitHub)
+Mantenha DATABASE_URL e JWT_SECRET, que ja estao configurados. Adicione OWNER_USERNAME com o valor Cirilo e OWNER_SETUP_KEY com uma chave aleatoria longa, que deve ficar somente no Render. Nunca publique essa chave no GitHub nem envie por chat.
 
-GERAR O APK
-1. Envie o projeto ao GitHub.
-2. Abra Actions e execute "Gerar APK" (ou faça um push).
-3. Baixe o artefato "UltimaQueda-apk" quando a execução terminar.
+PRIMEIRO ACESSO DO PROPRIETARIO
+1. Aguarde o deploy terminar e confira /health.
+2. Abra o jogo, escolha Criar conta e use o nome Cirilo.
+3. Abra Configuracao inicial do dono, informe a chave OWNER_SETUP_KEY e crie a conta.
+4. Depois de criar a conta, remova OWNER_SETUP_KEY das variaveis do Render. Mantenha OWNER_USERNAME, DATABASE_URL e JWT_SECRET.
 
-IMPORTANTE
-- A versão online está na raiz do repositório e usa PeerJS em /peerjs.
-- A versão Android local continua com o HTML original em app/src/main/assets/ultima-queda.html.
-  Ela foi preservada para evitar que o modo online tente conectar ao PeerJS usando file://.
-- Portanto, esta atualização não troca automaticamente o jogo dentro do APK pela versão online.
-  Depois que o Render publicar, será necessário configurar o Android para abrir o endereço hospedado
-  se a intenção for usar o mesmo multiplayer dentro do APK.
-- O serviço gratuito do Render pode suspender após inatividade; a primeira abertura pode demorar.
-- Teste com vários celulares depois de publicar. O pacote prepara o servidor de sinalização, mas
-  não comprova que as partidas multiplayer funcionem sem testes reais.
+PAINEL DO DONO
+A conta proprietaria tem moedas ilimitadas e itens cosmeticos desbloqueados. O painel lista contas, permite alterar o saldo e bloquear/desbloquear jogadores. O servidor verifica o papel de proprietario no banco em cada requisicao administrativa.
+
+ANDROID
+O APK abre https://ultima-queda.onrender.com/ para usar a versao online atualizada. O workflow do GitHub gera um APK debug como artefato; nao ha APK novo compilado neste pacote.
+
+PUBLICACAO
+O servico Render atual esta ligado ao repositorio Miguel10308/Battle-Royale, branch main, diretorio raiz e deploy automatico. Envie os arquivos deste pacote para a raiz do repositorio. O Render iniciara o deploy automaticamente.
+
+VALIDACAO
+O JavaScript do servidor e os scripts inline foram verificados sintaticamente e o ZIP foi validado. Nao foi possivel testar uma conexao real com o PostgreSQL nem compilar o APK neste ambiente. Antes de abrir para jogadores, confira /health, registre a conta Cirilo, teste uma conta comum, salvamento, painel e o APK. Faca backup do banco antes de usar contas reais.

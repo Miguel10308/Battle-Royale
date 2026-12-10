@@ -168,9 +168,61 @@ body.edit :is(#joy,.bt,#mini,#info,#vida,#armas){outline:2px dashed #fde047}
 #bauCaixa.abre{animation:abre .6s forwards}@keyframes abre{to{transform:scale(2.6);opacity:0}}
 #bauRes{min-height:170px;font-size:18px;font-weight:900;text-align:center}
 .drop{display:inline-block;padding:16px 26px;border-radius:16px;background:#0008;border:3px solid var(--c);box-shadow:0 0 30px var(--c);animation:pop .7s cubic-bezier(.2,1.6,.4,1)}
+
+/* ===== Conta online ===== */
+#uqAuthGate{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(circle at 50% 25%,#24466fef,#06101ff7 72%);font-family:system-ui,Arial,sans-serif;touch-action:auto;user-select:text}
+#uqAuthCard{width:min(390px,94vw);padding:24px;border:1px solid #ffffff35;border-radius:20px;background:linear-gradient(145deg,#172c49,#091526);box-shadow:0 22px 70px #0009;text-align:center}
+#uqAuthCard h2{color:#ffd43b;font-size:27px;margin-bottom:5px}#uqAuthCard p{font-size:13px;color:#d6e4f7;margin:8px 0 16px}
+#uqAuthCard input{display:block;width:100%;margin:9px 0;padding:13px;border:1px solid #ffffff35;border-radius:10px;background:#07111f;color:white;text-align:left;text-transform:none;user-select:text;-webkit-user-select:text}
+#uqAuthCard button{width:100%;margin-top:9px;padding:12px;border:0;border-radius:10px;background:#f76707;color:#fff;font-weight:900;font-size:15px}
+#uqAuthCard button.alt{background:#304a70}#uqAuthMsg{min-height:20px;color:#ffd43b;font-size:12px;margin-top:10px;overflow-wrap:anywhere}
+#uqOwnerKeyWrap{display:none}#uqAuthMode{font-size:12px;color:#a9c4e6;margin-top:12px;cursor:pointer;text-decoration:underline}
+
+
+/* ===== Painel seguro do proprietário ===== */
+#uqOwnerLauncher{display:none;position:fixed;z-index:90000;top:12px;right:12px;padding:10px 14px;border:1px solid #ffd43b;border-radius:12px;background:#172c49;color:#ffd43b;font-weight:900;box-shadow:0 5px 22px #0008}
+#uqOwnerPanel{display:none;position:fixed;inset:0;z-index:100000;background:#06101ff2;color:#fff;font-family:system-ui,Arial,sans-serif;padding:16px;overflow:auto;touch-action:auto}
+#uqOwnerPanel .uqOwnerBox{width:min(850px,100%);margin:2vh auto;padding:18px;border:1px solid #ffffff30;border-radius:18px;background:#142640;box-shadow:0 20px 60px #0009}
+#uqOwnerPanel h2{color:#ffd43b;margin:0 0 8px}
+#uqOwnerPanel .uqOwnerTop{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#uqOwnerPanel button{border:0;border-radius:9px;padding:9px 12px;background:#f76707;color:white;font-weight:800;margin:3px}
+#uqOwnerPanel button.alt{background:#385474}
+#uqOwnerPanel .uqPlayer{display:grid;grid-template-columns:minmax(90px,1fr) minmax(85px,120px) auto auto;align-items:center;gap:6px;padding:10px 4px;border-bottom:1px solid #ffffff20;font-size:13px}
+#uqOwnerPanel input{width:100%;min-width:0;padding:8px;border:1px solid #ffffff35;border-radius:8px;background:#07111f;color:#fff}
+#uqOwnerStatus{min-height:22px;color:#ffd43b;font-size:13px;margin:8px 0}
+@media(max-width:520px){#uqOwnerPanel .uqPlayer{grid-template-columns:1fr 90px auto}.uqPlayer .uqBan{grid-column:1/-1}}
+
 </style>
 </head>
 <body>
+<div id="uqAuthGate">
+  <div id="uqAuthCard">
+    <div style="font-size:38px">🎮</div>
+    <h2>ÚLTIMA QUEDA</h2>
+    <b id="uqAuthTitle">Entrar na sua conta</b>
+    <p>Seu progresso fica salvo online e acompanha sua conta.</p>
+    <form id="uqAuthForm" autocomplete="on">
+      <input id="uqUsername" name="username" type="text" minlength="3" maxlength="18" pattern="[A-Za-z0-9_]{3,18}" placeholder="Nome de usuário" autocomplete="username" required>
+      <input id="uqPassword" name="password" type="password" minlength="8" maxlength="72" placeholder="Senha (mínimo 8 caracteres)" autocomplete="current-password" required>
+      <div id="uqOwnerKeyWrap"><input id="uqOwnerKey" type="password" placeholder="Código de configuração do dono" autocomplete="off"></div>
+      <button id="uqAuthSubmit" type="submit">Entrar</button>
+    </form>
+    <div id="uqAuthMsg" role="status" aria-live="polite"></div>
+    <div id="uqAuthMode">Não tem conta? Criar conta</div>
+    <div id="uqOwnerToggle" style="font-size:11px;color:#8da9ca;margin-top:12px;cursor:pointer">Configuração inicial do dono</div>
+  </div>
+</div>
+
+<button id="uqOwnerLauncher" type="button">👑 Painel do dono</button>
+<div id="uqOwnerPanel" role="dialog" aria-modal="true" aria-label="Painel do proprietário">
+  <div class="uqOwnerBox">
+    <div class="uqOwnerTop"><div><h2>👑 Administração do Última Queda</h2><div style="font-size:12px;color:#b7cce5">Acesso restrito à conta proprietária</div></div><div><button class="alt" id="uqOwnerRefresh">Atualizar</button><button class="alt" id="uqOwnerClose">Fechar</button></div></div>
+    <div id="uqOwnerStatus" role="status"></div>
+    <div id="uqOwnerStats" style="font-size:13px;color:#d6e4f7;margin:6px 0 12px"></div>
+    <div id="uqOwnerPlayers"></div>
+  </div>
+</div>
+
 <canvas id="jogo"></canvas>
 <div id="kc" class="oculto"></div>
 
@@ -340,13 +392,13 @@ function mostrarPatente(){
 }
 function mostrarRec(){ $('recordes').textContent = `Partidas ${rec.partidas} · Vitórias ${rec.vitorias} · Abates ${rec.abates} · Capas ${rec.capas} · Recorde ${rec.melhor}`; mostrarPatente(); mostrarProg(); if (typeof atualizarPerfilLobby === 'function') atualizarPerfilLobby(); }
 try { Object.assign(cfg, JSON.parse(localStorage.getItem('ultimaQueda') || '{}')); } catch (e) {}
-function salvar(){ try { localStorage.setItem('ultimaQueda', JSON.stringify(cfg)); } catch (e) {} }
+function salvar(){ try { localStorage.setItem('ultimaQueda', JSON.stringify(cfg)); } catch (e) {} if (window.UQAuth) window.UQAuth.queueSave(); }
 
 /* ===== Progressão: nível, moedas, missões diárias, sequência de login, itens ===== */
 const prog = {xp:0, moedas:0, diaM:null, seq:0, loginPego:false, missoes:[], desb:{roupa:[], cabelo:[], estilo:[]}, sv:0, conq:[], passe:0, bau:0, baudia:null, xp2:null};
 try { Object.assign(prog, JSON.parse(localStorage.getItem('ultimaQuedaProg') || '{}')); } catch (e) {}
 for (const k of ['roupa','cabelo','estilo','traje','pq','prancha']) prog.desb[k] = prog.desb[k] || [];
-const salvarProg = () => { try { localStorage.setItem('ultimaQuedaProg', JSON.stringify(prog)); } catch (e) {} };
+const salvarProg = () => { try { localStorage.setItem('ultimaQuedaProg', JSON.stringify(prog)); } catch (e) {} if (window.UQAuth) window.UQAuth.queueSave(); };
 const XP_NIVEL = n => 100 + n*40;
 function nivelDe(xp){ let n = 1, r = xp; while (r >= XP_NIVEL(n)) { r -= XP_NIVEL(n); n++; } return {n, r, max:XP_NIVEL(n)}; }
 const MISSOES = [
@@ -777,12 +829,8 @@ camera.rotation.order = 'YXZ';
 const luzHemi = new THREE.HemisphereLight(0xffffff, 0x5c6b3a, .85); cena.add(luzHemi);
 const sol = new THREE.DirectionalLight(0xfff0cc, .65); sol.position.set(60,100,30); cena.add(sol);
 let climaSorteado = 'dia';
-let chuvaAtiva = false;
-function sortearClima(){   // dia é o mais comum; chuva é rara e a semente online mantém o clima igual para todos
-  const r = Math.random();
-  climaSorteado = r < .65 ? 'dia' : r < .90 ? 'tarde' : 'noite';
-  chuvaAtiva = Math.random() < .12;
-  aplicarClima();
+function sortearClima(){   // dia é o mais comum; online usa a semente da sala, então todos veem o mesmo clima
+  const r = Math.random(); climaSorteado = r < .55 ? 'dia' : r < .8 ? 'tarde' : 'noite'; aplicarClima();
 }
 function aplicarClima(){
   const k = CLIMAS[cfg.clima === 'auto' ? climaSorteado : cfg.clima] || CLIMAS.dia;
@@ -802,32 +850,6 @@ function atualizarNeve(dt){
   neveMalha.position.copy(camera.position);
   for (let i=0; i<neveArr.length; i+=3) { neveArr[i+1] -= dt*3.5; neveArr[i] += Math.sin(i + tempo)*dt*.6; if (neveArr[i+1] < -12) neveArr[i+1] = 18; }
   neveGeo.attributes.position.needsUpdate = true;
-}
-// Chuva leve e pouco frequente: partículas locais, sem alterar a jogabilidade.
-const chuvaArr = new Float32Array(420*3);
-for (let i=0; i<chuvaArr.length; i+=3) {
-  chuvaArr[i] = Math.random()*44-22;
-  chuvaArr[i+1] = Math.random()*28-10;
-  chuvaArr[i+2] = Math.random()*44-22;
-}
-const chuvaGeo = new THREE.BufferGeometry();
-chuvaGeo.setAttribute('position', new THREE.BufferAttribute(chuvaArr, 3));
-const chuvaMalha = new THREE.Points(chuvaGeo, new THREE.PointsMaterial({color:0xb9d8f5, size:.09, transparent:true, opacity:.7}));
-chuvaMalha.frustumCulled = false; chuvaMalha.visible = false; cena.add(chuvaMalha);
-function atualizarChuva(dt){
-  const ativo = estado === 'jogando' && chuvaAtiva;
-  chuvaMalha.visible = ativo; if (!ativo) return;
-  chuvaMalha.position.copy(camera.position);
-  for (let i=0; i<chuvaArr.length; i+=3) {
-    chuvaArr[i+1] -= dt*15;
-    chuvaArr[i] += dt*1.1;
-    if (chuvaArr[i+1] < -10) {
-      chuvaArr[i] = Math.random()*44-22;
-      chuvaArr[i+1] = 17;
-      chuvaArr[i+2] = Math.random()*44-22;
-    }
-  }
-  chuvaGeo.attributes.position.needsUpdate = true;
 }
 function redimensionar(){
   const retratoForcado = matchMedia('(orientation:portrait) and (pointer:coarse)').matches;
@@ -2128,7 +2150,7 @@ function terminar(venceu, pos){
   const resumo = `<br>Pontos: <b style="color:${pts >= 0 ? '#69db7c' : '#ff6b6b'}">${pts >= 0 ? '+' : ''}${pts}</b><br><span style="color:${pa.cor}">${pa.ic} ${pa.n} · ${rec.pontos} pts</span>` +
     (depois > antes ? `<br><b style="color:#ffd43b">⬆ SUBIU PARA ${pa.n.toUpperCase()}!</b>` : depois < antes ? `<br><b style="color:#ff6b6b">⬇ Caiu para ${pa.n}</b>` : '');
   rec.partidas++; if (venceu) rec.vitorias++; rec.abates += abates; rec.capas += capas; if (novo) rec.melhor = abates;
-  try { localStorage.setItem('ultimaQuedaRec', JSON.stringify(rec)); } catch (e) {}
+  try { localStorage.setItem('ultimaQuedaRec', JSON.stringify(rec)); } catch (e) {} if (window.UQAuth) window.UQAuth.queueSave();
   const progHtml = progFimPartida(venceu, pos, abates, capas);
   mostrarRec();
   setTimeout(() => {
@@ -2355,7 +2377,6 @@ let net = null, netT = 0, netUlt = null; const remotos = {};
 const CORES16 = [0xe03131,0x1c7ed6,0x2f9e44,0xae3ec9,0xf59f00,0x0ca678,0xd6336c,0x495057,0x5f3dc4,0x99582a,0x66a80f,0xff922b,0x15aabf,0xfa5252,0x868e96,0x82c91e];
 const nomeOnl = () => ($('onNome').value.trim() || 'Jogador').slice(0,14);
 const minhaAp = () => ({r:cfg.roupa, c:cfg.cabelo, s:cfg.estilo});
-const peerConfig = () => ({host:location.hostname, port:location.port ? Number(location.port) : (location.protocol === 'https:' ? 443 : 80), path:'/peerjs', secure:location.protocol === 'https:'});
 function onlUI(st){
   if (st !== undefined) $('onSt').textContent = st;
   $('onLista').textContent = net && net.lista ? 'Na sala: ' + net.lista.map(j => j.nome).join(', ') : '';
@@ -2369,7 +2390,7 @@ function netCriar(){
   netSair(); cfg.nome = nomeOnl(); salvar();
   const cod = Array.from({length:4}, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*24)]).join('');
   net = {host:true, id:0, conns:{}, codigo:cod, prox:1, lista:[Object.assign({id:0, nome:nomeOnl()}, minhaAp())]};
-  net.peer = new Peer('uqueda-' + cod, peerConfig());
+  net.peer = new Peer('uqueda-' + cod);
   net.peer.on('open', () => onlUI('Sala criada! Código: ' + cod + ' (passe para seus amigos)'));
   net.peer.on('error', e => { const t = e.type; netSair(); if (t === 'unavailable-id') netCriar(); else netErro(e); });
   net.peer.on('connection', conn => {
@@ -2391,7 +2412,7 @@ function netEntrar(){
   if (typeof Peer === 'undefined') { onlUI('Biblioteca online não carregou. Verifique a internet.'); return; }
   const cod = $('onCod').value.trim().toUpperCase(); if (cod.length !== 4) { onlUI('Digite o código de 4 letras'); return; }
   netSair(); cfg.nome = nomeOnl(); salvar(); net = {host:false, id:-1, conns:{}};
-  net.peer = new Peer(undefined, peerConfig()); net.peer.on('error', netErro);
+  net.peer = new Peer(); net.peer.on('error', netErro);
   net.peer.on('open', () => { const conn = net.peer.connect('uqueda-' + cod);
     conn.on('open', () => { net.conns[0] = conn; conn.send({t:'oi', nome:nomeOnl(), ap:minhaAp()}); onlUI('Conectado! Esperando o dono iniciar...'); });
     conn.on('data', netRecebe);
@@ -2497,7 +2518,6 @@ function quadro(agora){
     atualizarCamera(dt);
     atualizarHUD(dt);
     atualizarNeve(dt);
-    atualizarChuva(dt);
     for (const it of itens) if (it.vivo) it.g.rotation.y += dt*1.5;
   } else if (estado === 'fim' && jogador && jogador.celebra) {   // câmera gira em volta do campeão
     const a = (agora - jogador.celT)*.0007, p = jogador.pos;
@@ -2528,7 +2548,7 @@ function quadro(agora){
     t.t -= dt; if (t.t > 0) return true;
     mundo.remove(t.l); t.l.geometry.dispose(); t.l.material.dispose(); return false;
   });
-  if (estado !== 'jogando') { neveMalha.visible = false; chuvaMalha.visible = false; }
+  if (estado !== 'jogando') neveMalha.visible = false;
   if (estado !== 'menu') { if (lobbyEsq) lobbyEsq.visible = false; }
   bEsq.style.display = estado === 'menu' ? 'block' : 'none';
   renderer.render(cena, camera);
@@ -2538,6 +2558,189 @@ gerarMundo();
 montarLobby3D();
 atualizarPerfilLobby();
 requestAnimationFrame(quadro);
+</script>
+<script>
+(() => {
+  const $a = id => document.getElementById(id);
+  const API = location.origin;
+  const TOKEN_KEY = 'uq_account_token_v1';
+  let token = localStorage.getItem(TOKEN_KEY) || '';
+  let registerMode = false;
+  let ownerKeyVisible = false;
+  let saveTimer = null;
+  let saveBusy = false;
+  let saveAgain = false;
+  let currentRole = 'player';
+
+  function setAccountRole(player) {
+    currentRole = player && player.role === 'owner' ? 'owner' : 'player';
+    const launcher = $a('uqOwnerLauncher');
+    if (launcher) launcher.style.display = currentRole === 'owner' ? 'block' : 'none';
+    if (currentRole === 'owner' && typeof prog !== 'undefined') {
+      prog.moedas = 999999999;
+      try {
+        const catalog = typeof CATS === 'function' ? CATS() : {};
+        if (typeof TRS !== 'undefined') catalog.tr = ['Traçante', '✨', TRS];
+        for (const [key, entry] of Object.entries(catalog)) {
+          const items = entry && entry[2];
+          if (Array.isArray(items)) prog.desb[key] = Array.from({length:items.length}, (_, i) => i);
+        }
+        localStorage.setItem('ultimaQuedaProg', JSON.stringify(prog));
+      } catch (_e) {}
+      if (typeof mostrarProg === 'function') mostrarProg();
+      if (typeof renderLoja === 'function') renderLoja();
+    }
+  }
+
+  function ownerStatus(text, error=false) {
+    const el = $a('uqOwnerStatus');
+    if (el) { el.textContent = text; el.style.color = error ? '#ff8787' : '#ffd43b'; }
+  }
+
+  async function loadOwnerPlayers() {
+    if (currentRole !== 'owner') return;
+    ownerStatus('Carregando jogadores...');
+    const list = $a('uqOwnerPlayers');
+    list.replaceChildren();
+    try {
+      const result = await request('/api/owner/players');
+      $a('uqOwnerStats').textContent = 'Contas cadastradas: ' + result.players.length + ' (máximo exibido: 250).';
+      if (!result.players.length) { ownerStatus('Ainda não há jogadores cadastrados.'); return; }
+      for (const player of result.players) {
+        const row = document.createElement('div'); row.className = 'uqPlayer';
+        const name = document.createElement('strong'); name.textContent = player.username + (player.role === 'owner' ? ' 👑' : '');
+        const coins = document.createElement('input'); coins.type = 'number'; coins.min = '0'; coins.max = '1000000000'; coins.step = '1'; coins.value = String(Number(player.coins) || 0); coins.setAttribute('aria-label', 'Moedas de ' + player.username);
+        const save = document.createElement('button'); save.textContent = 'Salvar moedas'; save.disabled = player.role === 'owner';
+        save.addEventListener('click', async () => {
+          save.disabled = true;
+          try { await request('/api/owner/players/' + encodeURIComponent(player.id) + '/coins', {method:'PATCH', body:JSON.stringify({amount:Number(coins.value)})}); ownerStatus('Saldo atualizado para ' + player.username + '.'); }
+          catch (e) { ownerStatus(e.message, true); }
+          finally { save.disabled = player.role === 'owner'; }
+        });
+        const ban = document.createElement('button'); ban.className = 'uqBan alt'; ban.textContent = player.is_banned ? 'Desbloquear' : 'Bloquear'; ban.disabled = player.role === 'owner';
+        ban.addEventListener('click', async () => {
+          ban.disabled = true;
+          try { await request('/api/owner/players/' + encodeURIComponent(player.id) + '/ban', {method:'PATCH', body:JSON.stringify({banned:!player.is_banned})}); ownerStatus('Conta de ' + player.username + ' atualizada.'); await loadOwnerPlayers(); }
+          catch (e) { ownerStatus(e.message, true); ban.disabled = false; }
+        });
+        const meta = document.createElement('small'); meta.textContent = player.is_banned ? 'Bloqueada' : 'Ativa'; meta.style.color = player.is_banned ? '#ff8787' : '#8ce99a';
+        row.append(name, coins, save, ban, meta); list.append(row);
+      }
+      ownerStatus('Lista atualizada.');
+    } catch (e) { ownerStatus(e.message, true); }
+  }
+
+  $a('uqOwnerLauncher').addEventListener('click', () => { $a('uqOwnerPanel').style.display = 'block'; loadOwnerPlayers(); });
+  $a('uqOwnerClose').addEventListener('click', () => { $a('uqOwnerPanel').style.display = 'none'; });
+  $a('uqOwnerRefresh').addEventListener('click', loadOwnerPlayers);
+
+  function message(text, error=false) {
+    $a('uqAuthMsg').textContent = text;
+    $a('uqAuthMsg').style.color = error ? '#ff8787' : '#ffd43b';
+  }
+  function showGate(show) { $a('uqAuthGate').style.display = show ? 'flex' : 'none'; }
+  function applyGameData(data) {
+    if (!data || typeof data !== 'object') return;
+    try {
+      if (data.cfg && typeof cfg !== 'undefined') Object.assign(cfg, data.cfg);
+      if (data.prog && typeof prog !== 'undefined') Object.assign(prog, data.prog);
+      if (data.rec && typeof rec !== 'undefined') Object.assign(rec, data.rec);
+      if (typeof cfg !== 'undefined') localStorage.setItem('ultimaQueda', JSON.stringify(cfg));
+      if (typeof prog !== 'undefined') localStorage.setItem('ultimaQuedaProg', JSON.stringify(prog));
+      if (typeof rec !== 'undefined') localStorage.setItem('ultimaQuedaRec', JSON.stringify(rec));
+      if (typeof mostrarRec === 'function') mostrarRec();
+      if (typeof atualizarPerfilLobby === 'function') atualizarPerfilLobby();
+    } catch (e) { console.warn('Não foi possível aplicar o progresso da conta:', e); }
+  }
+  function snapshot() {
+    return {
+      cfg: typeof cfg !== 'undefined' ? cfg : {},
+      prog: typeof prog !== 'undefined' ? prog : {},
+      rec: typeof rec !== 'undefined' ? rec : {}
+    };
+  }
+  async function request(path, options={}) {
+    const headers = Object.assign({ 'Content-Type':'application/json' }, options.headers || {});
+    if (token) headers.Authorization = 'Bearer ' + token;
+    const response = await fetch(API + path, Object.assign({}, options, { headers }));
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(body.error || 'Falha na comunicação com o servidor.');
+    return body;
+  }
+  async function restoreSession() {
+    if (!token) { showGate(true); return; }
+    try {
+      const result = await request('/api/auth/me');
+      applyGameData(result.gameData);
+      setAccountRole(result.player);
+      showGate(false);
+      message('');
+      if (result.player && result.player.username) console.info('Conta conectada:', result.player.username);
+    } catch (_e) {
+      token = '';
+      localStorage.removeItem(TOKEN_KEY);
+      showGate(true);
+    }
+  }
+  async function syncNow() {
+    if (!token || saveBusy) { if (saveBusy) saveAgain = true; return; }
+    saveBusy = true;
+    try {
+      await request('/api/game/save', { method:'PUT', body:JSON.stringify({ gameData:snapshot() }) });
+    } catch (e) {
+      console.warn('Falha ao sincronizar progresso:', e.message);
+    } finally {
+      saveBusy = false;
+      if (saveAgain) { saveAgain = false; syncNow(); }
+    }
+  }
+  window.UQAuth = { queueSave() { if (!token) return; clearTimeout(saveTimer); saveTimer = setTimeout(syncNow, 900); }, syncNow };
+
+  $a('uqAuthMode').addEventListener('click', () => {
+    registerMode = !registerMode;
+    $a('uqAuthTitle').textContent = registerMode ? 'Criar sua conta' : 'Entrar na sua conta';
+    $a('uqAuthSubmit').textContent = registerMode ? 'Criar conta' : 'Entrar';
+    $a('uqPassword').setAttribute('autocomplete', registerMode ? 'new-password' : 'current-password');
+    $a('uqAuthMode').textContent = registerMode ? 'Já tem conta? Entrar' : 'Não tem conta? Criar conta';
+    message('');
+  });
+  $a('uqOwnerToggle').addEventListener('click', () => {
+    ownerKeyVisible = !ownerKeyVisible;
+    $a('uqOwnerKeyWrap').style.display = ownerKeyVisible ? 'block' : 'none';
+    message(ownerKeyVisible ? 'Use esse campo somente se o administrador configurou uma chave no Render.' : '');
+  });
+  $a('uqAuthForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    const username = $a('uqUsername').value.trim();
+    const password = $a('uqPassword').value;
+    const button = $a('uqAuthSubmit');
+    button.disabled = true;
+    button.textContent = 'Aguarde...';
+    message(registerMode ? 'Criando sua conta...' : 'Verificando seus dados...');
+    try {
+      const body = { username, password };
+      if (ownerKeyVisible && $a('uqOwnerKey').value) body.ownerSetupKey = $a('uqOwnerKey').value;
+      const result = await request(registerMode ? '/api/auth/register' : '/api/auth/login', { method:'POST', body:JSON.stringify(body) });
+      token = result.token;
+      localStorage.setItem(TOKEN_KEY, token);
+      applyGameData(result.gameData);
+      setAccountRole(result.player);
+      showGate(false);
+      message('');
+      if (registerMode) console.info('Conta criada:', result.player.username, result.player.role);
+      setTimeout(syncNow, 500);
+    } catch (e) {
+      message(e.message, true);
+    } finally {
+      button.disabled = false;
+      button.textContent = registerMode ? 'Criar conta' : 'Entrar';
+    }
+  });
+
+  restoreSession();
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') syncNow(); });
+  window.addEventListener('beforeunload', () => { if (token) syncNow(); });
+})();
 </script>
 </body>
 </html>
