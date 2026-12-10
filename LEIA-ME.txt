@@ -1,29 +1,32 @@
-ULTIMA QUEDA - ATUALIZACAO ONLINE + PAINEL DO PROPRIETARIO
+ULTIMA QUEDA - PACOTE WEB COM CONTAS + PROJETO ANDROID PRESERVADO
 
-ARQUIVOS NA RAIZ
-- server.js: API, autenticacao, PostgreSQL e painel administrativo.
-- index.html: jogo web atualizado com login e painel do dono.
-- package.json e render.yaml: configuracao do servico Render.
-- UltimaQuedaAndroid/: projeto Android atualizado.
-- .github/workflows/apk.yml: gera o APK debug quando houver push.
+RAIZ DO SERVIDOR (Render):
+- server.js: servidor Express, PeerJS, autenticação e salvamento PostgreSQL.
+- package.json: dependências e comando npm start.
+- index.html: jogo Battle Royale com tela obrigatória de entrar/criar conta.
+- render.yaml: configuração do serviço Render.
 
-CONFIGURACAO NO RENDER (depois de enviar os arquivos ao GitHub)
-Mantenha DATABASE_URL e JWT_SECRET, que ja estao configurados. Adicione OWNER_USERNAME com o valor Cirilo e OWNER_SETUP_KEY com uma chave aleatoria longa, que deve ficar somente no Render. Nunca publique essa chave no GitHub nem envie por chat.
+ANDROID:
+- UltimaQuedaAndroid/ foi preservado do projeto enviado.
+- O HTML local do APK continua sendo a versão anterior/offline. Este pacote NÃO altera automaticamente o APK para usar a versão online.
 
-PRIMEIRO ACESSO DO PROPRIETARIO
-1. Aguarde o deploy terminar e confira /health.
-2. Abra o jogo, escolha Criar conta e use o nome Cirilo.
-3. Abra Configuracao inicial do dono, informe a chave OWNER_SETUP_KEY e crie a conta.
-4. Depois de criar a conta, remova OWNER_SETUP_KEY das variaveis do Render. Mantenha OWNER_USERNAME, DATABASE_URL e JWT_SECRET.
+CONFIGURAÇÃO NO RENDER:
+- DATABASE_URL: conexão interna do PostgreSQL (já configurada no serviço, segundo a configuração anterior).
+- JWT_SECRET: segredo longo e aleatório (já configurado anteriormente).
+- OWNER_USERNAME: nome de usuário que será reservado para a conta de dono.
+- OWNER_SETUP_KEY: chave aleatória temporária, diferente da senha da conta.
 
-PAINEL DO DONO
-A conta proprietaria tem moedas ilimitadas e itens cosmeticos desbloqueados. O painel lista contas, permite alterar o saldo e bloquear/desbloquear jogadores. O servidor verifica o papel de proprietario no banco em cada requisicao administrativa.
+PRIMEIRA CONTA DE DONO:
+1. Configure OWNER_USERNAME e OWNER_SETUP_KEY nas variáveis do Render.
+2. Faça o deploy.
+3. No jogo, toque em "Criar conta" e use o nome de usuário definido em OWNER_USERNAME.
+4. Abra "Configuração inicial do dono", informe OWNER_SETUP_KEY e crie a conta.
+5. Depois que a conta for criada, remova OWNER_SETUP_KEY do Render.
 
-ANDROID
-O APK abre https://ultima-queda.onrender.com/ para usar a versao online atualizada. O workflow do GitHub gera um APK debug como artefato; nao ha APK novo compilado neste pacote.
-
-PUBLICACAO
-O servico Render atual esta ligado ao repositorio Miguel10308/Battle-Royale, branch main, diretorio raiz e deploy automatico. Envie os arquivos deste pacote para a raiz do repositorio. O Render iniciara o deploy automaticamente.
-
-VALIDACAO
-O JavaScript do servidor e os scripts inline foram verificados sintaticamente e o ZIP foi validado. Nao foi possivel testar uma conexao real com o PostgreSQL nem compilar o APK neste ambiente. Antes de abrir para jogadores, confira /health, registre a conta Cirilo, teste uma conta comum, salvamento, painel e o APK. Faca backup do banco antes de usar contas reais.
+LIMITAÇÕES IMPORTANTES:
+- Esta versão implementa cadastro, login, sessão e salvamento de dados de jogo.
+- Ela NÃO inclui ainda um painel administrativo completo para gerenciar jogadores, itens, moedas, partidas ou eventos.
+- A função owner é atribuída no cadastro inicial, mas as operações administrativas e validação autoritativa de economia/partidas ainda precisam ser desenvolvidas no servidor.
+- O multiplayer PeerJS é sinalização/comunicação entre clientes, não um servidor autoritativo de partida.
+- O APK Android preservado ainda não usa automaticamente o servidor online. Isso exige uma etapa separada.
+- Não coloque senhas ou chaves privadas no GitHub. Configure-as somente nas variáveis do Render.
