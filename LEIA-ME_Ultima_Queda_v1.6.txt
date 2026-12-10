@@ -1,0 +1,22 @@
+ÚLTIMA QUEDA 1.6
+
+Esta atualização parte do HTML 1.5 que contém a sequência cinematográfica de entrada com jatos, queda livre e paraquedas.
+
+Novidades desta versão:
+- Travessia animada pelas janelas das casas: aproxime-se, vire para a abertura e use PULAR. O botão muda para PASSAR quando a janela estiver alinhada.
+- Corrida acelerada: segure SHIFT no teclado ou toque em CORRER no celular.
+- Animações mais marcadas durante a corrida e ao atravessar a janela.
+- O botão CORRER também pode ser reposicionado no editor de HUD.
+- O treinamento continua isolado e não apresenta janelas inexistentes.
+
+Como atualizar:
+1. Faça uma cópia de segurança do index.html atual.
+2. Substitua o index.html do projeto pelo arquivo Ultima_Queda_v1.6.html (renomeie para index.html).
+3. Envie a alteração ao GitHub na branch main. O Render deverá publicar pelo auto-deploy já configurado.
+4. Abra o jogo no celular e teste primeiro a corrida e depois uma janela lateral de uma casa.
+
+Importante:
+- O arquivo não altera servidor.js, banco de dados, contas, senhas ou progresso salvo.
+- Não houve publicação automática no GitHub nem no Render.
+- Testes realizados nesta entrega: verificação de sintaxe JavaScript dos scripts embutidos, conferência estática dos novos controles e validação do ZIP.
+- A animação precisa de teste visual no navegador/celular real; esse teste não foi executado aqui.
