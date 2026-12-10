@@ -1,0 +1,26 @@
+ÚLTIMA QUEDA - PACOTE INTEGRADO
+
+ESTRUTURA
+- server.js, index.html, package.json e render.yaml ficam na raiz do repositório.
+- UltimaQuedaAndroid/ contém o projeto Android existente.
+- O lobby e o jogo estão no index.html deste pacote, junto da primeira implementação de contas online.
+- O app Android foi ajustado para abrir o endereço online do jogo no Render.
+
+PUBLICAÇÃO NO GITHUB
+1. Faça backup do repositório atual.
+2. Extraia todo o conteúdo deste ZIP.
+3. Envie os arquivos e pastas extraídos para a raiz do repositório, mantendo UltimaQuedaAndroid/.
+4. Confirme o commit no GitHub.
+5. O Render deve iniciar um deploy automático. Confira se o novo deploy usa um commit mais recente.
+
+RENDER
+Mantenha DATABASE_URL e JWT_SECRET configurados no serviço.
+Para preparar a conta de dono, siga as instruções do README.txt deste pacote para OWNER_USERNAME e OWNER_SETUP_KEY. Não compartilhe esses valores.
+Depois de criar a conta de dono, remova OWNER_SETUP_KEY, conforme o README.
+
+IMPORTANTE
+- Esta implementação inicial oferece cadastro, login, token de sessão e salvamento de dados de jogo.
+- Ela NÃO inclui um painel administrativo completo com gerenciamento de jogadores, partidas, eventos e recompensas.
+- O salvamento de dados no servidor ainda não torna moedas, compras ou resultados resistentes a trapaças; isso exige validação autoritativa adicional.
+- O APK existente não é atualizado automaticamente. Depois do commit, será necessário gerar e instalar uma nova versão do APK para receber a mudança que carrega o jogo online.
+- O banco precisa estar ativo e acessível para cadastro/login funcionarem.

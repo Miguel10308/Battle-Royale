@@ -1,0 +1,13 @@
+ULTIMA QUEDA - COMO GERAR O APK
+
+O projeto Android está na pasta UltimaQuedaAndroid.
+
+Para gerar o APK automaticamente:
+1. Crie/entre em uma conta no GitHub.
+2. Crie um repositório e envie todo o conteúdo deste ZIP.
+3. Abra a aba Actions.
+4. Selecione a ação “Gerar APK” e clique em Run workflow (ou faça um push).
+5. Quando terminar, abra a execução concluída e baixe o artefato “UltimaQueda-apk”.
+6. Dentro dele estará o arquivo app-debug.apk, que pode ser instalado no Android.
+
+Observação: o jogo carrega Three.js de um CDN (internet). Portanto, a primeira abertura e os recursos 3D que usam essa biblioteca precisam de conexão com a internet.
