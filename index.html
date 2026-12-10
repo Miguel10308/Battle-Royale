@@ -220,7 +220,7 @@ body.edit :is(#joy,.bt,#mini,#info,#vida,#armas){outline:2px dashed #fde047}
     <div class="uqOwnerTop"><div><h2>👑 Administração do Última Queda</h2><div style="font-size:12px;color:#b7cce5">Acesso restrito à conta proprietária</div></div><div><button class="alt" id="uqOwnerRefresh">Atualizar</button><button class="alt" id="uqOwnerClose">Fechar</button></div></div>
     <div id="uqOwnerStatus" role="status"></div>
     <div id="uqOwnerStats" style="font-size:13px;color:#d6e4f7;margin:6px 0 12px"></div>
-    <section style="padding:12px;border:1px solid #ffd43b55;border-radius:12px;margin:12px 0"><strong>🎯 Auxílio de mira do proprietário</strong><p style="font-size:12px;color:#c6d8ed">Exclusivo da conta Cirilo e disponível somente no modo Treinamento. Nunca funciona em partidas Battle Royale.</p><button id="uqOwnerAimToggle" type="button">Ativar auxílio no treinamento</button><span id="uqOwnerAimStatus" style="font-size:12px;margin-left:8px"></span></section>
+    <section style="padding:12px;border:1px solid #ffd43b55;border-radius:12px;margin:12px 0"><strong>🎯 Calibração manual da mira online</strong><p style="font-size:12px;color:#c6d8ed">Somente Cirilo. Ajusta a velocidade do movimento que você controla nas partidas online. Não trava em jogadores, não altera dano, precisão ou hitboxes e fica desativada no treinamento.</p><label for="uqOwnerSens" style="display:block;margin-top:8px">Sensibilidade exclusiva: <b id="uqOwnerSensValue">100%</b></label><input id="uqOwnerSens" type="range" min="70" max="150" step="5" value="100" style="width:100%"><span id="uqOwnerAimStatus" style="font-size:12px">Ativa apenas nas partidas online</span></section>
     <div id="uqOwnerPlayers"></div>
   </div>
 </div>
@@ -349,14 +349,18 @@ const ARMAS = {
   sniper:   {nome:'Sniper',      dano:80, cad:1.4, pente:5,  recarga:3.1, recuo:.095, esp:.045, alcance:260, auto:false, balas:1, cor:0xda77f2, tam:1.15},
   revolver: {nome:'Revólver',    dano:55, cad:.70, pente:6,  recarga:2.4, recuo:.060, esp:.012, alcance:110, auto:false, balas:1, cor:0xffa8a8, tam:.45},
   dmr:      {nome:'DMR',         dano:48, cad:.50, pente:10, recarga:2.6, recuo:.040, esp:.012, alcance:200, auto:false, balas:1, cor:0x63e6be, tam:1.0},
-  lmg:      {nome:'Metralhadora',dano:18, cad:.10, pente:60, recarga:4.2, recuo:.016, esp:.040, alcance:100, auto:true,  balas:1, cor:0xe8590c, tam:1.0}
+  lmg:      {nome:'Metralhadora',dano:18, cad:.10, pente:60, recarga:4.2, recuo:.016, esp:.040, alcance:100, auto:true,  balas:1, cor:0xe8590c, tam:1.0},
+  carabina: {nome:'Carabina',    dano:29, cad:.19, pente:24, recarga:2.0, recuo:.024, esp:.015, alcance:155, auto:true,  balas:1, cor:0x20c997, tam:.9},
+  rajada:   {nome:'Rifle de Rajada',dano:17,cad:.42,pente:27,recarga:2.2,recuo:.028,esp:.023,alcance:135,auto:false,balas:3,cor:0x845ef7,tam:.9},
+  tatico:   {nome:'Escopeta Tática',dano:9,cad:.62,pente:8,recarga:2.5,recuo:.058,esp:.052,alcance:48,auto:false,balas:10,cor:0xf08c00,tam:.85},
+  burst:    {nome:'Pistola de Rajada',dano:13,cad:.36,pente:18,recarga:1.7,recuo:.022,esp:.026,alcance:82,auto:false,balas:3,cor:0x74c0fc,tam:.48}
 };
 const NOMES = ['Brasa','Tuco','Faísca','Gume','Nanquim','Piaba','Trovão','Jiló','Cascalho','Maré','Xaxim','Bagaço','Pitu','Corisco','Sertão','Mandacaru','Vulcão','Zangão','Tapioca','Rasante','Lampião','Caiçara','Jaguar','Tufão','Beiju','Quilombo','Arpão','Cangaço','Poeira'];
 // zona: [espera, tempo fechando, raio final, dano por segundo]
 const FASES = [[40,32,140,2],[30,26,80,3],[25,22,40,5],[18,20,18,8],[14,22,0,12]];
 
 /* ===== Configurações salvas ===== */
-const cfg = {skinsArma:{}, volume:70, sens:100, musica:true, sons:true, dif:'auto', clima:'auto', jog:30, nome:'', hud:{}, hudEsc:100, hudOp:100, roupa:0, cabelo:0, estilo:0, olhos:0, boca:0, traje:0, pq:0, prancha:0, hab:0, tr:0, ajuda:false, armas:0, gelo:0, granada:0, aimDono:false};
+const cfg = {skinsArma:{}, volume:70, sens:100, musica:true, sons:true, dif:'auto', clima:'auto', jog:30, nome:'', hud:{}, hudEsc:100, hudOp:100, roupa:0, cabelo:0, estilo:0, olhos:0, boca:0, traje:0, pq:0, prancha:0, hab:0, tr:0, ajuda:false, armas:0, gelo:0, granada:0, sensDono:100};
 // dificuldade dos bots e clima do mapa
 const DIFS = {facil:{nome:'Fácil',erro:1.8,dano:.4,reacao:1.6,cab:.03}, normal:{nome:'Normal',erro:1,dano:.55,reacao:1,cab:.07}, dificil:{nome:'Difícil',erro:.55,dano:.8,reacao:.6,cab:.13}};
 const CLIMAS = {dia:{nome:'Dia',ceu:0x8ecae6,hemi:.85,sol:.65,solCor:0xfff0cc,far:300}, tarde:{nome:'Entardecer',ceu:0xf4a261,hemi:.7,sol:.7,solCor:0xff9f43,far:260}, noite:{nome:'Noite',ceu:0x0b1530,hemi:.4,sol:.2,solCor:0x8aa5ff,far:180}};
@@ -1102,7 +1106,7 @@ function criarItem(tipo, x, z, extra){
   const item = {tipo, x, y, z, g, extra, casa, vivo:true};
   itens.push(item); return item;
 }
-function tipoArma(){ return sorteio(['pistola','pistola','smg','smg','fuzil','fuzil','escopeta','escopeta','sniper','revolver','dmr','lmg']); }
+function tipoArma(){ return sorteio(['pistola','pistola','smg','smg','fuzil','fuzil','escopeta','escopeta','sniper','revolver','dmr','lmg','carabina','carabina','rajada','tatico','burst']); }
 function espalharItens(){
   for (const c of casas) {
     const pos = () => [c.x + rnd(-c.w/2+1, c.w/2-1), c.z + rnd(-c.d/2+1, c.d/2-1)];
@@ -1131,7 +1135,11 @@ const MODELOS = {   // [cor, largura, altura, comprimento, x, y, z]; cano aponta
   sniper:[[0x4b5320,.08,.11,.5,0,.02,-.05],[0x15171a,.04,.04,.7,0,.03,-.65],[0x4b5320,.08,.14,.4,0,-.02,.35],[0x15171a,.07,.07,.3,0,.14,-.1],[0x4dd0e1,.065,.065,.02,0,.14,-.26],[0x15171a,.05,.12,.08,0,-.1,-.04],[0x8d969e,.02,.14,.02,.04,-.08,-.55],[0x8d969e,.02,.14,.02,-.04,-.08,-.55]],
   revolver:[[0xc9cfd6,.045,.05,.3,0,.05,-.2],[0xaeb4bb,.08,.09,.1,0,.03,-.06],[0xaeb4bb,.06,.08,.14,0,.02,0],[0x6b4423,.07,.2,.09,0,-.1,.05]],
   dmr:[[0xb59a63,.08,.11,.5,0,.02,-.05],[0x15171a,.035,.035,.45,0,.03,-.55],[0x8a5a2b,.07,.13,.32,0,-.01,.3],[0x15171a,.06,.07,.2,0,.13,-.08],[0x4dd0e1,.055,.055,.02,0,.13,-.18],[0x2b2f33,.06,.14,.08,0,-.1,-.05]],
-  lmg:[[0x23272b,.1,.14,.5,0,.03,-.1],[0x15171a,.05,.05,.4,0,.04,-.6],[0x3d444b,.08,.08,.3,0,.04,-.5],[0x4b5320,.13,.2,.2,0,-.15,-.05],[0x23272b,.08,.14,.3,0,0,.3],[0x8d969e,.02,.18,.02,.05,-.08,-.7],[0x8d969e,.02,.18,.02,-.05,-.08,-.7],[0xd9480f,.102,.03,.12,0,.11,-.2]]
+  lmg:[[0x23272b,.1,.14,.5,0,.03,-.1],[0x15171a,.05,.05,.4,0,.04,-.6],[0x3d444b,.08,.08,.3,0,.04,-.5],[0x4b5320,.13,.2,.2,0,-.15,-.05],[0x23272b,.08,.14,.3,0,0,.3],[0x8d969e,.02,.18,.02,.05,-.08,-.7],[0x8d969e,.02,.18,.02,-.05,-.08,-.7],[0xd9480f,.102,.03,.12,0,.11,-.2]],
+  carabina:[[0x263b35,.09,.12,.46,0,.03,-.12],[0x172b25,.05,.05,.5,0,.04,-.58],[0x3d5b50,.08,.12,.3,0,-.02,.28],[0x111a18,.06,.18,.08,0,-.13,-.05],[0x20c997,.06,.04,.16,0,.12,-.2]],
+  rajada:[[0x342d4c,.1,.12,.48,0,.03,-.1],[0x171327,.05,.05,.48,0,.04,-.58],[0x51427a,.08,.13,.3,0,-.02,.3],[0x15121f,.06,.18,.08,0,-.13,-.04],[0x845ef7,.06,.04,.16,0,.12,-.2]],
+  tatico:[[0x4b3827,.06,.06,.72,0,.04,-.38],[0x29231c,.07,.08,.34,0,-.02,-.12],[0x7a5838,.09,.08,.25,0,-.03,.26],[0x252525,.08,.13,.2,0,.02,.02]],
+  burst:[[0x253746,.07,.09,.34,0,.05,-.14],[0x111d26,.05,.05,.2,0,.04,-.4],[0x38566c,.06,.16,.08,0,-.12,-.05],[0x74c0fc,.05,.035,.1,0,.11,-.18]]
 };
 function modeloArma(tipo, w){
   w = w || new THREE.Group();
@@ -1403,20 +1411,6 @@ function atirar(c, dirBot){
   const boca = olho(c).add(new THREE.Vector3(Math.cos(c.yaw)*.3, -.35, -Math.sin(c.yaw)*.3));
   for (let i=0; i<a.balas; i++) {
     let d = base.clone().add(new THREE.Vector3(rnd(-esp,esp), rnd(-esp,esp), rnd(-esp,esp))).normalize();
-    // Assistência leve e exclusiva do modo treinamento local. Não funciona no online nem no Battle Royale.
-    if (modoTreino && !c.bot && window.UQAuth && window.UQAuth.isOwner() && cfg.aimDono === true) {
-      let melhor = null, melhorAng = .11;
-      for (const alvo of chars) {
-        if (alvo === c || !alvo.vivo || alvo.noAr) continue;
-        const cabeca = alvo.pos.clone().add(new THREE.Vector3(0, 1.55, 0));
-        const vetor = cabeca.sub(origem), distancia = vetor.length();
-        if (distancia > Math.min(a.alcance, 90)) continue;
-        vetor.normalize();
-        const ang = Math.acos(limitar(d.dot(vetor), -1, 1));
-        if (ang < melhorAng && temVisao(c, alvo)) { melhorAng = ang; melhor = vetor; }
-      }
-      if (melhor) d.lerp(melhor, .32).normalize();
-    }
     const h = hitscan(origem, d, a.alcance, c);
     const ponto = origem.clone().addScaledVector(d, h.t);
     if (!c.bot && h.alvo) {      // parede entre o jogador e o ponto bloqueia o tiro
@@ -1816,7 +1810,8 @@ const joy = {id:null, x:0, y:0};
 let olharId = null, olharX = 0, olharY = 0, fogoId = null, fogoX = 0, fogoY = 0, puxada = 0;
 
 function girar(dx, dy, base){
-  const k = base * cfg.sens/100 * (camera.fov/70);
+  const calibracaoDono = (!modoTreino && net && window.UQAuth && window.UQAuth.isOwner()) ? limitar(Number(cfg.sensDono)||100,70,150)/100 : 1;
+  const k = base * cfg.sens/100 * calibracaoDono * (camera.fov/70);
   jogador.yaw -= dx*k;
   jogador.pitch = limitar(jogador.pitch - dy*k, -1.3, 1.3);
 }
@@ -1903,31 +1898,12 @@ $('bFogo').addEventListener('pointermove', e => {
   const dx = e.clientX-fogoX, dy = e.clientY-fogoY;
   fogoX = e.clientX; fogoY = e.clientY;
   puxada = limitar(puxada - dy/50, 0, 1);
-  const temAlvo = alvoDaMira();
-  girar(dx, temAlvo && dy < 0 ? 0 : dy, .004);
+  girar(dx, dy, .004);
 });
-function alvoDaMira(){
-  const o = camera.position, d = new THREE.Vector3(); camera.getWorldDirection(d);
-  let melhor = null, ang = .22 + .16*puxada;
-  for (const c of chars) {
-    if (c === jogador || !c.vivo || c.noAr) continue;
-    const v = olho(c).sub(o); if (v.length() > 80) continue;
-    const a = d.angleTo(v);
-    if (a < ang && temVisao(jogador,c)) { ang = a; melhor = c; }
-  }
-  return melhor;
-}
 function ajudaMira(dt){
   const pb = $('puxBar'), mr = $('mira'); pb.firstChild.style.height = (puxada*100) + '%'; pb.style.opacity = puxada > .02 ? 1 : 0; mr.classList.remove('trava');
   if (fogoId !== null) puxada = Math.max(0, puxada - dt*.25);          // a puxada pede gesto firme: decai se parar de arrastar
-  if (!modoTreino || !window.UQAuth || !window.UQAuth.isOwner() || cfg.aimDono !== true || puxada <= .12 || fogoId === null) return;
-  const c = alvoDaMira(); if (!c) return;
-  const v = c.pos.clone(); v.y += c.agachado ? 1.2 : 1.64; v.sub(camera.position).normalize();
-  const yaw = Math.atan2(-v.x,-v.z), pitch = Math.asin(v.y);
-  let dy = yaw - jogador.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
-  const dp = pitch - jogador.pitch, k = Math.min(1, dt*(6 + 18*puxada)*puxada);   // quanto mais arrasta, mais forte e rápido sobe até a cabeça
-  jogador.yaw += dy*k; jogador.pitch += dp*k;
-  if (Math.hypot(dy, dp) < .035) mr.classList.add('trava');            // mira travada na cabeça
+  // Sem travamento automático: o jogador mantém controle total da mira.
 }
 const botao = (id, fn) => $(id).addEventListener('pointerdown', e => { e.preventDefault(); if (estado==='jogando') fn(); });
 botao('bMira', () => { mirando = !mirando; });
@@ -2198,10 +2174,16 @@ function saltar(x,z){
   jogador.yaw = Math.atan2(x,z); jogador.pitch = -.7;
   const coresBot = Array.from({length:30}, (_, i) => new THREE.Color().setHSL((i*.618)%1, .65, .5).getHex());
   if (net) netMontar(); else NOMES.slice(0, Math.max(1, (modoTreino ? 5 : (cfg.jog||30)-1))).forEach((n,i) => {
-    // cada bot salta perto de uma casa diferente
-    const h = casas[i % casas.length];
-    const b = criarChar(n, coresBot[i], true, h.x+rnd(-9,9), h.z+rnd(-9,9));
-    if (Math.hypot(b.pos.x-x, b.pos.z-z) < 18) { b.pos.x = -b.pos.x; b.pos.z = -b.pos.z; }
+    // Nasce sempre em terreno livre, longe da área das casas: evita bots presos ou pousando em telhados.
+    let bx=0,bz=0,ok=false;
+    for(let tentativa=0;tentativa<180;tentativa++){
+      const a=rnd(0,Math.PI*2),d=rnd(32,Math.min(185,Math.max(50,zona.r*.82)));
+      const tx=limitar(x+Math.cos(a)*d,-MEIO+14,MEIO-14),tz=limitar(z+Math.sin(a)*d,-MEIO+14,MEIO-14);
+      if(livre(tx,tz,9)&&Math.hypot(tx-x,tz-z)>24&&!chars.some(q=>Math.hypot(q.pos.x-tx,q.pos.z-tz)<12)){bx=tx;bz=tz;ok=true;break;}
+    }
+    if(!ok){for(let tentativa=0;tentativa<180;tentativa++){const tx=rnd(-MEIO+18,MEIO-18),tz=rnd(-MEIO+18,MEIO-18);if(livre(tx,tz,10)&&Math.hypot(tx-x,tz-z)>22){bx=tx;bz=tz;ok=true;break;}}}
+    if(!ok){bx=limitar(x+(i%2?1:-1)*(35+i*2),-MEIO+15,MEIO-15);bz=limitar(z+45+i*2,-MEIO+15,MEIO-15);}
+    criarChar(n, coresBot[i], true, bx, bz);
   });
   estado = 'jogando'; telas(null);
   tocarTrilha(null); ligarVento(true); somParaquedas();
@@ -2309,7 +2291,7 @@ bEsq.textContent = '🦴 Ossos';
 bEsq.style.cssText = 'position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:5;padding:6px 12px;border:0;border-radius:8px;background:#0b1a30cc;color:#fff;font-weight:800;font-size:12px;display:none';
 bEsq.onclick = () => { mostrarOssos = !mostrarOssos; bEsq.style.background = mostrarOssos ? '#0e7490' : '#0b1a30cc'; };
 document.body.appendChild(bEsq);
-let lobbyPreview = null, lobbyAvatarRoot = null, lobbyYaw = 0, lobbySpinRemaining = 0, lobbyDragX = null;
+let lobbyPreview = null, lobbyAvatarRoot = null, lobbyYaw = Math.PI, lobbySpinRemaining = 0, lobbyDragX = null;
 function atualizarLobbyRosto(){
   if (!lobbyAvatarRoot) return;
   if (lobbyEsq) { cena.remove(lobbyEsq); lobbyEsq.geometry.dispose(); lobbyEsq = null; }
@@ -2656,7 +2638,7 @@ requestAnimationFrame(quadro);
     if (launcher) launcher.style.display = currentRole === 'owner' ? 'block' : 'none';
     const claimButton = $a('uqOwnerClaim');
     if (claimButton) claimButton.style.display = currentRole !== 'owner' && player && String(player.username || '').toLowerCase() === 'cirilo' ? 'block' : 'none';
-    if (currentRole === 'owner') { const b=$a('uqOwnerAimToggle'), st=$a('uqOwnerAimStatus'); if(b){b.textContent=cfg.aimDono?'Desativar auxílio no treinamento':'Ativar auxílio no treinamento';} if(st)st.textContent=cfg.aimDono?'Ativo somente no treino':'Desativado'; }
+    if (currentRole === 'owner') { const sl=$a('uqOwnerSens'), val=$a('uqOwnerSensValue'); if(sl)sl.value=String(Math.max(70,Math.min(150,Number(cfg.sensDono)||100))); if(val)val.textContent=(sl?sl.value:(Number(cfg.sensDono)||100))+'%'; }
     if (currentRole === 'owner' && typeof prog !== 'undefined') {
       prog.moedas = 999999999;
       try {
@@ -2731,7 +2713,7 @@ requestAnimationFrame(quadro);
   $a('uqOwnerLauncher').addEventListener('click', () => { $a('uqOwnerPanel').style.display = 'block'; loadOwnerPlayers(); });
   $a('uqOwnerClose').addEventListener('click', () => { $a('uqOwnerPanel').style.display = 'none'; });
   $a('uqOwnerRefresh').addEventListener('click', loadOwnerPlayers);
-  $a('uqOwnerAimToggle').addEventListener('click', () => { if(currentRole!=='owner') return; cfg.aimDono=!cfg.aimDono; salvar(); $a('uqOwnerAimToggle').textContent=cfg.aimDono?'Desativar auxílio no treinamento':'Ativar auxílio no treinamento'; $a('uqOwnerAimStatus').textContent=cfg.aimDono?'Ativo somente no treino':'Desativado'; });
+  $a('uqOwnerSens').addEventListener('input', e => { if(currentRole!=='owner') return; cfg.sensDono=Math.max(70,Math.min(150,Number(e.target.value)||100)); $a('uqOwnerSensValue').textContent=cfg.sensDono+'%'; salvar(); });
 
   function message(text, error=false) {
     $a('uqAuthMsg').textContent = text;
