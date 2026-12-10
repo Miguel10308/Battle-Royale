@@ -236,7 +236,7 @@ body.edit :is(#joy,.bt,#mini,#info,#vida,#armas){outline:2px dashed #fde047}
   <div id="direcao"></div><div id="numeros"></div><div id="aviso"></div>
   <button id="bPegar" class="oculto"></button>
   <div id="armas"><div class="slot" id="slot0"></div><div class="slot" id="slot1"></div></div>
-  <div id="vida"><i></i><span></span></div>
+  <div id="vida"><i></i><span></span></div><button id="treinoReset" class="oculto" style="position:absolute;left:50%;top:12%;transform:translateX(-50%);z-index:30;background:#6d28d9;color:white;border:1px solid #c4b5fd;border-radius:10px;padding:10px 14px;font-weight:800">↻ Reiniciar alvos</button>
 </div>
 
 <div id="toque" class="oculto">
@@ -356,7 +356,7 @@ const NOMES = ['Brasa','Tuco','Faísca','Gume','Nanquim','Piaba','Trovão','Jil�
 const FASES = [[40,32,140,2],[30,26,80,3],[25,22,40,5],[18,20,18,8],[14,22,0,12]];
 
 /* ===== Configurações salvas ===== */
-const cfg = {volume:70, sens:100, musica:true, sons:true, dif:'auto', clima:'auto', jog:30, nome:'', hud:{}, hudEsc:100, hudOp:100, roupa:0, cabelo:0, estilo:0, olhos:0, boca:0, traje:0, pq:0, prancha:0, hab:0, tr:0, ajuda:false, armas:0, gelo:0, granada:0, aimDono:false};
+const cfg = {skinsArma:{}, volume:70, sens:100, musica:true, sons:true, dif:'auto', clima:'auto', jog:30, nome:'', hud:{}, hudEsc:100, hudOp:100, roupa:0, cabelo:0, estilo:0, olhos:0, boca:0, traje:0, pq:0, prancha:0, hab:0, tr:0, ajuda:false, armas:0, gelo:0, granada:0, aimDono:false};
 // dificuldade dos bots e clima do mapa
 const DIFS = {facil:{nome:'Fácil',erro:1.8,dano:.4,reacao:1.6,cab:.03}, normal:{nome:'Normal',erro:1,dano:.55,reacao:1,cab:.07}, dificil:{nome:'Difícil',erro:.55,dano:.8,reacao:.6,cab:.13}};
 const CLIMAS = {dia:{nome:'Dia',ceu:0x8ecae6,hemi:.85,sol:.65,solCor:0xfff0cc,far:300}, tarde:{nome:'Entardecer',ceu:0xf4a261,hemi:.7,sol:.7,solCor:0xff9f43,far:260}, noite:{nome:'Noite',ceu:0x0b1530,hemi:.4,sol:.2,solCor:0x8aa5ff,far:180}};
@@ -701,6 +701,9 @@ for (const k of ['armas','gelo','granada']) prog.desb[k] = prog.desb[k] || [];
 let comboN = 0, comboT = 0;
 function medalha(t){ const e = $('medalha'); e.textContent = '🔥 ' + t; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); }
 let aba = 'pq';
+let armaSkinTipo = 'pistola';
+const TIPOS_SKIN_ARMA = Object.keys(ARMAS);
+const nomeTipoSkin = k => ARMAS[k] ? ARMAS[k].nome : k;
 const LISTA = {pq:PQS, prancha:PRANCHAS, tr:TRS, armas:SKINS_ARMAS, gelo:SKINS_GELO, granada:SKINS_GRANADAS};
 function prevCanvas(k, i){
   const [, p, bg, fg] = LISTA[k][i], c = document.createElement('canvas'); c.width = 200; c.height = 120; const x = c.getContext('2d');
@@ -720,12 +723,20 @@ function prevCanvas(k, i){
 function renderLoja(){
   $('lojaMoedas').textContent = '🪙 ' + prog.moedas;
   const g = $('lojaGrade'); g.innerHTML = '';
+  if (aba === 'armas') {
+    const wrap = document.createElement('div'); wrap.style.cssText='grid-column:1/-1;padding:8px;text-align:center';
+    const label = document.createElement('label'); label.textContent='Escolha a arma: ';
+    const select = document.createElement('select'); select.style.cssText='padding:10px;border-radius:8px;max-width:65%;background:#172033;color:white';
+    TIPOS_SKIN_ARMA.forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=nomeTipoSkin(k);select.appendChild(o);});
+    select.value=armaSkinTipo; select.onchange=()=>{armaSkinTipo=select.value;renderLoja();}; label.appendChild(select); wrap.appendChild(label);
+    const note=document.createElement('small');note.style.display='block';note.textContent='Cada arma guarda sua própria skin. As 30 opções podem ser equipadas separadamente.';wrap.appendChild(note);g.appendChild(wrap);
+  }
   LISTA[aba].forEach((it, i) => {
-    const d = document.createElement('div'), tm = tem(aba, i), eq = (cfg[aba]|0) === i, b = document.createElement('button');
+    const d = document.createElement('div'), tm = tem(aba, i), eq = (aba==='armas' ? ((cfg.skinsArma||{})[armaSkinTipo] ?? (cfg.armas|0)) : (cfg[aba]|0)) === i, b = document.createElement('button');
     const rr = rar(it[4]); d.className = 'card' + (eq ? ' eq' : ''); d.style.borderBottom = '3px solid ' + RARC[rr]; d.appendChild(prevCanvas(aba, i)); d.insertAdjacentHTML('beforeend', `<div>${it[0]}<br><small style="color:${RARC[rr]}">${RARN[rr]}</small></div>`);
     b.className = 'cb'; b.textContent = eq ? '✔ Equipado' : tm ? 'Equipar' : `Comprar ${it[4]} 🪙`;
     b.disabled = eq || (!tm && prog.moedas < it[4]); b.style.opacity = b.disabled ? .55 : 1;
-    b.onclick = () => { if (!tm) { prog.moedas -= it[4]; prog.desb[aba].push(i); salvarProg(); mostrarProg(); } cfg[aba] = i; salvar(); renderLoja(); };
+    b.onclick = () => { if (!tm) { prog.moedas -= it[4]; prog.desb[aba].push(i); salvarProg(); mostrarProg(); } if(aba==='armas'){cfg.skinsArma=cfg.skinsArma||{};cfg.skinsArma[armaSkinTipo]=i;if(jogador&&jogador.m)aplicarSkinArma(jogador.m.arma,armaSkinTipo);}else cfg[aba]=i; salvar(); renderLoja(); };
     d.appendChild(b); g.appendChild(d);
   });
   for (const [id,key] of [['aPq','pq'],['aPr','prancha'],['aTr','tr'],['aArmas','armas'],['aGelo','gelo'],['aGranada','granada']]) $(id).style.background = aba === key ? '#f76707' : '';
@@ -1130,7 +1141,8 @@ function modeloArma(tipo, w){
 }
 function aplicarSkinArma(grupo, tipo){
   if (!grupo || !jogador || !jogador.m || grupo !== jogador.m.arma) return;
-  const skin = SKINS_ARMAS[cfg.armas|0] || SKINS_ARMAS[0], cor = skin[5];
+  const idxSkin = cfg.skinsArma && Number.isInteger(cfg.skinsArma[tipo]) ? cfg.skinsArma[tipo] : (cfg.armas|0);
+  const skin = SKINS_ARMAS[idxSkin] || SKINS_ARMAS[0], cor = skin[5];
   grupo.traverse(o => { if (!o.isMesh) return; if (!o.userData.uqBaseMaterial) o.userData.uqBaseMaterial = o.material; const base=o.userData.uqBaseMaterial; const mats=Array.isArray(base)?base:[base]; o.material=mats.map((m,i)=>{const n=m.clone(); if(i===0){n.color.setHex(cor); n.map=texPad(skin[1],skin[2],skin[3]); n.needsUpdate=true; if(n.emissive) n.emissive.setHex(cor).multiplyScalar(.12);} return n;}); if(!Array.isArray(base))o.material=o.material[0]; });
 }
 function criarModelo(cor, ap, pai = mundo){
@@ -1460,6 +1472,7 @@ function usarKit(c){
   c.curando = c === jogador ? hab().kit : 2.5; c.recarregando = 0; if (!c.bot) aviso('Usando kit médico...');
 }
 function ferir(c, dano, autor, cabeca){
+  if(c.treinoAlvo){if(!c.vivo)return;c.hp-=dano;if(autor===jogador){numeroDano(c.pos,Math.round(dano),!!cabeca);tMarca=.25;$('marca').style.color=cabeca?'#ff2020':'#fff';if(cabeca){capas++;tCapa=.9;somCapa();}else somAcerto();}if(c.hp<=0){c.hp=0;c.vivo=false;c.tTreinoRespawn=1.25;c.m.g.visible=false;feed(cabeca?'💥 CAPA! Alvo reiniciando':'Alvo atingido. Reiniciando');}return;}
   if (c === jogador) dano *= habDano();
   if (net && c.remoto) { if (autor === jogador && c.vivo) netEnviar({t:'dano', a:c.netId, d:Math.round(dano), cab:!!cabeca}); return; }
   if (!c.vivo) return;
@@ -2093,8 +2106,7 @@ function circulo(g, z, e, cor, larg){
 function atualizarHUD(dt){
   const c = jogador, e = 260/(MEIO*2);
   mini.drawImage(fundoMapa, 0,0,260,260);
-  circulo(mini, zona, e, '#c084fc', 4);
-  if (zona.fase < FASES.length) circulo(mini, zona.para, e, '#fff', 2);
+  if(!modoTreino){circulo(mini, zona, e, '#c084fc', 4);if (zona.fase < FASES.length) circulo(mini, zona.para, e, '#fff', 2);}
   mini.fillStyle = '#ffd43b'; for (const d of drops) if (d.ativo) mini.fillRect((d.x+MEIO)*e-4, (d.z+MEIO)*e-4, 8, 8);
   mini.save(); mini.translate((c.pos.x+MEIO)*e, (c.pos.z+MEIO)*e); mini.rotate(-c.yaw);
   mini.fillStyle = '#ffd43b'; mini.strokeStyle = '#000'; mini.lineWidth = 2;
@@ -2102,7 +2114,7 @@ function atualizarHUD(dt){
   $('modoHud').textContent = modoTreino ? '🎯 TREINO' : '';
   $('vivos').textContent = '👤 ' + chars.filter(x=>x.vivo).length;
   $('abates').textContent = '☠ ' + c.abates;
-  $('zonaTxt').textContent = zona.fase >= FASES.length ? '⭕ final' : (zona.fechando ? '⚠ fechando ' : '⭕ ') + Math.ceil(Math.max(0,zona.t)) + 's';
+  $('zonaTxt').textContent = modoTreino ? '🎯 Sala de treino' : zona.fase >= FASES.length ? '⭕ final' : (zona.fechando ? '⚠ fechando ' : '⭕ ') + Math.ceil(Math.max(0,zona.t)) + 's';
   const vida = $('vida');
   vida.firstElementChild.style.width = c.hp + '%';
   vida.firstElementChild.style.background = c.hp > 50 ? '#4ade80' : c.hp > 25 ? '#fab005' : '#fa5252';
@@ -2121,7 +2133,7 @@ function atualizarHUD(dt){
   $('capa').style.transform = `translate(-50%,-50%) scale(${1 + Math.max(0,tCapa-.7)*3})`;
   $('direcao').style.opacity = Math.max(0,tDirecao);
   $('direcao').style.transform = `rotate(${angDirecao}rad)`;
-  $('vinheta').style.opacity = foraZona(c.pos) ? .55 : c.hp < 30 ? .3 : 0;
+  $('vinheta').style.opacity = !modoTreino && foraZona(c.pos) ? .55 : c.hp < 30 ? .3 : 0;
   numeros = numeros.filter(n => {
     n.t -= dt; n.p.y += dt*.9;
     const v = n.p.clone().project(camera);
@@ -2138,9 +2150,33 @@ function telas(nome){
   for (const t of ['inicio','config','escolha','fim','pers','onl','miss','pas','loja','roleta','bauAnim']) mostrar(t, t===nome);
   mostrar('kc', false);
   const jogo = nome === null;
+  mostrar('treinoReset', jogo && modoTreino);
   mostrar('hud', jogo); mostrar('bPausa', jogo); mostrar('toque', jogo && toque);
 }
+function gerarMundoTreino(){
+  if (mundo) { cena.remove(mundo); mundo.traverse(o=>{if(o.geometry && o.geometry!==geoCubo && !o.geometry.userData.fixa)o.geometry.dispose();}); }
+  mundo=new THREE.Group();cena.add(mundo);colisores=[];casas=[];morros=[];itens=[];arvores=[];caixas=[];lagos=[];rochas=[];placas=[];neve=null;desenharFundoMapa();
+  const chao=new THREE.Mesh(new THREE.BoxGeometry(34,.5,42),new THREE.MeshStandardMaterial({color:0x343b46,roughness:.92}));chao.position.set(0,-.28,-5);mundo.add(chao);
+  parede(0,0,-25,34,8,.8,0x252d3a);parede(-17,0,-5,.8,8,40,0x303a49);parede(17,0,-5,.8,8,40,0x303a49);
+  parede(0,0,15,34,8,.8,0x303a49);
+  for(let i=-1;i<=1;i++){const x=i*5;cubo(mundo,0x596579,3,.06,.16,x,.04,-16);cubo(mundo,0xffc857,3,.06,.12,x,2.55,-16);}
+  const luz=new THREE.HemisphereLight(0xffffff,0x46505c,1.15);mundo.add(luz);
+  const alvo=new THREE.DirectionalLight(0xffffff,1.1);alvo.position.set(-5,12,8);mundo.add(alvo);
+}
+function iniciarTreino(){
+  if(net){aviso('Saia da sala online antes de iniciar o treinamento.');modoTreino=false;return;}
+  gerarMundoTreino();
+  zona={x:0,z:0,r:0,fase:FASES.length,t:999,fechando:false,para:{x:0,z:0,r:0},dps:0};
+  chars=[];tracos=[];numeros=[];granadas=[];explos=[];drops=[];proxDrop=99999;itens=[];
+  $('numeros').innerHTML='';$('feed').innerHTML='';capas=0;tempo=0;recuoAcum=0;mirando=false;tAviso=tMarca=tCapa=tDirecao=0;habCd=habAtivo=0;comboN=0;soltarTudo();
+  jogador=criarChar('Você',0xf76707,false,0,8);jogador.pos.y=0;jogador.noAr=false;jogador.chao=true;jogador.vivo=true;jogador.yaw=0;jogador.pitch=0;
+  jogador.slots[0]={tipo:'fuzil',pente:30,reserva:999};jogador.slots[1]={tipo:'dmr',pente:10,reserva:999};jogador.atual=0;modeloArma('fuzil',jogador.m.arma);aplicarSkinArma(jogador.m.arma,'fuzil');
+  const distancias=[-13,-18,-22];
+  distancias.forEach((z,i)=>{const t=criarChar('Alvo '+(i+1),[0xe9c46a,0x90a4ae,0xe76f51][i],false,(i-1)*5,z);t.pos.y=0;t.noAr=false;t.chao=true;t.vivo=true;t.treinoAlvo=true;t.ia=null;t.yaw=Math.PI;t.hp=100;t.m.g.visible=true;t.m.g.position.copy(t.pos);});
+  estado='jogando';telas(null);camera.fov=70;camera.updateProjectionMatrix();aviso('Treinamento: acerte os bonecos. Toque em sair para voltar ao menu.');tocarTrilha(null);ligarVento(false);
+}
 function prepararPartida(){
+  if(modoTreino){iniciarTreino();return;}
   gerarMundo(); criarZona(); if (cfg.clima === 'auto') sortearClima();
   chars = []; tracos = []; numeros = []; jogador = null; granadas = []; explos = []; drops = []; proxDrop = 45;
   $('numeros').innerHTML = ''; $('feed').innerHTML = '';
@@ -2224,6 +2260,8 @@ $('lobbyNomeInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('lobbySa
 $('btnGirarLobby').onclick = () => { lobbySpinRemaining += Math.PI*2; };
 $('jogar').onclick = () => { modoTreino = false; iniciarAudio(); telaCheia(); prepararPartida(); };
 $('bTreino').onclick = () => { cfgTreinoAnterior = {jog:cfg.jog,dif:cfg.dif}; modoTreino = true; cfg.jog = 6; cfg.dif = 'facil'; iniciarAudio(); telaCheia(); prepararPartida(); };
+function reiniciarAlvosTreino(){if(!modoTreino)return;for(const c of chars){if(!c.treinoAlvo)continue;c.hp=100;c.vivo=true;c.tTreinoRespawn=0;c.m.g.visible=true;c.m.g.rotation.set(0,0,0);c.m.g.position.copy(c.pos);}aviso('Alvos reiniciados.');}
+$('treinoReset').onclick=reiniciarAlvosTreino;
 $('jogo').addEventListener('pointerdown',e=>{ if(estado!=='menu')return; lobbyDragX=e.clientX; $('jogo').setPointerCapture?.(e.pointerId); });
 $('jogo').addEventListener('pointermove',e=>{ if(lobbyDragX===null || estado!=='menu')return; const dx=e.clientX-lobbyDragX; lobbyDragX=e.clientX; lobbyYaw+=dx*.012; if(lobbyPreview)lobbyPreview.g.rotation.y=lobbyYaw; });
 const soltarGiroLobby=()=>{lobbyDragX=null;};
@@ -2532,7 +2570,7 @@ addEventListener('pointerdown', () => { iniciarAudio(); if (!trilha && estado===
 function simular(dt){
   tempo += dt;
   atualizarGranadas(dt);
-  if (!jogador.noAr) {
+  if (!modoTreino && !jogador.noAr) {
     atualizarZona(dt);
     proxDrop -= dt; if (proxDrop <= 0) { proxDrop = rnd(40,55); if (!net) lancarSuprimento(); }
     atualizarDrops(dt);
@@ -2540,11 +2578,12 @@ function simular(dt){
   atualizarJogador(dt);
   netTick(dt);
   for (const c of chars) {
+    if(c.treinoAlvo){if(!c.vivo){c.tTreinoRespawn-=dt;if(c.tTreinoRespawn<=0){c.hp=100;c.vivo=true;c.m.g.visible=true;c.m.g.rotation.set(0,0,0);c.m.g.position.copy(c.pos);}}continue;}
     if (!c.vivo || estado !== 'jogando') continue;
     if (c.remoto) { netMover(c, dt); animar(c, dt); continue; }
     atualizarChar(c, dt);
     if (c.bot && !c.noAr) atualizarBot(c, dt);
-    if (!jogador.noAr && foraZona(c.pos)) ferir(c, zona.dps*dt, null);
+    if (!modoTreino && !jogador.noAr && foraZona(c.pos)) ferir(c, zona.dps*dt, null);
     animar(c, dt);
   }
 }
