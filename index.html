@@ -214,11 +214,13 @@ body.edit :is(#joy,.bt,#mini,#info,#vida,#armas){outline:2px dashed #fde047}
 </div>
 
 <button id="uqOwnerLauncher" type="button">👑 Painel do dono</button>
+<button id="uqOwnerClaim" type="button" style="display:none;position:fixed;z-index:90001;top:12px;right:12px;padding:10px 14px;border:1px solid #ffd43b;border-radius:12px;background:#172c49;color:#ffd43b;font-weight:900">👑 Ativar painel do dono</button>
 <div id="uqOwnerPanel" role="dialog" aria-modal="true" aria-label="Painel do proprietário">
   <div class="uqOwnerBox">
     <div class="uqOwnerTop"><div><h2>👑 Administração do Última Queda</h2><div style="font-size:12px;color:#b7cce5">Acesso restrito à conta proprietária</div></div><div><button class="alt" id="uqOwnerRefresh">Atualizar</button><button class="alt" id="uqOwnerClose">Fechar</button></div></div>
     <div id="uqOwnerStatus" role="status"></div>
     <div id="uqOwnerStats" style="font-size:13px;color:#d6e4f7;margin:6px 0 12px"></div>
+    <section style="padding:12px;border:1px solid #ffd43b55;border-radius:12px;margin:12px 0"><strong>🎯 Auxílio de mira do proprietário</strong><p style="font-size:12px;color:#c6d8ed">Exclusivo da conta Cirilo e disponível somente no modo Treinamento. Nunca funciona em partidas Battle Royale.</p><button id="uqOwnerAimToggle" type="button">Ativar auxílio no treinamento</button><span id="uqOwnerAimStatus" style="font-size:12px;margin-left:8px"></span></section>
     <div id="uqOwnerPlayers"></div>
   </div>
 </div>
@@ -229,7 +231,7 @@ body.edit :is(#joy,.bt,#mini,#info,#vida,#armas){outline:2px dashed #fde047}
 <div id="hud" class="oculto">
   <div id="vinheta"></div><div id="luneta" class="oculto"></div>
   <canvas id="mini" width="260" height="260"></canvas>
-  <div id="info"><span id="vivos"></span><span id="abates"></span><span id="zonaTxt"></span><span id="patHud"></span></div>
+  <div id="info"><span id="modoHud"></span><span id="vivos"></span><span id="abates"></span><span id="zonaTxt"></span><span id="patHud"></span></div>
   <div id="feed"></div><div id="mira"></div><div id="puxBar"><i></i></div><div id="emotes" class="oculto"><button data-e="0">👋</button><button data-e="1">💪</button><button data-e="2">💃</button><button data-e="3">😂</button></div><div id="marca">✕</div><div id="capa"><b>☠</b>CAPA!</div><div id="medalha"></div>
   <div id="direcao"></div><div id="numeros"></div><div id="aviso"></div>
   <button id="bPegar" class="oculto"></button>
@@ -277,7 +279,7 @@ body.edit :is(#joy,.bt,#mini,#info,#vida,#armas){outline:2px dashed #fde047}
   <p id="nSalt">12 saltam. Só 1 fica de pé.</p>
   <button id="btnGirarLobby">⟳ GIRAR 360°</button>
   <p class="lobbyHint">ARRASTE O PERSONAGEM PARA GIRAR</p>
-  <div id="lobbyBottom"><span class="playHint">SOBREVIVA. SEJA O ÚLTIMO.</span><button class="menu principal" id="jogar">JOGAR</button></div>
+  <div id="lobbyBottom"><span class="playHint">SOBREVIVA. SEJA O ÚLTIMO.</span><button class="menu" id="bTreino" style="background:#6d28d9">🎯 TREINAMENTO</button><button class="menu principal" id="jogar">JOGAR</button></div>
 </div>
 
 <div class="tela oculto" id="config">
@@ -319,7 +321,7 @@ body.edit :is(#joy,.bt,#mini,#info,#vida,#armas){outline:2px dashed #fde047}
 <p id="persInfo" style="font-size:14px;font-weight:700"></p><button class="menu oculto" id="bComprar"></button>
 <div class="g"><button class="menu" id="bRoupa"></button><button class="menu" id="bCor"></button><button class="menu" id="bEst"></button><button class="menu" id="bChar"></button><button class="menu" id="bTraje"></button><button class="menu" id="bOlhos"></button><button class="menu" id="bBoca"></button><button class="menu principal" id="pVolta">Salvar e voltar</button></div></div>
 <div class="tela oculto" id="loja" style="justify-content:flex-start"><h2>Loja</h2><p id="lojaMoedas" style="font-weight:800"></p>
-<div style="display:flex;gap:8px"><button class="menu" id="aPq" style="min-width:140px">Paraquedas</button><button class="menu" id="aPr" style="min-width:140px">Pranchas</button><button class="menu" id="aTr" style="min-width:140px">Traçantes</button></div>
+<div id="lojaAbas" style="display:flex;gap:8px;flex-wrap:wrap"><button class="menu" id="aPq">Paraquedas</button><button class="menu" id="aPr">Pranchas</button><button class="menu" id="aTr">Traçantes</button><button class="menu" id="aArmas">Armas</button><button class="menu" id="aGelo">Paredes de gelo</button><button class="menu" id="aGranada">Granadas</button></div>
 <div id="lojaGrade"></div><button class="menu principal" id="lojaVolta">Voltar</button></div>
 <div class="tela oculto" id="roleta"><h2>Roleta diária</h2><div style="position:relative;margin:16px"><div id="rolSeta">▼</div><div id="rolRoda"></div></div><p id="rolMsg" style="font-weight:800;min-height:20px"></p><button class="menu principal" id="rolGirar">Girar</button><button class="menu" id="rolVolta">Voltar</button></div>
 <div class="tela oculto" id="bauAnim"><div id="bauCaixa">📦</div><div id="bauRes"></div><button class="menu principal oculto" id="bauOk">Continuar</button></div>
@@ -354,7 +356,7 @@ const NOMES = ['Brasa','Tuco','Faísca','Gume','Nanquim','Piaba','Trovão','Jil�
 const FASES = [[40,32,140,2],[30,26,80,3],[25,22,40,5],[18,20,18,8],[14,22,0,12]];
 
 /* ===== Configurações salvas ===== */
-const cfg = {volume:70, sens:100, musica:true, sons:true, dif:'auto', clima:'auto', jog:30, nome:'', hud:{}, hudEsc:100, hudOp:100, roupa:0, cabelo:0, estilo:0, olhos:0, boca:0, traje:0, pq:0, prancha:0, hab:0, tr:0, ajuda:true};
+const cfg = {volume:70, sens:100, musica:true, sons:true, dif:'auto', clima:'auto', jog:30, nome:'', hud:{}, hudEsc:100, hudOp:100, roupa:0, cabelo:0, estilo:0, olhos:0, boca:0, traje:0, pq:0, prancha:0, hab:0, tr:0, ajuda:false, armas:0, gelo:0, granada:0, aimDono:false};
 // dificuldade dos bots e clima do mapa
 const DIFS = {facil:{nome:'Fácil',erro:1.8,dano:.4,reacao:1.6,cab:.03}, normal:{nome:'Normal',erro:1,dano:.55,reacao:1,cab:.07}, dificil:{nome:'Difícil',erro:.55,dano:.8,reacao:.6,cab:.13}};
 const CLIMAS = {dia:{nome:'Dia',ceu:0x8ecae6,hemi:.85,sol:.65,solCor:0xfff0cc,far:300}, tarde:{nome:'Entardecer',ceu:0xf4a261,hemi:.7,sol:.7,solCor:0xff9f43,far:260}, noite:{nome:'Noite',ceu:0x0b1530,hemi:.4,sol:.2,solCor:0x8aa5ff,far:180}};
@@ -397,7 +399,7 @@ function salvar(){ try { localStorage.setItem('ultimaQueda', JSON.stringify(cfg)
 /* ===== Progressão: nível, moedas, missões diárias, sequência de login, itens ===== */
 const prog = {xp:0, moedas:0, diaM:null, seq:0, loginPego:false, missoes:[], desb:{roupa:[], cabelo:[], estilo:[]}, sv:0, conq:[], passe:0, bau:0, baudia:null, xp2:null};
 try { Object.assign(prog, JSON.parse(localStorage.getItem('ultimaQuedaProg') || '{}')); } catch (e) {}
-for (const k of ['roupa','cabelo','estilo','traje','pq','prancha']) prog.desb[k] = prog.desb[k] || [];
+for (const k of ['roupa','cabelo','estilo','traje','pq','prancha','tr','armas','gelo','granada']) prog.desb[k] = prog.desb[k] || [];
 const salvarProg = () => { try { localStorage.setItem('ultimaQuedaProg', JSON.stringify(prog)); } catch (e) {} if (window.UQAuth) window.UQAuth.queueSave(); };
 const XP_NIVEL = n => 100 + n*40;
 function nivelDe(xp){ let n = 1, r = xp; while (r >= XP_NIVEL(n)) { r -= XP_NIVEL(n); n++; } return {n, r, max:XP_NIVEL(n)}; }
@@ -596,7 +598,7 @@ const PASSE = t => t % 5 === 0 ? {bau:1, txt:'📦'} : {moedas:15 + t*3, txt:'�
 let bauMsg = '';
 const RARN = ['Comum','Raro','Épico','Lendário'], RARC = ['#adb5bd','#4dabf7','#b366ff','#ffa94d'];
 const rar = p => p > 200 ? 3 : p > 120 ? 2 : p > 70 ? 1 : 0;   // raridade vem do preço do item
-const CATS = () => ({roupa:['Cor de roupa','👕',ROUPAS], cabelo:['Cor de cabelo','💇',CABELOS], estilo:['Estilo de cabelo','💇',ESTILOS], traje:['Traje','🧥',TRAJES], pq:['Paraquedas','🪂',PQS], prancha:['Prancha','🏄',PRANCHAS], tr:['Traçante','✨',TRS]});
+const CATS = () => ({roupa:['Cor de roupa','👕',ROUPAS], cabelo:['Cor de cabelo','💇',CABELOS], estilo:['Estilo de cabelo','💇',ESTILOS], traje:['Traje','🧥',TRAJES], pq:['Paraquedas','🪂',PQS], prancha:['Prancha','🏄',PRANCHAS], tr:['Traçante','✨',TRS], armas:['Skins de armas','🔫',SKINS_ARMAS], gelo:['Paredes de gelo','❄',SKINS_GELO], granada:['Skins de granadas','💣',SKINS_GRANADAS]});
 let drop = null;
 function bauAbrir(){
   if (prog.bau < 1) return '';
@@ -688,14 +690,25 @@ $('rolVolta').onclick = () => { renderMiss(); telas('miss'); };
 const TRS = [['Dourado','liso','#222','#ffe066',0,0xffe066],['Branco','liso','#222','#ffffff',40,0xffffff],['Ciano','liso','#222','#22d3ee',60,0x22d3ee],['Rosa','liso','#222','#ff3d81',60,0xff3d81],['Verde','liso','#222','#69db7c',60,0x69db7c],['Roxo','liso','#222','#b366ff',80,0xb366ff],['Vermelho','liso','#222','#ff4d4d',80,0xff4d4d]];
 PRECO.tr = i => (TRS[i] || TRS[0])[4]; prog.desb.tr = prog.desb.tr || [];
 const trCor = () => (TRS[cfg.tr|0] || TRS[0])[5];
+const PALETAS_SKIN = [
+ ['Lendária Dourada','#211600','#ffd43b'],['Gelo Ártico','#082b45','#9bf6ff'],['Dragão Rubro','#3b0711','#ff4d4d'],['Galáxia Roxa','#160b35','#c77dff'],['Neon Esmeralda','#05291d','#69db7c'],['Carbono','#101820','#adb5bd'],['Solar','#492000','#ff922b'],['Maré Azul','#06264a','#4dabf7'],['Rosa Cósmica','#3d0929','#ff8fc7'],['Violeta Real','#241044','#b197fc'],['Camuflagem Selva','#26351b','#a9c46c'],['Prisma','#202039','#f8f9fa'],['Chamas','#3a1000','#ff6b35'],['Tempestade','#17212d','#74c0fc'],['Tóxica','#142b08','#b2f25b'],['Cobre Antigo','#382016','#d08c60'],['Safira','#071b3c','#5c9dff'],['Ametista','#29113d','#d0a2ff'],['Aurora','#063b3b','#80ffdb'],['Magma','#300b08','#ff3d00'],['Marfim','#39342c','#fff3bf'],['Circuito','#061d22','#00f5d4'],['Abissal','#081323','#4361ee'],['Fênix','#421400','#ffba08'],['Prata Lunar','#242936','#e9ecef'],['Rubi','#390b1b','#ff1744'],['Pixel Verde','#102010','#80ed99'],['Ouro Negro','#15120b','#e5c07b'],['Nebulosa','#190d32','#f15bb5'],['Campeão','#251a05','#ffe066']
+];
+const PADROES_SKIN = ['hex','zigzag','escamas','galaxia','onda','raio','caveira','losango','espiral','estrela','flor','chama','lua','coracao','coroa'];
+const criarColecao = (prefixo, precoBase) => PALETAS_SKIN.map((v,i)=>[v[0]+' '+prefixo, PADROES_SKIN[i%PADROES_SKIN.length], v[1], v[2], i===0?precoBase:precoBase + (i%5)*15 + Math.floor(i/5)*10, parseInt(v[2].slice(1),16)]);
+const SKINS_ARMAS = criarColecao('Arsenal',180), SKINS_GELO = criarColecao('Parede de Gelo',130), SKINS_GRANADAS = criarColecao('Granada',110);
+PRECO.armas = i => SKINS_ARMAS[i][4]; PRECO.gelo = i => SKINS_GELO[i][4]; PRECO.granada = i => SKINS_GRANADAS[i][4];
+for (const k of ['armas','gelo','granada']) prog.desb[k] = prog.desb[k] || [];
 let comboN = 0, comboT = 0;
 function medalha(t){ const e = $('medalha'); e.textContent = '🔥 ' + t; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); }
 let aba = 'pq';
-const LISTA = {pq: PQS, prancha: PRANCHAS, tr: TRS};
+const LISTA = {pq:PQS, prancha:PRANCHAS, tr:TRS, armas:SKINS_ARMAS, gelo:SKINS_GELO, granada:SKINS_GRANADAS};
 function prevCanvas(k, i){
   const [, p, bg, fg] = LISTA[k][i], c = document.createElement('canvas'); c.width = 200; c.height = 120; const x = c.getContext('2d');
   x.fillStyle = '#0b1428'; x.fillRect(0, 0, 200, 120);
   if (k === 'tr') { x.strokeStyle = fg; x.lineWidth = 5; x.shadowColor = fg; x.shadowBlur = 14; x.beginPath(); x.moveTo(20, 95); x.lineTo(180, 25); x.stroke(); return c; }
+  if (k === 'armas') { x.fillStyle=bg; x.fillRect(28,48,125,25); x.fillRect(118,39,42,10); x.fillRect(48,70,22,24); x.fillStyle=fg; x.fillRect(35,53,110,5); x.fillRect(126,42,23,4); x.strokeStyle=fg; x.lineWidth=2; x.strokeRect(28,48,125,25); return c; }
+  if (k === 'gelo') { x.fillStyle=bg; x.fillRect(34,24,132,76); x.fillStyle=fg; for(let q=0;q<5;q++){x.beginPath();x.moveTo(42+q*25,95);x.lineTo(49+q*25,18+(q%2)*13);x.lineTo(62+q*25,95);x.fill();} x.strokeStyle='#ffffff';x.strokeRect(34,24,132,76); return c; }
+  if (k === 'granada') { x.fillStyle=bg; x.fillRect(72,33,55,65); x.fillStyle=fg; x.fillRect(87,22,25,15); x.fillRect(96,12,8,12); x.strokeStyle='#ffffff'; x.lineWidth=3; x.stroke(); return c; }
   x.beginPath();
   if (k === 'pq') { x.moveTo(15, 78); x.quadraticCurveTo(100, -34, 185, 78); for (let n = 1; n <= 4; n++) x.quadraticCurveTo(185 - n*42.5 + 21, 98, 185 - n*42.5, 78); x.closePath(); }
   else x.ellipse(100, 62, 88, 26, -.18, 0, 7);
@@ -715,10 +728,10 @@ function renderLoja(){
     b.onclick = () => { if (!tm) { prog.moedas -= it[4]; prog.desb[aba].push(i); salvarProg(); mostrarProg(); } cfg[aba] = i; salvar(); renderLoja(); };
     d.appendChild(b); g.appendChild(d);
   });
-  $('aPq').style.background = aba === 'pq' ? '#f76707' : ''; $('aPr').style.background = aba === 'prancha' ? '#f76707' : ''; $('aTr').style.background = aba === 'tr' ? '#f76707' : '';
+  for (const [id,key] of [['aPq','pq'],['aPr','prancha'],['aTr','tr'],['aArmas','armas'],['aGelo','gelo'],['aGranada','granada']]) $(id).style.background = aba === key ? '#f76707' : '';
 }
 $('bLoja').onclick = () => { renderLoja(); telas('loja'); };
-$('aPq').onclick = () => { aba = 'pq'; renderLoja(); }; $('aPr').onclick = () => { aba = 'prancha'; renderLoja(); }; $('aTr').onclick = () => { aba = 'tr'; renderLoja(); };
+for (const [id,key] of [['aPq','pq'],['aPr','prancha'],['aTr','tr'],['aArmas','armas'],['aGelo','gelo'],['aGranada','granada']]) $(id).onclick = () => { aba = key; renderLoja(); };
 $('lojaVolta').onclick = () => { mostrarProg(); telas('inicio'); };
 sanear();
 
@@ -742,7 +755,7 @@ function aplicarVolume(){
   $('bMusica').textContent = 'Música: ' + (cfg.musica ? 'ligada' : 'desligada');
   $('bSons').textContent = 'Sons: ' + (cfg.sons ? 'ligados' : 'desligados');
   $('bDif').textContent = 'Bots: ' + (cfg.dif === 'auto' ? 'Auto (' + DIF().nome + ')' : DIF().nome);
-  $('bAjuda').textContent = 'Ajuda de mira: ' + (cfg.ajuda === false ? 'desligada' : 'ligada');
+  $('bAjuda').textContent = 'Auxílio de mira: exclusivo do ADM no treino';
   $('bClima').textContent = 'Clima: ' + (cfg.clima === 'auto' ? 'Sorteado por partida' : (CLIMAS[cfg.clima] || CLIMAS.dia).nome);
   if (!ac) return;
   gMestre.gain.value = cfg.volume/100;
@@ -1069,7 +1082,7 @@ function criarItem(tipo, x, z, extra){
   } else if (tipo === 'municao') { cor = 0xffd43b; cubo(g, 0x556b2f, .5,.3,.35, 0,0,0); cubo(g, cor, .52,.08,.37, 0,.08,0); }
   else if (tipo === 'kit') { cor = 0xff6b6b; cubo(g, 0xf8f9fa, .55,.4,.3, 0,0,0); cubo(g, 0xe03131, .3,.1,.32, 0,0,0); cubo(g, 0xe03131, .1,.3,.32, 0,0,0); }
   else if (tipo === 'colete') { cor = 0x69db7c; cubo(g, 0x2f9e44, .5,.55,.22, 0,0,0); cubo(g, 0x1b5e20, .5,.1,.24, 0,.18,0); }
-  else if (tipo === 'granada') { cor = 0xffa94d; cubo(g, 0x2b8a3e, .28,.34,.28, 0,0,0); cubo(g, 0x495057, .12,.1,.12, 0,.22,0); }
+  else if (tipo === 'granada') { const gs=SKINS_GRANADAS[cfg.granada|0]||SKINS_GRANADAS[0]; cor=gs[5]; cubo(g,gs[5],.28,.34,.28,0,0,0); cubo(g,0x495057,.12,.1,.12,0,.22,0); cubo(g,0xffffff,.3,.035,.3,0,.02,0); }
   else { cor = 0x74c0fc; cubo(g, extra===2?0x364fc7:0x868e96, .45,.28,.45, 0,0,0); cubo(g, 0x222222, .47,.08,.47, 0,-.14,0); }
   cubo(g, cor, .8,.03,.8, 0,-.45,0);
   const y = altura(x,z) + .55;
@@ -1112,7 +1125,13 @@ const MODELOS = {   // [cor, largura, altura, comprimento, x, y, z]; cano aponta
 function modeloArma(tipo, w){
   w = w || new THREE.Group();
   for (const p of MODELOS[tipo] || MODELOS.fuzil) cubo(w, p[0], p[1], p[2], p[3], p[4], p[5], p[6]);
+  if (w === undefined) return w;
   return w;
+}
+function aplicarSkinArma(grupo, tipo){
+  if (!grupo || !jogador || !jogador.m || grupo !== jogador.m.arma) return;
+  const skin = SKINS_ARMAS[cfg.armas|0] || SKINS_ARMAS[0], cor = skin[5];
+  grupo.traverse(o => { if (!o.isMesh) return; if (!o.userData.uqBaseMaterial) o.userData.uqBaseMaterial = o.material; const base=o.userData.uqBaseMaterial; const mats=Array.isArray(base)?base:[base]; o.material=mats.map((m,i)=>{const n=m.clone(); if(i===0){n.color.setHex(cor); n.map=texPad(skin[1],skin[2],skin[3]); n.needsUpdate=true; if(n.emissive) n.emissive.setHex(cor).multiplyScalar(.12);} return n;}); if(!Array.isArray(base))o.material=o.material[0]; });
 }
 function criarModelo(cor, ap, pai = mundo){
   if (ap) cor = ROUPAS[ap.roupa] || cor;
@@ -1344,6 +1363,8 @@ function feed(txt){
 
 /* ===== Combate ===== */
 let estado = 'menu', capas = 0, tempo = 0, recuoAcum = 0, mirando = false, fogo = false, gatilho = false;
+let modoTreino = false; // treino isolado, nunca altera partidas online
+let cfgTreinoAnterior = null;
 
 function atirar(c, dirBot){
   const s = armaDe(c);
@@ -1369,7 +1390,21 @@ function atirar(c, dirBot){
   const acertos = new Map();
   const boca = olho(c).add(new THREE.Vector3(Math.cos(c.yaw)*.3, -.35, -Math.sin(c.yaw)*.3));
   for (let i=0; i<a.balas; i++) {
-    const d = base.clone().add(new THREE.Vector3(rnd(-esp,esp), rnd(-esp,esp), rnd(-esp,esp))).normalize();
+    let d = base.clone().add(new THREE.Vector3(rnd(-esp,esp), rnd(-esp,esp), rnd(-esp,esp))).normalize();
+    // Assistência leve e exclusiva do modo treinamento local. Não funciona no online nem no Battle Royale.
+    if (modoTreino && !c.bot && window.UQAuth && window.UQAuth.isOwner() && cfg.aimDono === true) {
+      let melhor = null, melhorAng = .11;
+      for (const alvo of chars) {
+        if (alvo === c || !alvo.vivo || alvo.noAr) continue;
+        const cabeca = alvo.pos.clone().add(new THREE.Vector3(0, 1.55, 0));
+        const vetor = cabeca.sub(origem), distancia = vetor.length();
+        if (distancia > Math.min(a.alcance, 90)) continue;
+        vetor.normalize();
+        const ang = Math.acos(limitar(d.dot(vetor), -1, 1));
+        if (ang < melhorAng && temVisao(c, alvo)) { melhorAng = ang; melhor = vetor; }
+      }
+      if (melhor) d.lerp(melhor, .32).normalize();
+    }
     const h = hitscan(origem, d, a.alcance, c);
     const ponto = origem.clone().addScaledVector(d, h.t);
     if (!c.bot && h.alvo) {      // parede entre o jogador e o ponto bloqueia o tiro
@@ -1471,7 +1506,7 @@ function lancar(c, vel){
   if (!c.vivo || c.noAr || c.cdGran > 0) return;
   if (c.granadas <= 0) { if (!c.bot) aviso('Sem granadas!'); return; }
   c.granadas--; c.cdGran = 1; c.curando = 0;
-  const g = new THREE.Group(); cubo(g, 0x2b8a3e, .24,.3,.24, 0,0,0); mundo.add(g);
+  const g = new THREE.Group(); const gs=SKINS_GRANADAS[cfg.granada|0]||SKINS_GRANADAS[0]; cubo(g, c===jogador?gs[5]:0x2b8a3e, .24,.3,.24, 0,0,0); cubo(g,0x495057,.12,.08,.12,0,.18,0); mundo.add(g);
   granadas.push({g, pos:olho(c), vel, t:2.3, dono:c});
   if (!c.bot) tom(240,.12,'square',.2,0,null,120);
 }
@@ -1607,6 +1642,8 @@ function proximaZona(){
   zona.para = {x:limitar(zona.x+Math.cos(a)*d,-160,160), z:limitar(zona.z+Math.sin(a)*d,-160,160), r};
 }
 function atualizarZona(dt){
+  if (modoTreino) { malhaZona.visible = false; return; }
+  malhaZona.visible = true;
   if (zona.fase < FASES.length) {
     const f = FASES[zona.fase];
     zona.t -= dt;
@@ -1870,7 +1907,7 @@ function alvoDaMira(){
 function ajudaMira(dt){
   const pb = $('puxBar'), mr = $('mira'); pb.firstChild.style.height = (puxada*100) + '%'; pb.style.opacity = puxada > .02 ? 1 : 0; mr.classList.remove('trava');
   if (fogoId !== null) puxada = Math.max(0, puxada - dt*.25);          // a puxada pede gesto firme: decai se parar de arrastar
-  if (puxada <= .12 || fogoId === null || cfg.ajuda === false) return;
+  if (!modoTreino || !window.UQAuth || !window.UQAuth.isOwner() || cfg.aimDono !== true || puxada <= .12 || fogoId === null) return;
   const c = alvoDaMira(); if (!c) return;
   const v = c.pos.clone(); v.y += c.agachado ? 1.2 : 1.64; v.sub(camera.position).normalize();
   const yaw = Math.atan2(-v.x,-v.z), pitch = Math.asin(v.y);
@@ -1977,7 +2014,7 @@ function animar(c, dt){
     (an ? Math.sin(ph)*.18 : Math.sin(T*.9)*.02) + (arm ? .2 : 0), an ? Math.sin(ph)*.05 : Math.sin(T*1.7)*.012 + (ar ? Math.sin(T*1.4)*.05 : 0));
   m.arma.visible = arm;
   const tp = s ? s.tipo : 'fuzil';
-  if (m.tipoArma !== tp) { m.arma.clear(); modeloArma(tp, m.arma); m.tipoArma = tp; }
+  if (m.tipoArma !== tp) { m.arma.clear(); modeloArma(tp, m.arma); m.tipoArma = tp; if (c === jogador) aplicarSkinArma(m.arma,tp); }
   m.arma.position.set(.3, .41, -.5 + rc*.07); m.arma.rotation.set(rc*.05, 0, 0);
   const [dR, dL] = m.bracos, [eR, eL] = m.cotovelos, [pR, pL] = m.pulsos;
   pR.rotation.x = pL.rotation.x = 0;
@@ -2062,6 +2099,7 @@ function atualizarHUD(dt){
   mini.save(); mini.translate((c.pos.x+MEIO)*e, (c.pos.z+MEIO)*e); mini.rotate(-c.yaw);
   mini.fillStyle = '#ffd43b'; mini.strokeStyle = '#000'; mini.lineWidth = 2;
   mini.beginPath(); mini.moveTo(0,-10); mini.lineTo(7,8); mini.lineTo(-7,8); mini.closePath(); mini.fill(); mini.stroke(); mini.restore();
+  $('modoHud').textContent = modoTreino ? '🎯 TREINO' : '';
   $('vivos').textContent = '👤 ' + chars.filter(x=>x.vivo).length;
   $('abates').textContent = '☠ ' + c.abates;
   $('zonaTxt').textContent = zona.fase >= FASES.length ? '⭕ final' : (zona.fechando ? '⚠ fechando ' : '⭕ ') + Math.ceil(Math.max(0,zona.t)) + 's';
@@ -2123,7 +2161,7 @@ function saltar(x,z){
   jogador = criarChar('Você', 0xf76707, false, x, z);
   jogador.yaw = Math.atan2(x,z); jogador.pitch = -.7;
   const coresBot = Array.from({length:30}, (_, i) => new THREE.Color().setHSL((i*.618)%1, .65, .5).getHex());
-  if (net) netMontar(); else NOMES.slice(0, Math.max(1, (cfg.jog||30)-1)).forEach((n,i) => {
+  if (net) netMontar(); else NOMES.slice(0, Math.max(1, (modoTreino ? 5 : (cfg.jog||30)-1))).forEach((n,i) => {
     // cada bot salta perto de uma casa diferente
     const h = casas[i % casas.length];
     const b = criarChar(n, coresBot[i], true, h.x+rnd(-9,9), h.z+rnd(-9,9));
@@ -2184,14 +2222,15 @@ $('lobbyEditName').onclick = () => { $('lobbyNomeInput').value = cfg.nome || '';
 $('lobbySaveName').onclick = () => { cfg.nome = $('lobbyNomeInput').value.trim().slice(0,14); salvar(); mostrar('lobbyNomeInput',false); mostrar('lobbySaveName',false); mostrar('lobbyEditName',true); atualizarPerfilLobby(); };
 $('lobbyNomeInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('lobbySaveName').click();});
 $('btnGirarLobby').onclick = () => { lobbySpinRemaining += Math.PI*2; };
-$('jogar').onclick = () => { iniciarAudio(); telaCheia(); prepararPartida(); };
+$('jogar').onclick = () => { modoTreino = false; iniciarAudio(); telaCheia(); prepararPartida(); };
+$('bTreino').onclick = () => { cfgTreinoAnterior = {jog:cfg.jog,dif:cfg.dif}; modoTreino = true; cfg.jog = 6; cfg.dif = 'facil'; iniciarAudio(); telaCheia(); prepararPartida(); };
 $('jogo').addEventListener('pointerdown',e=>{ if(estado!=='menu')return; lobbyDragX=e.clientX; $('jogo').setPointerCapture?.(e.pointerId); });
 $('jogo').addEventListener('pointermove',e=>{ if(lobbyDragX===null || estado!=='menu')return; const dx=e.clientX-lobbyDragX; lobbyDragX=e.clientX; lobbyYaw+=dx*.012; if(lobbyPreview)lobbyPreview.g.rotation.y=lobbyYaw; });
 const soltarGiroLobby=()=>{lobbyDragX=null;};
 $('jogo').addEventListener('pointerup',soltarGiroLobby); $('jogo').addEventListener('pointercancel',soltarGiroLobby); $('jogo').addEventListener('lostpointercapture',soltarGiroLobby);
 
 $('denovo').onclick = prepararPartida;
-$('aoMenu').onclick = () => { estado = 'menu'; telas('inicio'); tocarTrilha('menu'); };
+$('aoMenu').onclick = () => { estado = 'menu'; modoTreino = false; if(cfgTreinoAnterior){cfg.jog=cfgTreinoAnterior.jog;cfg.dif=cfgTreinoAnterior.dif;cfgTreinoAnterior=null;} telas('inicio'); tocarTrilha('menu'); };
 
 /* ===== Personagem, HUD, parede de gelo ===== */
 const ROUPAS = [0xf76707,0x1c7ed6,0x2f9e44,0xae3ec9,0xe03131,0xf59f00,0x212529,0xf8f9fa];
@@ -2348,7 +2387,7 @@ const matNucleo = new THREE.MeshBasicMaterial({color:0xe8fbff, transparent:true,
 function criarParede(x, z, fino, mudo){
   const w = fino ? .5 : 3.6, p = fino ? 3.6 : .5, h = 2.8, y = altura(x,z)-.1;
   const g = new THREE.Group(); g.position.set(x, y, z); if (fino) g.rotation.y = Math.PI/2;
-  const mg = matGelo.clone(), mn = matNucleo.clone();
+  const gs=SKINS_GELO[cfg.gelo|0]||SKINS_GELO[0]; const mg = matGelo.clone(), mn = matNucleo.clone(); mg.color.setHex(gs[5]); mg.map=texPad(gs[1],gs[2],gs[3]); mg.needsUpdate=true; mg.emissive.setHex(gs[5]).multiplyScalar(.18); mn.color.setHex(gs[5]);
   const peca = (geo, mt, px, py, pz, rx, rz) => { const m = new THREE.Mesh(geo, mt); m.position.set(px,py,pz); m.rotation.set(rx||0, 0, rz||0); g.add(m); return m; };
   for (let i = 0; i < 5; i++) {                                   // colunas de gelo irregulares com pontas de cristal
     const hh = 2.1 + Math.random()*.9, px = -1.5 + i*.75;
@@ -2473,7 +2512,7 @@ $('voltar').onclick = () => {
   if (!configVeioDoJogo) { telas('inicio'); return; }
   estado = 'jogando'; telas(null); if (jogador.noAr) ligarVento(true); travarMouse();
 };
-$('sair').onclick = () => { estado = 'menu'; telas('inicio'); tocarTrilha('menu'); };
+$('sair').onclick = () => { estado = 'menu'; modoTreino = false; if(cfgTreinoAnterior){cfg.jog=cfgTreinoAnterior.jog;cfg.dif=cfgTreinoAnterior.dif;cfgTreinoAnterior=null;} telas('inicio'); tocarTrilha('menu'); };
 $('volume').value = cfg.volume; $('sens').value = cfg.sens;
 $('volume').oninput = e => { cfg.volume = +e.target.value; aplicarVolume(); salvar(); };
 $('sens').oninput = e => { cfg.sens = +e.target.value; salvar(); };
@@ -2483,7 +2522,7 @@ $('bDif').onclick = () => { const l = ['auto', ...Object.keys(DIFS)]; cfg.dif = 
 const jogUI = () => { $('bJog').textContent = 'Jogadores (solo): ' + cfg.jog; $('nSalt').textContent = cfg.jog + ' saltam. Só 1 fica de pé.'; };
 $('bJog').onclick = () => { cfg.jog = cfg.jog === 12 ? 20 : cfg.jog === 20 ? 30 : 12; jogUI(); salvar(); };
 jogUI();
-$('bAjuda').onclick = () => { cfg.ajuda = cfg.ajuda === false; aplicarVolume(); salvar(); };
+$('bAjuda').onclick = () => { aviso('O auxílio especial é controlado pelo painel ADM e só funciona no treinamento.'); };
 $('bClima').onclick = () => { const l = ['auto', ...Object.keys(CLIMAS)]; cfg.clima = l[(l.indexOf(cfg.clima)+1) % l.length]; aplicarClima(); aplicarVolume(); salvar(); };
 aplicarVolume();
 // áudio só começa depois do primeiro toque
@@ -2576,16 +2615,20 @@ requestAnimationFrame(quadro);
     currentRole = player && player.role === 'owner' ? 'owner' : 'player';
     const launcher = $a('uqOwnerLauncher');
     if (launcher) launcher.style.display = currentRole === 'owner' ? 'block' : 'none';
+    const claimButton = $a('uqOwnerClaim');
+    if (claimButton) claimButton.style.display = currentRole !== 'owner' && player && String(player.username || '').toLowerCase() === 'cirilo' ? 'block' : 'none';
+    if (currentRole === 'owner') { const b=$a('uqOwnerAimToggle'), st=$a('uqOwnerAimStatus'); if(b){b.textContent=cfg.aimDono?'Desativar auxílio no treinamento':'Ativar auxílio no treinamento';} if(st)st.textContent=cfg.aimDono?'Ativo somente no treino':'Desativado'; }
     if (currentRole === 'owner' && typeof prog !== 'undefined') {
       prog.moedas = 999999999;
       try {
         const catalog = typeof CATS === 'function' ? CATS() : {};
         if (typeof TRS !== 'undefined') catalog.tr = ['Traçante', '✨', TRS];
+        if (typeof SKINS_ARMAS !== 'undefined') { catalog.armas=['Armas','✨',SKINS_ARMAS]; catalog.gelo=['Paredes de gelo','❄',SKINS_GELO]; catalog.granada=['Granadas','💣',SKINS_GRANADAS]; }
         for (const [key, entry] of Object.entries(catalog)) {
           const items = entry && entry[2];
           if (Array.isArray(items)) prog.desb[key] = Array.from({length:items.length}, (_, i) => i);
         }
-        localStorage.setItem('ultimaQuedaProg', JSON.stringify(prog));
+        salvarProg();
       } catch (_e) {}
       if (typeof mostrarProg === 'function') mostrarProg();
       if (typeof renderLoja === 'function') renderLoja();
@@ -2630,9 +2673,26 @@ requestAnimationFrame(quadro);
     } catch (e) { ownerStatus(e.message, true); }
   }
 
+  $a('uqOwnerClaim').addEventListener('click', async () => {
+    const key = window.prompt('Digite a chave OWNER_SETUP_KEY configurada no Render. Não compartilhe essa chave.');
+    if (!key) return;
+    const button = $a('uqOwnerClaim');
+    button.disabled = true;
+    try {
+      const result = await request('/api/owner/claim', { method:'POST', body:JSON.stringify({ ownerSetupKey:key }) });
+      if (result.gameData) applyGameData(result.gameData);
+      setAccountRole(result.player);
+      ownerStatus('Conta Cirilo ativada como proprietária.');
+      alert('Conta proprietária ativada! Saia e entre novamente se o painel não aparecer.');
+    } catch (e) {
+      alert(e.message);
+    } finally { button.disabled = false; }
+  });
+
   $a('uqOwnerLauncher').addEventListener('click', () => { $a('uqOwnerPanel').style.display = 'block'; loadOwnerPlayers(); });
   $a('uqOwnerClose').addEventListener('click', () => { $a('uqOwnerPanel').style.display = 'none'; });
   $a('uqOwnerRefresh').addEventListener('click', loadOwnerPlayers);
+  $a('uqOwnerAimToggle').addEventListener('click', () => { if(currentRole!=='owner') return; cfg.aimDono=!cfg.aimDono; salvar(); $a('uqOwnerAimToggle').textContent=cfg.aimDono?'Desativar auxílio no treinamento':'Ativar auxílio no treinamento'; $a('uqOwnerAimStatus').textContent=cfg.aimDono?'Ativo somente no treino':'Desativado'; });
 
   function message(text, error=false) {
     $a('uqAuthMsg').textContent = text;
@@ -2643,7 +2703,7 @@ requestAnimationFrame(quadro);
     if (!data || typeof data !== 'object') return;
     try {
       if (data.cfg && typeof cfg !== 'undefined') Object.assign(cfg, data.cfg);
-      if (data.prog && typeof prog !== 'undefined') Object.assign(prog, data.prog);
+      if (data.prog && typeof prog !== 'undefined') { Object.assign(prog, data.prog); prog.desb=prog.desb||{}; for (const k of ['roupa','cabelo','estilo','traje','pq','prancha','tr','armas','gelo','granada']) prog.desb[k]=Array.isArray(prog.desb[k])?prog.desb[k]:[]; }
       if (data.rec && typeof rec !== 'undefined') Object.assign(rec, data.rec);
       if (typeof cfg !== 'undefined') localStorage.setItem('ultimaQueda', JSON.stringify(cfg));
       if (typeof prog !== 'undefined') localStorage.setItem('ultimaQuedaProg', JSON.stringify(prog));
@@ -2694,7 +2754,7 @@ requestAnimationFrame(quadro);
       if (saveAgain) { saveAgain = false; syncNow(); }
     }
   }
-  window.UQAuth = { queueSave() { if (!token) return; clearTimeout(saveTimer); saveTimer = setTimeout(syncNow, 900); }, syncNow };
+  window.UQAuth = { isOwner() { return currentRole === 'owner'; }, queueSave() { if (!token) return; clearTimeout(saveTimer); saveTimer = setTimeout(syncNow, 900); }, syncNow };
 
   $a('uqAuthMode').addEventListener('click', () => {
     registerMode = !registerMode;
