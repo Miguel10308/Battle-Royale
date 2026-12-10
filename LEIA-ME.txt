@@ -1,13 +1,29 @@
-ULTIMA QUEDA - COMO GERAR O APK
+ULTIMA QUEDA - PROJETO ANDROID + BATTLE ROYALE ONLINE
 
-O projeto Android está na pasta UltimaQuedaAndroid.
+ESTRUTURA
+- index.html, server.js, package.json e render.yaml: versão web online (Battle Royale).
+- UltimaQuedaAndroid/: projeto Android existente.
+- .github/workflows/apk.yml: automação para compilar o APK no GitHub Actions.
+- O workflow antigo dentro de UltimaQuedaAndroid foi preservado.
 
-Para gerar o APK automaticamente:
-1. Crie/entre em uma conta no GitHub.
-2. Crie um repositório e envie todo o conteúdo deste ZIP.
-3. Abra a aba Actions.
-4. Selecione a ação “Gerar APK” e clique em Run workflow (ou faça um push).
-5. Quando terminar, abra a execução concluída e baixe o artefato “UltimaQueda-apk”.
-6. Dentro dele estará o arquivo app-debug.apk, que pode ser instalado no Android.
+PUBLICAR A VERSÃO ONLINE NO RENDER
+1. Envie o conteúdo deste ZIP para a raiz do repositório GitHub.
+2. No Render, crie um Web Service/Blueprint conectado a esse repositório.
+3. O Render usa render.yaml, npm install e npm start.
+4. Aguarde o deploy e teste /health e o jogo no endereço onrender.com.
 
-Observação: o jogo carrega Three.js de um CDN (internet). Portanto, a primeira abertura e os recursos 3D que usam essa biblioteca precisam de conexão com a internet.
+GERAR O APK
+1. Envie o projeto ao GitHub.
+2. Abra Actions e execute "Gerar APK" (ou faça um push).
+3. Baixe o artefato "UltimaQueda-apk" quando a execução terminar.
+
+IMPORTANTE
+- A versão online está na raiz do repositório e usa PeerJS em /peerjs.
+- A versão Android local continua com o HTML original em app/src/main/assets/ultima-queda.html.
+  Ela foi preservada para evitar que o modo online tente conectar ao PeerJS usando file://.
+- Portanto, esta atualização não troca automaticamente o jogo dentro do APK pela versão online.
+  Depois que o Render publicar, será necessário configurar o Android para abrir o endereço hospedado
+  se a intenção for usar o mesmo multiplayer dentro do APK.
+- O serviço gratuito do Render pode suspender após inatividade; a primeira abertura pode demorar.
+- Teste com vários celulares depois de publicar. O pacote prepara o servidor de sinalização, mas
+  não comprova que as partidas multiplayer funcionem sem testes reais.
