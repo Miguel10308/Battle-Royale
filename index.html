@@ -257,9 +257,9 @@ body.edit :is(#joy,.bt,#mini,#info,#vida,#armas){outline:2px dashed #fde047}
 
 <div id="toque" class="oculto">
   <div id="joy"><i></i></div>
-  <div class="bt" id="bFogo">FOGO</div><div class="bt" id="bMira">MIRA</div><div class="bt" id="bPular">PULAR</div>
-  <div class="bt" id="bAgachar">AGACHA</div><div class="bt" id="bRecarregar">RECAR.</div>
-  <div class="bt" id="bTrocar">TROCAR</div><div class="bt" id="bKit">KIT</div><div class="bt" id="bGranada">GRAN.</div><div class="bt" id="bGelo">GELO</div><div class="bt" id="bHab">HAB.</div><div class="bt" id="bEmote">😀</div>
+  <div class="bt" id="bFogo" aria-label="Disparar"><span class="ico">⦿</span><small>ATIRAR</small></div><div class="bt" id="bMira" aria-label="Mirar"><span class="ico">⌖</span><small>MIRAR</small></div><div class="bt" id="bPular" aria-label="Pular"><span class="ico">🦘</span><small>PULAR</small></div>
+  <div class="bt" id="bAgachar" aria-label="Agachar"><span class="ico">🧎</span><small>AGACHAR</small></div><div class="bt" id="bRecarregar" aria-label="Recarregar"><span class="ico">↻</span><small>RECAR.</small></div>
+  <div class="bt" id="bTrocar" aria-label="Trocar item"><span class="ico">⇄</span><small>TROCAR</small></div><div class="bt" id="bKit" aria-label="Usar kit"><span class="ico">✚</span><small>KIT</small></div><div class="bt" id="bGranada" aria-label="Granada"><span class="ico">◉</span><small>GRANADA</small></div><div class="bt" id="bGelo" aria-label="Parede de gelo"><span class="ico">❄</span><small>GELO</small></div><div class="bt" id="bHab" aria-label="Habilidade"><span class="ico">✦</span><small>HABIL.</small></div><div class="bt" id="bEmote" aria-label="Emotes"><span class="ico">😀</span><small>EMOTE</small></div>
 </div>
 <button id="bPausa" class="oculto">⚙</button>
 
@@ -946,7 +946,7 @@ function deslizar(c, dx, dz, dt){
 
 /* ===== Mundo ===== */
 let mundo = null, colisores = [], casas = [], morros = [], itens = [], arvores = [], caixas = [], lagos = [], rochas = [], placas = [], neve = null, fundoMapa;
-let janelas = [], cacosVidro = [], ventiladores = [];
+let janelas = [], cacosVidro = [], ventiladores = [], bandeiras = [], luzesAmbiente = [];
 
 function alturaBase(x,z){
   let h = 0;
@@ -1004,7 +1004,7 @@ function gerarMundo(){
     mundo.traverse(o => { if (o.geometry && o.geometry !== geoCubo && !o.geometry.userData.fixa) o.geometry.dispose(); });
   }
   mundo = new THREE.Group(); cena.add(mundo);
-  colisores = []; casas = []; morros = []; itens = []; arvores = []; caixas = []; lagos = []; rochas = []; placas = []; neve = null; janelas = []; cacosVidro = []; ventiladores = []; bandeiras = []; luzesAmbiente = []; bandeiras = []; luzesAmbiente = [];
+  colisores = []; casas = []; morros = []; itens = []; arvores = []; caixas = []; lagos = []; rochas = []; placas = []; neve = null; janelas = []; cacosVidro = []; ventiladores = []; bandeiras = []; luzesAmbiente = [];
   // região gelada num canto do mapa
   neve = {x:(Math.random()<.5?-1:1)*MEIO*rnd(.3,.5), z:(Math.random()<.5?-1:1)*MEIO*rnd(.3,.5), r:rnd(105,125)};
   for (let i=0; i<300 && lagos.length<4; i++) {
@@ -2290,6 +2290,9 @@ function quebrarJanela(){
 }
 function atualizarCenario(dt){
   for(const f of ventiladores) f.rotation.y += dt*3.2;
+  for(const f of bandeiras){const t=performance.now()*.001+f.userData.fase;f.rotation.y=Math.sin(t*1.4)*.16;f.rotation.z=Math.sin(t*2.1)*.08;}
+  const noite=(cfg.clima==='noite'||(cfg.clima==='auto'&&climaSorteado==='noite'));
+  for(const l of luzesAmbiente) l.intensity=noite?1.05:0;
   for(let i=cacosVidro.length-1;i>=0;i--){
     const c=cacosVidro[i];c.userData.life-=dt;c.userData.vel.y-=9*dt;c.position.addScaledVector(c.userData.vel,dt);c.rotation.x+=c.userData.spin*dt;c.rotation.z+=c.userData.spin*.7*dt;
     if(c.userData.life<=0){mundo.remove(c);c.geometry.dispose();c.material.dispose();cacosVidro.splice(i,1);}
@@ -2760,6 +2763,7 @@ function quadro(agora){
     atualizarCamera(dt);
     atualizarHUD(dt);
     atualizarNeve(dt);
+    atualizarCenario(dt);
     for (const it of itens) if (it.vivo) it.g.rotation.y += dt*1.5;
   } else if (estado === 'fim' && jogador && jogador.celebra) {   // câmera gira em volta do campeão
     const a = (agora - jogador.celT)*.0007, p = jogador.pos;
