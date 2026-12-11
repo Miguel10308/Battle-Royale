@@ -1066,7 +1066,7 @@ function gerarMundo(){
   casas.forEach(criarCasa);
   // Pequeno distrito urbano: prédios de dois andares com áreas internas acessíveis.
   const predios = [];
-  for (let i=0; i<700 && predios.length<7; i++) {
+  for (let i=0; i<700 && predios.length<4; i++) {
     const x=rnd(-MEIO+45,MEIO-45), z=rnd(-MEIO+45,MEIO-45), w=rnd(15,19), d=rnd(13,17);
     if (!livre(x,z,13) || lagos.some(l=>Math.hypot(x-l.x,z-l.z)<l.r+18) || inNeve(x,z)) continue;
     const y=alturaBase(x,z), h=6.2, paredeCor=sorteio([0x3d79a8,0xd17a3e,0x8d5aa8,0x3c9278,0xb65d68]);
@@ -2283,23 +2283,6 @@ function atualizarHUD(dt){
 }
 
 
-function janelaMaisPerto(){
-  if(!jogador || !jogador.pos) return null;
-  let melhor=null,dist=4.8;
-  for(const j of janelas){if(j.broken)continue;const d=Math.hypot(j.x-jogador.pos.x,j.z-jogador.pos.z);if(d<dist){dist=d;melhor=j;}}
-  return melhor;
-}
-function quebrarJanela(){
-  const j=janelaMaisPerto(); if(!j)return;
-  j.broken=true; mundo.remove(j.mesh);
-  const vidroCaco=new THREE.MeshStandardMaterial({color:0x9ed8e8,roughness:.16,metalness:.08,transparent:true,opacity:.78});
-  for(let i=0;i<9;i++){
-    const geo=new THREE.TetrahedronGeometry(rnd(.08,.19),0);
-    const m=new THREE.Mesh(geo,vidroCaco);m.position.set(j.x+rnd(-.8,.8),j.y+rnd(-.5,.5),j.z+rnd(-.6,.6));
-    m.userData.vel=new THREE.Vector3(rnd(-2.2,2.2),rnd(1.2,3.8),rnd(-2.2,2.2));m.userData.life=rnd(.55,1.05);m.userData.spin=rnd(-7,7);m.material=vidroCaco.clone(); mundo.add(m);cacosVidro.push(m);
-  }
-  aviso('Vidro quebrado!');
-}
 function atualizarCenario(dt){
   for(const f of ventiladores) f.rotation.y += dt*3.2;
   for(const f of bandeiras){const t=performance.now()*.001+f.userData.fase;f.rotation.z=Math.sin(t*1.4)*.045;}
