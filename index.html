@@ -225,6 +225,10 @@ body.edit :is(#joy,.bt,#mini,#info,#vida,#armas){outline:2px dashed #fde047}
     <div id="uqOwnerStats" style="font-size:13px;color:#d6e4f7;margin:6px 0 12px"></div>
     <section style="padding:12px;border:1px solid #ffd43b55;border-radius:12px;margin:12px 0"><strong>🎯 Mira especial do Cirilo</strong><p style="font-size:12px;color:#c6d8ed">Disponível somente para a conta proprietária. Funciona online contra jogadores e offline contra bots, incluindo o treinamento.</p><label style="display:flex;align-items:center;gap:8px;margin:10px 0"><input id="uqOwnerAim" type="checkbox" style="width:auto"><b>Ativar assistência de mira</b></label><label for="uqOwnerAimMode" style="display:block">Modo</label><select id="uqOwnerAimMode" style="width:100%;padding:8px;border-radius:8px;background:#07111f;color:#fff"><option value="lock">Grudar na cabeça</option><option value="soft">Suave</option></select><label for="uqOwnerAimFov" style="display:block;margin-top:8px">Cone de captura: <b id="uqOwnerAimFovValue">20°</b></label><input id="uqOwnerAimFov" type="range" min="5" max="45" value="20" style="width:100%"><label for="uqOwnerAimStrength" style="display:block;margin-top:8px">Suavidade: <b id="uqOwnerAimStrengthValue">25%</b></label><input id="uqOwnerAimStrength" type="range" min="5" max="60" value="25" style="width:100%"><label for="uqOwnerSens" style="display:block;margin-top:8px">Sensibilidade manual: <b id="uqOwnerSensValue">100%</b></label><input id="uqOwnerSens" type="range" min="70" max="150" step="5" value="100" style="width:100%"><span id="uqOwnerAimStatus" style="font-size:12px">Desativada. Ative para usar online e offline contra bots.</span></section>
     <div id="uqOwnerPlayers"></div>
+    <section style="margin-top:16px;padding:12px;border:1px solid #ffffff25;border-radius:12px">
+      <strong>📋 Histórico de moderação</strong>
+      <div id="uqOwnerHistory" style="font-size:12px;margin-top:8px;color:#d6e4f7">Carregando histórico...</div>
+    </section>
   </div>
 </div>
 
@@ -2738,10 +2742,10 @@ requestAnimationFrame(quadro);
           finally { save.disabled = player.role === 'owner'; }
         });
         const moderation = document.createElement('div'); moderation.className = 'uqModeration';
-        const duration = document.createElement('input'); duration.type = 'number'; duration.min = '1'; duration.max = '87600'; duration.step = '1'; duration.value = '24'; duration.setAttribute('aria-label', 'Duração do banimento de ' + player.username);
+        const duration = document.createElement('input'); duration.type = 'number'; duration.min = '1'; duration.max = '5256000'; duration.step = '1'; duration.value = '60'; duration.setAttribute('aria-label', 'Duração do banimento de ' + player.username);
         const unit = document.createElement('select'); unit.setAttribute('aria-label', 'Unidade da duração');
-        for (const [value,label] of [['hours','Horas'],['days','Dias'],['permanent','Permanente']]) { const option=document.createElement('option'); option.value=value; option.textContent=label; unit.append(option); }
-        const reason = document.createElement('input'); reason.type='text'; reason.maxLength=240; reason.placeholder='Motivo (ex.: uso de hack)'; reason.setAttribute('aria-label','Motivo do banimento');
+        for (const [value,label] of [['minutes','Minutos'],['hours','Horas'],['days','Dias'],['permanent','Permanente']]) { const option=document.createElement('option'); option.value=value; option.textContent=label; unit.append(option); }
+        const reason = document.createElement('input'); reason.type='text'; reason.maxLength=240; reason.placeholder='Motivo obrigatório (mín. 3 caracteres)'; reason.setAttribute('aria-label','Motivo do banimento');
         duration.disabled = player.role === 'owner'; unit.disabled = player.role === 'owner'; reason.disabled = player.role === 'owner';
         unit.addEventListener('change',()=>{duration.disabled=player.role==='owner'||unit.value==='permanent';});
         const ban = document.createElement('button'); ban.className='uqBan'; ban.textContent='Banir'; ban.disabled=player.role==='owner'||player.is_banned;
@@ -2749,10 +2753,11 @@ requestAnimationFrame(quadro);
           ban.disabled=true;
           try {
             const permanent=unit.value==='permanent'; const amount=Number(duration.value);
+            if(!reason.value.trim()||reason.value.trim().length<3)throw new Error('Informe o motivo do banimento (mínimo 3 caracteres).');
             if(!permanent&&(!Number.isSafeInteger(amount)||amount<1))throw new Error('Informe uma duração válida.');
-            const durationHours=unit.value==='days'?amount*24:amount;
-            if(!permanent&&durationHours>87600)throw new Error('A duração máxima é 10 anos.');
-            await request('/api/owner/players/'+encodeURIComponent(player.id)+'/ban',{method:'PATCH',body:JSON.stringify({banned:true,permanent,durationHours,reason:reason.value})});
+            const multipliers={minutes:1,hours:60,days:1440}; const durationMinutes=amount*(multipliers[unit.value]||1);
+            if(!permanent&&durationMinutes>5256000)throw new Error('A duração máxima é 10 anos.');
+            await request('/api/owner/players/'+encodeURIComponent(player.id)+'/ban',{method:'PATCH',body:JSON.stringify({banned:true,permanent,durationMinutes,reason:reason.value.trim()})});
             ownerStatus('Jogador '+player.username+' banido.'); await loadOwnerPlayers();
           } catch(e){ownerStatus(e.message,true);ban.disabled=false;}
         });
@@ -2769,7 +2774,26 @@ requestAnimationFrame(quadro);
         row.append(name,coins,save,moderation); list.append(row);
       }
       ownerStatus('Lista atualizada.');
+      await loadOwnerHistory();
     } catch (e) { ownerStatus(e.message, true); }
+  }
+
+  async function loadOwnerHistory() {
+    const target=$a('uqOwnerHistory');
+    if(!target||currentRole!=='owner') return;
+    try {
+      const result=await request('/api/owner/ban-history');
+      target.replaceChildren();
+      if(!result.history.length){target.textContent='Nenhuma ação de moderação registrada.';return;}
+      for(const item of result.history){
+        const line=document.createElement('div');
+        line.style.cssText='padding:7px 0;border-bottom:1px solid #ffffff18;overflow-wrap:anywhere';
+        const when=new Date(item.created_at).toLocaleString('pt-BR');
+        const until=item.expires_at?' · até '+new Date(item.expires_at).toLocaleString('pt-BR'):'';
+        line.textContent=when+' · '+(item.action==='ban'?'BANIMENTO':'DESBANIMENTO')+' · '+item.player_username+' · '+item.reason+until+' · por '+item.admin_username;
+        target.append(line);
+      }
+    } catch(e) { target.textContent=e.message; }
   }
 
   $a('uqOwnerClaim').addEventListener('click', async () => {
