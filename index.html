@@ -376,10 +376,11 @@ const DIF = () => cfg.dif === 'auto' ? NIVEL_BOT[Math.min(indicePatente(rec.pont
 const PATENTES = [
   {n:'Madeira',min:0,cor:'#b87945',ic:'🪵'},
   {n:'Bronze I',min:100,cor:'#a9673f',ic:'🥉'},{n:'Bronze II',min:200,cor:'#b87345',ic:'🥉'},{n:'Bronze III',min:300,cor:'#cd7f32',ic:'🥉'},
-  {n:'Ouro I',min:400,cor:'#c99b25',ic:'🥇'},{n:'Ouro II',min:500,cor:'#d6a82d',ic:'🥇'},{n:'Ouro III',min:600,cor:'#e6b93f',ic:'🥇'},{n:'Ouro IV',min:700,cor:'#ffd43b',ic:'🥇'},
-  {n:'Cristal I',min:800,cor:'#6bc5d9',ic:'🔷'},{n:'Cristal II',min:900,cor:'#55c7df',ic:'🔷'},{n:'Cristal III',min:1000,cor:'#42b8dc',ic:'🔷'},{n:'Cristal IV',min:1100,cor:'#74d9ed',ic:'🔷'},
-  {n:'Diamante I',min:1200,cor:'#5b9cf5',ic:'💎'},{n:'Diamante II',min:1300,cor:'#4789ed',ic:'💎'},{n:'Diamante III',min:1400,cor:'#3978df',ic:'💎'},{n:'Diamante IV',min:1500,cor:'#2868d2',ic:'💎'},{n:'Diamante V',min:1600,cor:'#8ab8ff',ic:'💎'},
-  {n:'Mestre (Master)',min:1750,cor:'#f43f8e',ic:'👑'}
+  {n:'Prata I',min:400,cor:'#aeb8c4',ic:'🥈'},{n:'Prata II',min:500,cor:'#c0c8d2',ic:'🥈'},{n:'Prata III',min:600,cor:'#e0e5eb',ic:'🥈'},
+  {n:'Ouro I',min:700,cor:'#c99b25',ic:'🥇'},{n:'Ouro II',min:800,cor:'#d6a82d',ic:'🥇'},{n:'Ouro III',min:900,cor:'#e6b93f',ic:'🥇'},{n:'Ouro IV',min:1000,cor:'#ffd43b',ic:'🥇'},
+  {n:'Cristal I',min:1100,cor:'#6bc5d9',ic:'🔷'},{n:'Cristal II',min:1200,cor:'#55c7df',ic:'🔷'},{n:'Cristal III',min:1300,cor:'#42b8dc',ic:'🔷'},{n:'Cristal IV',min:1400,cor:'#74d9ed',ic:'🔷'},
+  {n:'Diamante I',min:1500,cor:'#5b9cf5',ic:'💎'},{n:'Diamante II',min:1600,cor:'#4789ed',ic:'💎'},{n:'Diamante III',min:1700,cor:'#3978df',ic:'💎'},{n:'Diamante IV',min:1800,cor:'#2868d2',ic:'💎'},{n:'Diamante V',min:1900,cor:'#8ab8ff',ic:'💎'},
+  {n:'Mestre (Master)',min:2000,cor:'#f43f8e',ic:'👑'}
 ];
 const indicePatente = pts => { let i = 0; PATENTES.forEach((p,k) => { if (pts >= p.min) i = k; }); return i; };
 const AUTO = ['facil','facil','normal','normal','dificil','dificil'];   // dificuldade automática por patente
@@ -582,7 +583,7 @@ const CONQ = [
   {id:'vit5', txt:'5 vitórias', moedas:100, ok:() => rec.vitorias >= 5},
   {id:'cap10', txt:'10 capas no total', moedas:40, ok:() => rec.capas >= 10},
   {id:'par10', txt:'Jogue 10 partidas', moedas:30, ok:() => rec.partidas >= 10},
-  {id:'prata', txt:'Chegue à patente Prata', moedas:60, ok:() => rec.pontos >= 250},
+  {id:'prata', txt:'Chegue à patente Prata I', moedas:60, ok:() => rec.pontos >= 400},
   {id:'nv5', txt:'Alcance o nível 5', moedas:50, ok:() => nivelDe(prog.xp).n >= 5},
   {id:'ab25', txt:'25 abates no total', moedas:60, ok:() => rec.abates >= 25},
   {id:'ab100', txt:'100 abates no total', moedas:150, ok:() => rec.abates >= 100},
