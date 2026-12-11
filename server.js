@@ -41,6 +41,9 @@ async function initDatabase() {
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   )`);
   await pool.query('ALTER TABLE players ADD COLUMN IF NOT EXISTS is_banned BOOLEAN NOT NULL DEFAULT FALSE');
+  await pool.query('ALTER TABLE players ADD COLUMN IF NOT EXISTS ban_until TIMESTAMPTZ');
+  await pool.query('ALTER TABLE players ADD COLUMN IF NOT EXISTS ban_reason TEXT');
+  await pool.query('ALTER TABLE players ADD COLUMN IF NOT EXISTS banned_by BIGINT REFERENCES players(id) ON DELETE SET NULL');
   await pool.query("CREATE UNIQUE INDEX IF NOT EXISTS players_single_owner ON players (role) WHERE role = 'owner'");
 }
 
@@ -54,9 +57,13 @@ async function auth(req, res, next) {
     const token = header.startsWith('Bearer ') ? header.slice(7) : '';
     if (!token) return res.status(401).json({ error: 'Entre na sua conta para continuar.' });
     const decoded = jwt.verify(token, JWT_SECRET);
-    const result = await pool.query('SELECT id, username, role, is_banned FROM players WHERE id = $1', [decoded.sub]);
+    const result = await pool.query(`SELECT id, username, role, is_banned, ban_until,
+      (is_banned AND (ban_until IS NULL OR ban_until > NOW())) AS ban_active
+      FROM players WHERE id = $1`, [decoded.sub]);
     const player = result.rows[0];
-    if (!player || player.is_banned) return res.status(401).json({ error: 'Sessão inválida ou conta indisponível.' });
+    if (!player) return res.status(401).json({ error: 'Sessão inválida ou conta indisponível.' });
+    if (player.ban_active) return res.status(403).json({ error: player.ban_until ? 'Sua conta está banida até ' + new Date(player.ban_until).toLocaleString('pt-BR') + '.' : 'Sua conta foi banida permanentemente.' });
+    if (player.is_banned) await pool.query('UPDATE players SET is_banned = FALSE, ban_until = NULL, ban_reason = NULL, banned_by = NULL WHERE id = $1', [player.id]);
     req.user = { id: String(player.id), username: player.username, role: player.role };
     next();
   } catch (_e) {
@@ -124,10 +131,13 @@ app.post('/api/auth/login', requireDatabase, authRateLimit, async (req, res) => 
   try {
     const username = String(req.body.username || '').trim().toLowerCase();
     const password = String(req.body.password || '');
-    const result = await pool.query('SELECT id, username, password_hash, role, game_data, is_banned FROM players WHERE username_norm = $1', [username]);
+    const result = await pool.query(`SELECT id, username, password_hash, role, game_data, is_banned, ban_until,
+      (is_banned AND (ban_until IS NULL OR ban_until > NOW())) AS ban_active
+      FROM players WHERE username_norm = $1`, [username]);
     const player = result.rows[0];
     if (!player || !(await bcrypt.compare(password, player.password_hash))) return res.status(401).json({ error: 'Nome de usuário ou senha incorretos.' });
-    if (player.is_banned) return res.status(403).json({ error: 'Esta conta está temporariamente bloqueada.' });
+    if (player.ban_active) return res.status(403).json({ error: player.ban_until ? 'Conta banida até ' + new Date(player.ban_until).toLocaleString('pt-BR') + '.' : 'Esta conta foi banida permanentemente.' });
+    if (player.is_banned) await pool.query('UPDATE players SET is_banned = FALSE, ban_until = NULL, ban_reason = NULL, banned_by = NULL WHERE id = $1', [player.id]);
 
     // Permite reivindicar a conta existente do proprietário sem criar outra conta.
     // A senha da conta e a chave privada do Render são exigidas; a promoção é feita no banco.
@@ -211,8 +221,78 @@ app.put('/api/game/save', requireDatabase, auth, async (req, res) => {
 
 app.get('/api/owner/players', requireDatabase, auth, ownerOnly, async (_req, res) => {
   try {
-    const result = await pool.query(`SELECT id, username, role, is_banned, created_at, updated_at,
-      CASE WHEN COALESCE(game_data #>> '{prog,moedas}', '') ~ '^[0-9]+$' THEN (game_data #>> '{prog,moedas}')::BIGINT ELSE 0 END AS coins
+    const result = await pool.query(`SELECT id, username, role,
+      (is_banned AND (ban_until IS NULL OR ban_until > NOW())) AS is_banned,
+      ban_until, ban_reason, created_at, updated_at,
+      CASE WHEN COALESCE(game_data #>> '{prog,moedas}', '') ~ '^[0-9]+
+    res.json({ players: result.rows });
+  } catch (error) {
+    console.error('owner list error:', error.message);
+    res.status(500).json({ error: 'Não foi possível carregar os jogadores.' });
+  }
+});
+
+app.patch('/api/owner/players/:id/coins', requireDatabase, auth, ownerOnly, async (req, res) => {
+  const amount = Number(req.body.amount);
+  if (!Number.isSafeInteger(amount) || amount < 0 || amount > 1000000000) return res.status(400).json({ error: 'Informe um total de moedas válido.' });
+  try {
+    const result = await pool.query('SELECT id, role, game_data FROM players WHERE id = $1', [req.params.id]);
+    if (!result.rowCount) return res.status(404).json({ error: 'Jogador não encontrado.' });
+    if (result.rows[0].role === 'owner') return res.status(400).json({ error: 'O saldo do proprietário é reservado.' });
+    const data = result.rows[0].game_data || {};
+    data.prog = data.prog && typeof data.prog === 'object' ? data.prog : {};
+    data.prog.moedas = amount;
+    await pool.query('UPDATE players SET game_data = $1::jsonb, updated_at = NOW() WHERE id = $2', [JSON.stringify(data), req.params.id]);
+    res.json({ ok: true, coins: amount });
+  } catch (error) {
+    console.error('owner coins error:', error.message);
+    res.status(500).json({ error: 'Não foi possível atualizar o saldo.' });
+  }
+});
+
+app.patch('/api/owner/players/:id/ban', requireDatabase, auth, ownerOnly, async (req, res) => {
+  const banned = req.body && req.body.banned;
+  if (typeof banned !== 'boolean') return res.status(400).json({ error: 'Estado de banimento inválido.' });
+  try {
+    if (!banned) {
+      const result = await pool.query(
+        "UPDATE players SET is_banned = FALSE, ban_until = NULL, ban_reason = NULL, banned_by = NULL, updated_at = NOW() WHERE id = $1 AND role <> 'owner' RETURNING id",
+        [req.params.id]
+      );
+      if (!result.rowCount) return res.status(404).json({ error: 'Jogador não encontrado ou não pode ser desbanido.' });
+      return res.json({ ok: true, banned: false });
+    }
+    const permanent = req.body.permanent === true;
+    const durationHours = Number(req.body.durationHours);
+    if (!permanent && (!Number.isSafeInteger(durationHours) || durationHours < 1 || durationHours > 87600)) {
+      return res.status(400).json({ error: 'Escolha uma duração entre 1 hora e 10 anos, ou banimento permanente.' });
+    }
+    const reason = String(req.body.reason || '').trim().slice(0, 240);
+    const result = await pool.query(
+      `UPDATE players SET is_banned = TRUE,
+        ban_until = CASE WHEN $2::boolean THEN NULL ELSE NOW() + ($3::integer * INTERVAL '1 hour') END,
+        ban_reason = $4, banned_by = $5, updated_at = NOW()
+        WHERE id = $6 AND role <> 'owner' RETURNING id, username, ban_until, ban_reason`,
+      [permanent, permanent ? null : durationHours, reason || null, req.user.id, req.params.id]
+    );
+    if (!result.rowCount) return res.status(404).json({ error: 'Jogador não encontrado ou não pode ser banido.' });
+    return res.json({ ok: true, banned: true, player: result.rows[0] });
+  } catch (error) {
+    console.error('owner ban error:', error.message);
+    res.status(500).json({ error: 'Não foi possível atualizar o banimento.' });
+  }
+});
+
+app.use(express.static(__dirname, { extensions: ['html'] }));
+app.get('*', (_req, res) => res.sendFile(__dirname + '/index.html'));
+
+initDatabase().then(() => {
+  server.listen(PORT, '0.0.0.0', () => console.log(`Última Queda online na porta ${PORT}`));
+}).catch(error => {
+  console.error('Falha ao preparar banco de dados:', error);
+  process.exit(1);
+});
+ THEN (game_data #>> '{prog,moedas}')::BIGINT ELSE 0 END AS coins
       FROM players ORDER BY created_at DESC LIMIT 250`);
     res.json({ players: result.rows });
   } catch (error) {
