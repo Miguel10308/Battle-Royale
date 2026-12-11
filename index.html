@@ -860,7 +860,7 @@ function aplicarPerfilGrafico(){
   GRAFICOS.troncoSegmentos = medio ? 9 : 6;
   GRAFICOS.copaSegmentos = medio ? 12 : 7;
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, GRAFICOS.pixelRatioMax));
-  renderer.setSize(renderer.domElement.width, renderer.domElement.height, false);
+  redimensionar();
   if ($('bGrafico')) $('bGrafico').textContent = 'Gráficos: ' + (medio ? 'Médio' : 'Suave');
 }
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -1045,7 +1045,7 @@ function gerarMundo(){
     // Fachadas com vãos de entrada; paredes segmentadas deixam o interior acessível.
     cubo(mundo,paredeCor,w*.38,h,.42,x-w*.31,y+h/2,z-d/2);
     cubo(mundo,paredeCor,w*.38,h,.42,x+w*.31,y+h/2,z-d/2);
-    cubo(mundo,paredeCor,w*.24,2.1,.42,x,y+5.15,z-d/2);
+    cubo(mundo,paredeCor,w*.24,h-2.1,.42,x,y+(h+2.1)/2,z-d/2);
     cubo(mundo,paredeCor,w,h,.42,x,y+h/2,z+d/2);
     cubo(mundo,paredeCor,.42,h,d,x-w/2,y+h/2,z);
     cubo(mundo,paredeCor,.42,h,d,x+w/2,y+h/2,z);
@@ -1064,7 +1064,7 @@ function gerarMundo(){
     cubo(mundo,0x9b8b75,w*.38,1.05,.16,x,y+.55,z+d*.12);
     cubo(mundo,0x554d43,w,.35,d,x,y+h+.18,z);
     colisor(x-w/2,y,z,.42,h,d); colisor(x+w/2,y,z,.42,h,d);
-    colisor(x,y,z-d/2,w*.38,h,.42); colisor(x-w*.31,y,z-d/2,w*.38,h,.42); colisor(x+w*.31,y,z-d/2,w*.38,h,.42);
+    colisor(x-w*.31,y,z-d/2,w*.38,h,.42); colisor(x+w*.31,y,z-d/2,w*.38,h,.42); colisor(x,y+2.1,z-d/2,w*.24,h-2.1,.42);
     colisor(x,y,z+d/2,w,h,.42);
   }
   // Veículos abandonados: carroceria, cabine, vidros, rodas e detalhes enferrujados.
