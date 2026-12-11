@@ -54,6 +54,21 @@ label span{width:100px;text-align:right}
   body{position:fixed;top:0;left:100vw;width:100vh;height:100vw;transform:rotate(90deg);transform-origin:top left;overflow:hidden}
 }
 #bGelo{right:260px;bottom:110px;background:#4dabf7aa}
+ /* HUD tátil: discos translúcidos, ícones grandes e legenda curta. */
+ #toque .bt{width:62px;height:62px;flex-direction:column;gap:1px;border:1.5px solid #dcecffb8;background:linear-gradient(145deg,#24364ddd,#07111ddd);box-shadow:0 5px 14px #0008,inset 0 1px 0 #ffffff55;color:#fff;font-size:9px;letter-spacing:.35px;text-shadow:0 1px 3px #000;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);transition:transform .08s,border-color .08s}
+ #toque .bt:active{transform:scale(.93);border-color:#ffe08a;background:linear-gradient(145deg,#536d8c,#14243b)}
+ #toque .bt .ico{font-size:25px;line-height:27px;font-weight:900;filter:drop-shadow(0 2px 2px #0008)}
+ #toque .bt small{font-size:8px;line-height:10px;font-weight:900;letter-spacing:.55px}
+ #bFogo{width:88px!important;height:88px!important;right:24px;bottom:78px;background:radial-gradient(circle at 35% 25%,#ff8c70,#b91c1c 65%,#641313)!important;border:2px solid #ffd6c9!important;box-shadow:0 0 0 4px #ef444433,0 6px 18px #0009!important}
+ #bFogo .ico{font-size:32px!important}
+ #bPular{right:20px;bottom:10px}#bAgachar{right:91px;bottom:10px}
+ #bMira{right:125px;bottom:112px}#bRecarregar{right:160px;bottom:35px}
+ #bTrocar{right:125px;bottom:183px}#bKit{right:195px;bottom:112px}#bGranada{right:230px;bottom:43px}
+ #bGelo{right:260px;bottom:112px;background:linear-gradient(145deg,#5bc8ffdd,#14558c)!important;border-color:#bcecff!important}
+ #bHab{right:298px;bottom:44px;background:linear-gradient(145deg,#b78aff,#6336a6)!important}
+ #bEmote{right:20px;bottom:190px;font-size:22px}
+ #joy{background:radial-gradient(circle,#ffffff20,#07111d88);border:2px solid #dcecff77;box-shadow:inset 0 0 18px #0006}
+ #joy i{background:linear-gradient(145deg,#ffffffdd,#a9bfd4aa);box-shadow:0 3px 10px #0008}
 body.edit #hud *,body.edit #toque *{pointer-events:auto}body.edit #info{min-width:150px;min-height:24px}
 body.edit :is(#joy,.bt,#mini,#info,#vida,#armas){outline:2px dashed #fde047}
 #hudEd{position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:60;display:flex;gap:10px;align-items:center;background:#000c;padding:6px 12px;border-radius:12px;font-size:12px;white-space:nowrap}
@@ -989,7 +1004,7 @@ function gerarMundo(){
     mundo.traverse(o => { if (o.geometry && o.geometry !== geoCubo && !o.geometry.userData.fixa) o.geometry.dispose(); });
   }
   mundo = new THREE.Group(); cena.add(mundo);
-  colisores = []; casas = []; morros = []; itens = []; arvores = []; caixas = []; lagos = []; rochas = []; placas = []; neve = null; janelas = []; cacosVidro = []; ventiladores = [];
+  colisores = []; casas = []; morros = []; itens = []; arvores = []; caixas = []; lagos = []; rochas = []; placas = []; neve = null; janelas = []; cacosVidro = []; ventiladores = []; bandeiras = []; luzesAmbiente = []; bandeiras = []; luzesAmbiente = [];
   // região gelada num canto do mapa
   neve = {x:(Math.random()<.5?-1:1)*MEIO*rnd(.3,.5), z:(Math.random()<.5?-1:1)*MEIO*rnd(.3,.5), r:rnd(105,125)};
   for (let i=0; i<300 && lagos.length<4; i++) {
@@ -1074,6 +1089,32 @@ function gerarMundo(){
     colisor(x-w/2,y,z,.42,h,d); colisor(x+w/2,y,z,.42,h,d);
     colisor(x-w*.31,y,z-d/2,w*.38,h,.42); colisor(x+w*.31,y,z-d/2,w*.38,h,.42); colisor(x,y+2.1,z-d/2,w*.24,h-2.1,.42);
     colisor(x,y,z+d/2,w,h,.42);
+  }
+  // Elementos de cenário extras: tambores, pneus e placas para quebrar a repetição visual.
+  const tamborGeo=new THREE.CylinderGeometry(.48,.48,1.05,10), aroGeo=new THREE.TorusGeometry(.49,.035,5,12);
+  const tamborMat=mat(0x59636a), aroMat=mat(0x30383d), pneusMat=mat(0x202326);
+  const tambores=new THREE.InstancedMesh(tamborGeo,tamborMat,20), aros=new THREE.InstancedMesh(aroGeo,aroMat,40), pneus=new THREE.InstancedMesh(new THREE.TorusGeometry(.43,.16,7,14),pneusMat,18);
+  const tm=new THREE.Object3D(); let nt=0, na=0, np=0;
+  for(let i=0;i<500&&nt<20;i++){const x=rnd(-MEIO+12,MEIO-12),z=rnd(-MEIO+12,MEIO-12);if(!livre(x,z,2.5)||inNeve(x,z)||lagos.some(l=>Math.hypot(x-l.x,z-l.z)<l.r+5))continue;
+    const y=altura(x,z);tm.position.set(x,y+.53,z);tm.rotation.set(0,rnd(0,6.28),0);tm.updateMatrix();tambores.setMatrixAt(nt++,tm.matrix);
+    for(let q=0;q<2;q++){tm.position.set(x,y+.22+q*.62,z);tm.rotation.set(Math.PI/2,0,0);tm.updateMatrix();aros.setMatrixAt(na++,tm.matrix);}
+    if(i%3===0&&np<18){tm.position.set(x+rnd(-1,1),y+.18,z+1.1);tm.rotation.set(Math.PI/2,0,rnd(0,6.28));tm.updateMatrix();pneus.setMatrixAt(np++,tm.matrix);}
+  }
+  tambores.count=nt;aros.count=na;pneus.count=np;mundo.add(tambores,aros,pneus);
+  // Postes de iluminação com luz local discreta, ativada visualmente no mapa.
+  const posteMat=mat(0x39434b), lampMat=new THREE.MeshBasicMaterial({color:0xffe6a3});
+  for(let i=0;i<6;i++){const x=(i%3-1)*MEIO*.55+rnd(-12,12),z=(Math.floor(i/3)-.5)*MEIO*.75+rnd(-10,10);if(!livre(x,z,3))continue;
+    const y=altura(x,z),g=new THREE.Group();g.position.set(x,y,z);mundo.add(g);
+    const haste=new THREE.Mesh(new THREE.CylinderGeometry(.09,.14,5.8,7),posteMat);haste.position.y=2.9;g.add(haste);
+    const braco=new THREE.Mesh(new THREE.BoxGeometry(1.15,.1,.12),posteMat);braco.position.set(.48,5.65,0);g.add(braco);
+    const lamp=new THREE.Mesh(new THREE.SphereGeometry(.2,8,6),lampMat);lamp.position.set(.98,5.55,0);g.add(lamp);
+    const pl=new THREE.PointLight(0xffdca0,.0,17,2);pl.position.set(.98,5.35,0);g.add(pl);luzesAmbiente.push(pl);
+  }
+  // Pequenas bandeirolas animadas pelo vento em pontos de interesse.
+  const panoMat=new THREE.MeshStandardMaterial({color:0xd95d39,roughness:.8,side:THREE.DoubleSide});
+  for(let i=0;i<5;i++){const x=rnd(-MEIO+25,MEIO-25),z=rnd(-MEIO+25,MEIO-25);if(!livre(x,z,3))continue;
+    const y=altura(x,z),pole=new THREE.Mesh(new THREE.CylinderGeometry(.045,.06,3.4,6),posteMat);pole.position.set(x,y+1.7,z);mundo.add(pole);
+    const flag=new THREE.Mesh(new THREE.PlaneGeometry(1.15,.62,4,2),panoMat);flag.position.set(x+.58,y+3.05,z);flag.userData.fase=Math.random()*6.28;mundo.add(flag);bandeiras.push(flag);
   }
   // Veículos abandonados: carroceria, cabine, vidros, rodas e detalhes enferrujados.
   const carros=[];
