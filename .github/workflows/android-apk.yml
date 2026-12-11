@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - android-app
+      - main
     paths:
       - 'package.json'
       - 'capacitor.config.json'
