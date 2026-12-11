@@ -1,0 +1,27 @@
+name: Validate Última Queda
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, 'feature/**']
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check server syntax
+        run: node --check server.js
+      - name: Check browser scripts syntax
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const vm = require('vm');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/gi)];
+          if (!scripts.length) throw new Error('No inline scripts found');
+          scripts.forEach((match, i) => new vm.Script(match[1], { filename: 'index.html:inline-script-' + (i + 1) }));
+          console.log('Validated ' + scripts.length + ' inline scripts.');
+          NODE
