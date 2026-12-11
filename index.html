@@ -235,6 +235,7 @@ body.edit :is(#joy,.bt,#mini,#info,#vida,#armas){outline:2px dashed #fde047}
   <div id="feed"></div><div id="mira"></div><div id="puxBar"><i></i></div><div id="emotes" class="oculto"><button data-e="0">👋</button><button data-e="1">💪</button><button data-e="2">💃</button><button data-e="3">😂</button></div><div id="marca">✕</div><div id="capa"><b>☠</b>CAPA!</div><div id="medalha"></div>
   <div id="direcao"></div><div id="numeros"></div><div id="aviso"></div>
   <button id="bPegar" class="oculto"></button>
+  <button id="bInteragir" class="oculto" style="position:absolute;left:50%;bottom:18%;transform:translateX(-50%);z-index:35;background:#263b4b;color:white;border:2px solid #b7e4f5;border-radius:12px;padding:12px 18px;font-weight:900;box-shadow:0 4px 14px #0008">QUEBRAR VIDRO</button>
   <div id="armas"><div class="slot" id="slot0"></div><div class="slot" id="slot1"></div></div>
   <div id="vida"><i></i><span></span></div><button id="treinoReset" class="oculto" style="position:absolute;left:50%;top:12%;transform:translateX(-50%);z-index:30;background:#6d28d9;color:white;border:1px solid #c4b5fd;border-radius:10px;padding:10px 14px;font-weight:800">↻ Reiniciar alvos</button>
 </div>
@@ -930,6 +931,7 @@ function deslizar(c, dx, dz, dt){
 
 /* ===== Mundo ===== */
 let mundo = null, colisores = [], casas = [], morros = [], itens = [], arvores = [], caixas = [], lagos = [], rochas = [], placas = [], neve = null, fundoMapa;
+let janelas = [], cacosVidro = [], ventiladores = [];
 
 function alturaBase(x,z){
   let h = 0;
@@ -987,7 +989,7 @@ function gerarMundo(){
     mundo.traverse(o => { if (o.geometry && o.geometry !== geoCubo && !o.geometry.userData.fixa) o.geometry.dispose(); });
   }
   mundo = new THREE.Group(); cena.add(mundo);
-  colisores = []; casas = []; morros = []; itens = []; arvores = []; caixas = []; lagos = []; rochas = []; placas = []; neve = null;
+  colisores = []; casas = []; morros = []; itens = []; arvores = []; caixas = []; lagos = []; rochas = []; placas = []; neve = null; janelas = []; cacosVidro = []; ventiladores = [];
   // região gelada num canto do mapa
   neve = {x:(Math.random()<.5?-1:1)*MEIO*rnd(.3,.5), z:(Math.random()<.5?-1:1)*MEIO*rnd(.3,.5), r:rnd(105,125)};
   for (let i=0; i<300 && lagos.length<4; i++) {
@@ -1054,8 +1056,9 @@ function gerarMundo(){
     for(let st=0;st<8;st++) cubo(mundo,0x8a8175,2.4,.22,.55,x+w*.22,y+.18+st*.36,z+d*.18-st*.58);
     // Janelas em vidro decorativo nas fachadas laterais.
     for(const side of [-1,1]) for(let level=0;level<2;level++) {
-      const pane=new THREE.Mesh(new THREE.BoxGeometry(.055,1.15,2.15),vidro);
+      const pane=new THREE.Mesh(new THREE.BoxGeometry(.055,1.15,2.15),vidro.clone());
       pane.position.set(x+side*(w/2+.025),y+1.65+level*3.05,z); mundo.add(pane);
+      janelas.push({mesh:pane,x:pane.position.x,z:pane.position.z,y:pane.position.y,broken:false});
       cubo(mundo,0x555b60,.12,.12,2.3,x+side*(w/2+.04),y+1.05+level*3.05,z);
     }
     // Interior básico: balcão, armário e divisória baixa.
@@ -1063,6 +1066,11 @@ function gerarMundo(){
     cubo(mundo,0x4e5960,1.5,1.6,.45,x+w*.22,y+.8,z-d*.05);
     cubo(mundo,0x9b8b75,w*.38,1.05,.16,x,y+.55,z+d*.12);
     cubo(mundo,0x554d43,w,.35,d,x,y+h+.18,z);
+    // Ventilador simples no teto, com pás animadas durante a partida.
+    const fan=new THREE.Group(); fan.position.set(x,y+h-.35,z); mundo.add(fan);
+    const eixo=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.22,8),mat(0x41464b)); fan.add(eixo);
+    for(let p=0;p<4;p++){const pa=new THREE.Mesh(new THREE.BoxGeometry(.16,.045,1.15),mat(0x66717a));pa.rotation.y=p*Math.PI/2;pa.position.z=.62;fan.add(pa);}
+    ventiladores.push(fan);
     colisor(x-w/2,y,z,.42,h,d); colisor(x+w/2,y,z,.42,h,d);
     colisor(x-w*.31,y,z-d/2,w*.38,h,.42); colisor(x+w*.31,y,z-d/2,w*.38,h,.42); colisor(x,y+2.1,z-d/2,w*.24,h-2.1,.42);
     colisor(x,y,z+d/2,w,h,.42);
@@ -2220,6 +2228,36 @@ function atualizarHUD(dt){
     return n.t > 0;
   });
 }
+
+
+function janelaMaisPerto(){
+  if(!jogador || !jogador.pos) return null;
+  let melhor=null,dist=4.8;
+  for(const j of janelas){if(j.broken)continue;const d=Math.hypot(j.x-jogador.pos.x,j.z-jogador.pos.z);if(d<dist){dist=d;melhor=j;}}
+  return melhor;
+}
+function quebrarJanela(){
+  const j=janelaMaisPerto(); if(!j)return;
+  j.broken=true; mundo.remove(j.mesh);
+  const vidroCaco=new THREE.MeshStandardMaterial({color:0x9ed8e8,roughness:.16,metalness:.08,transparent:true,opacity:.78});
+  for(let i=0;i<9;i++){
+    const geo=new THREE.TetrahedronGeometry(rnd(.08,.19),0);
+    const m=new THREE.Mesh(geo,vidroCaco);m.position.set(j.x+rnd(-.8,.8),j.y+rnd(-.5,.5),j.z+rnd(-.6,.6));
+    m.userData.vel=new THREE.Vector3(rnd(-2.2,2.2),rnd(1.2,3.8),rnd(-2.2,2.2));m.userData.life=rnd(.55,1.05);m.userData.spin=rnd(-7,7);m.material=vidroCaco; mundo.add(m);cacosVidro.push(m);
+  }
+  aviso('Vidro quebrado!');
+}
+function atualizarCenario(dt){
+  for(const f of ventiladores) f.rotation.y += dt*3.2;
+  for(let i=cacosVidro.length-1;i>=0;i--){
+    const c=cacosVidro[i];c.userData.life-=dt;c.userData.vel.y-=9*dt;c.position.addScaledVector(c.userData.vel,dt);c.rotation.x+=c.userData.spin*dt;c.rotation.z+=c.userData.spin*.7*dt;
+    if(c.userData.life<=0){mundo.remove(c);c.geometry.dispose();c.material.dispose();cacosVidro.splice(i,1);}
+  }
+  const perto=estado==='jogando' && janelaMaisPerto();
+  mostrar('bInteragir',!!perto);
+}
+$('bInteragir').onclick=quebrarJanela;
+addEventListener('keydown',e=>{if(e.code==='KeyE' && estado==='jogando')quebrarJanela();});
 
 /* ===== Fluxo da partida ===== */
 const mostrar = (id, sim) => $(id).classList.toggle('oculto', !sim);
