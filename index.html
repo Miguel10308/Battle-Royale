@@ -607,8 +607,8 @@ const CONQ = [
 const TITULO = n => n < 5 ? 'Novato' : n < 10 ? 'Paraquedista' : n < 20 ? 'Caçador' : 'Lenda';
 const PASSE = t => t % 5 === 0 ? {bau:1, txt:'📦'} : {moedas:15 + t*3, txt:'🪙' + (15 + t*3)};
 let bauMsg = '';
-const RARN = ['Comum','Raro','Épico','Lendário'], RARC = ['#adb5bd','#4dabf7','#b366ff','#ffa94d'];
-const rar = p => p > 200 ? 3 : p > 120 ? 2 : p > 70 ? 1 : 0;   // raridade vem do preço do item
+const RARN = ['Comum','Incomum','Raro','Épico','Lendário'], RARC = ['#adb5bd','#69db7c','#4dabf7','#b366ff','#ffa94d'];
+const rar = p => p > 260 ? 4 : p > 190 ? 3 : p > 120 ? 2 : p > 60 ? 1 : 0;   // cinco níveis de raridade
 const CATS = () => ({roupa:['Cor de roupa','👕',ROUPAS], cabelo:['Cor de cabelo','💇',CABELOS], estilo:['Estilo de cabelo','💇',ESTILOS], traje:['Traje','🧥',TRAJES], pq:['Paraquedas','🪂',PQS], prancha:['Prancha','🏄',PRANCHAS], tr:['Traçante','✨',TRS], armas:['Skins de armas','🔫',SKINS_ARMAS], gelo:['Paredes de gelo','❄',SKINS_GELO], granada:['Skins de granadas','💣',SKINS_GRANADAS]});
 let drop = null;
 function bauAbrir(){
@@ -1105,6 +1105,7 @@ function criarItem(tipo, x, z, extra){
   else if (tipo === 'kit') { cor = 0xff6b6b; cubo(g, 0xf8f9fa, .55,.4,.3, 0,0,0); cubo(g, 0xe03131, .3,.1,.32, 0,0,0); cubo(g, 0xe03131, .1,.3,.32, 0,0,0); }
   else if (tipo === 'colete') { cor = 0x69db7c; cubo(g, 0x2f9e44, .5,.55,.22, 0,0,0); cubo(g, 0x1b5e20, .5,.1,.24, 0,.18,0); }
   else if (tipo === 'granada') { const gs=SKINS_GRANADAS[cfg.granada|0]||SKINS_GRANADAS[0]; cor=gs[5]; cubo(g,gs[5],.28,.34,.28,0,0,0); cubo(g,0x495057,.12,.1,.12,0,.22,0); cubo(g,0xffffff,.3,.035,.3,0,.02,0); }
+  else if (tipo === 'gelo') { cor=0x9bf6ff; cubo(g,0x9bf6ff,.34,.42,.34,0,0,0); cubo(g,0xffffff,.12,.52,.12,0,.02,0); cubo(g,0x4dabf7,.08,.58,.08,0,.02,0); }
   else { cor = 0x74c0fc; cubo(g, extra===2?0x364fc7:0x868e96, .45,.28,.45, 0,0,0); cubo(g, 0x222222, .47,.08,.47, 0,-.14,0); }
   cubo(g, cor, .8,.03,.8, 0,-.45,0);
   const y = altura(x,z) + .55;
@@ -1127,7 +1128,7 @@ function espalharItens(){
     }
   };
   const K = net ? 1 : Math.max(1, (cfg.jog||30)/12);   // mais jogadores, mais itens
-  solto(null,Math.round(80*K)); solto('municao',Math.round(60*K)); solto('kit',Math.round(38*K)); solto('capacete',Math.round(28*K)); solto('colete',Math.round(24*K)); solto('granada',Math.round(34*K));
+  solto(null,Math.round(80*K)); solto('municao',Math.round(60*K)); solto('kit',Math.round(38*K)); solto('capacete',Math.round(28*K)); solto('colete',Math.round(24*K)); solto('granada',Math.round(34*K)); solto('gelo',Math.max(10,Math.round(16*K)));
 }
 function removerItem(it){ it.vivo = false; mundo.remove(it.g); if (net && !it.remoto) { const i = itens.indexOf(it); if (i >= 0 && i < net.ini) netEnviar({t:'pegou', i}); } }
 
@@ -1657,6 +1658,7 @@ function coletar(c){
     } else if (it.tipo === 'kit') { if (c.kits < 4) { c.kits++; removerItem(it); pegou = true; } }
     else if (it.tipo === 'colete') { if (c.colete < 50) { c.colete = 50; removerItem(it); pegou = true; } }
     else if (it.tipo === 'granada') { if (c.granadas < 5) { c.granadas = Math.min(5, c.granadas+2); removerItem(it); pegou = true; } }
+    else if (it.tipo === 'gelo') { const atual = c.gelos === undefined ? 3 : c.gelos; if (atual < 5) { c.gelos = Math.min(5, atual+1); removerItem(it); pegou = true; if (!c.bot) aviso('❄ Parede de gelo coletada! ' + c.gelos + '/5'); } }
     else if (it.extra > c.capacete) { c.capacete = it.extra; removerItem(it); pegou = true; }
     if (pegou && !c.bot) somPegar();
   }
@@ -1743,6 +1745,7 @@ function pensar(c){
     if (it.tipo==='kit') return c.kits < 2;
     if (it.tipo==='colete') return c.colete < 25;
     if (it.tipo==='granada') return c.granadas < 2;
+    if (it.tipo==='gelo') return (c.gelos === undefined ? 2 : c.gelos) < 5;
     return it.extra > c.capacete;
   };
   if (!ia.item || !ia.item.vivo || !precisa(ia.item)) {
