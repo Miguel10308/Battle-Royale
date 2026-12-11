@@ -846,8 +846,13 @@ function jingle(venceu){
 }
 
 /* ===== Cena ===== */
-const renderer = new THREE.WebGLRenderer({canvas:$('jogo'), antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
+// Perfil gráfico MÉDIO: mais qualidade visual sem multiplicar demais o custo no celular.
+const GRAFICOS = { pixelRatioMax:1.5, terrenoSegmentos:200, sombras:false };
+const renderer = new THREE.WebGLRenderer({canvas:$('jogo'), antialias:true, powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, GRAFICOS.pixelRatioMax));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.08;
+renderer.outputEncoding = THREE.sRGBEncoding;
 const cena = new THREE.Scene();
 const lobbyStage = new THREE.Group(); lobbyStage.position.z = 1000; cena.add(lobbyStage);
 cena.background = new THREE.Color(0x8ecae6);
@@ -889,7 +894,7 @@ function redimensionar(){
 addEventListener('resize', redimensionar); redimensionar();
 
 const mats = {};
-const mat = cor => mats[cor] || (mats[cor] = new THREE.MeshLambertMaterial({color:cor, flatShading:true}));
+const mat = cor => mats[cor] || (mats[cor] = new THREE.MeshStandardMaterial({color:cor, roughness:.82, metalness:.025}));
 const geoCubo = new THREE.BoxGeometry(1,1,1);
 function cubo(pai, cor, w, h, d, x, y, z){
   const m = new THREE.Mesh(geoCubo, mat(cor));
@@ -1001,7 +1006,7 @@ function gerarMundo(){
     casas.push({x, z, y:alturaBase(x,z), w:rnd(11,16), d:rnd(9,14), lado:Math.random()<.5?-1:1});
   }
   // terreno
-  const g = new THREE.PlaneGeometry(MEIO*2+60, MEIO*2+60, 180, 180);
+  const g = new THREE.PlaneGeometry(MEIO*2+60, MEIO*2+60, GRAFICOS.terrenoSegmentos, GRAFICOS.terrenoSegmentos);
   g.rotateX(-Math.PI/2);
   const p = g.attributes.position, cores = [], cor = new THREE.Color();
   for (let i=0; i<p.count; i++) {
@@ -1013,14 +1018,14 @@ function gerarMundo(){
   }
   g.setAttribute('color', new THREE.Float32BufferAttribute(cores,3));
   g.computeVertexNormals();
-  mundo.add(new THREE.Mesh(g, new THREE.MeshLambertMaterial({vertexColors:true, flatShading:true})));
+  mundo.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({vertexColors:true, roughness:.96, metalness:0})));
   casas.forEach(criarCasa);
   for (const l of lagos) {   // água ou lago congelado
-    const a = new THREE.Mesh(new THREE.CylinderGeometry(l.r, l.r, .1, 28), new THREE.MeshLambertMaterial({color:l.gelo?0xbfe8ff:0x3a86c8, transparent:true, opacity:l.gelo?.9:.75}));
+    const a = new THREE.Mesh(new THREE.CylinderGeometry(l.r, l.r, .1, 48), new THREE.MeshStandardMaterial({color:l.gelo?0xbfe8ff:0x3a86c8, roughness:l.gelo?.2:.28, metalness:.04, transparent:true, opacity:l.gelo?.9:.78}));
     a.position.set(l.x, l.gelo?.04:-.35, l.z); mundo.add(a);
   }
   for (const pl of placas) {   // pistas de gelo
-    const a = new THREE.Mesh(new THREE.CylinderGeometry(pl.r, pl.r, .08, 28), new THREE.MeshLambertMaterial({color:0xaee1ff, transparent:true, opacity:.88}));
+    const a = new THREE.Mesh(new THREE.CylinderGeometry(pl.r, pl.r, .08, 40), new THREE.MeshStandardMaterial({color:0xaee1ff, roughness:.18, metalness:.08, transparent:true, opacity:.88}));
     a.position.set(pl.x, altura(pl.x,pl.z)+.15, pl.z); mundo.add(a);
   }
   // caixas
@@ -1049,7 +1054,7 @@ function gerarMundo(){
     arvores.push({x, z, y:altura(x,z)-.2, s:rnd(.8,1.35), nv:inNeve(x,z)});
     colisor(x, altura(x,z)-.2, z, .7, 4, .7);
   }
-  const gTronco = new THREE.CylinderGeometry(.28,.4,2.6,5), gCopa = new THREE.ConeGeometry(1.9,4.2,6);
+  const gTronco = new THREE.CylinderGeometry(.28,.4,2.6,7), gCopa = new THREE.ConeGeometry(1.9,4.2,8);
   const troncos = new THREE.InstancedMesh(gTronco, mat(0x6b4226), arvores.length);
   const verdes = arvores.filter(t => !t.nv), nevadas = arvores.filter(t => t.nv);
   const copas = new THREE.InstancedMesh(gCopa, mat(0x2f7d4a), verdes.length);
