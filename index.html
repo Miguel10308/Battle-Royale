@@ -318,11 +318,11 @@ body.edit :is(#joy,.bt,#mini,#info,#vida,#armas){outline:2px dashed #fde047}
 
 <div id="hudEd" class="oculto"><b>Arraste os botões</b><label>Tamanho <input type="range" id="hEsc" min="70" max="140"></label><label>Opacidade <input type="range" id="hOp" min="30" max="100"></label><button id="hReset">Restaurar</button><button id="hOk">Salvar</button></div>
 <div class="tela oculto" id="pers"><h2>Personalizar personagem</h2><div id="prev"><div id="pHair"></div><div id="pCab"><div id="pOlhos"><i></i><i></i></div><div id="pBoca"></div></div><div id="pCorpo"></div></div>
-<p id="persInfo" style="font-size:14px;font-weight:700"></p><button class="menu oculto" id="bComprar"></button>
+<p id="persInfo" style="font-size:14px;font-weight:700"></p><div id="persRarity" aria-live="polite" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;font-size:11px;font-weight:900"></div><button class="menu oculto" id="bComprar"></button>
 <div class="g"><button class="menu" id="bRoupa"></button><button class="menu" id="bCor"></button><button class="menu" id="bEst"></button><button class="menu" id="bChar"></button><button class="menu" id="bTraje"></button><button class="menu" id="bOlhos"></button><button class="menu" id="bBoca"></button><button class="menu principal" id="pVolta">Salvar e voltar</button></div></div>
 <div class="tela oculto" id="loja" style="justify-content:flex-start"><h2>Loja</h2><p id="lojaMoedas" style="font-weight:800"></p>
 <div id="lojaAbas" style="display:flex;gap:8px;flex-wrap:wrap"><button class="menu" id="aPq">Paraquedas</button><button class="menu" id="aPr">Pranchas</button><button class="menu" id="aTr">Traçantes</button><button class="menu" id="aArmas">Armas</button><button class="menu" id="aGelo">Paredes de gelo</button><button class="menu" id="aGranada">Granadas</button></div>
-<div id="lojaGrade"></div><button class="menu principal" id="lojaVolta">Voltar</button></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:4px 0 10px;font-size:11px;font-weight:900"><span style="color:#adb5bd">● COMUM</span><span style="color:#4dabf7">● RARO</span><span style="color:#b366ff">● ÉPICO</span><span style="color:#ffa94d">● LENDÁRIO</span></div><div id="lojaGrade"></div><button class="menu principal" id="lojaVolta">Voltar</button></div>
 <div class="tela oculto" id="roleta"><h2>Roleta diária</h2><div style="position:relative;margin:16px"><div id="rolSeta">▼</div><div id="rolRoda"></div></div><p id="rolMsg" style="font-weight:800;min-height:20px"></p><button class="menu principal" id="rolGirar">Girar</button><button class="menu" id="rolVolta">Voltar</button></div>
 <div class="tela oculto" id="bauAnim"><div id="bauCaixa">📦</div><div id="bauRes"></div><button class="menu principal oculto" id="bauOk">Continuar</button></div>
 <div class="tela oculto" id="onl"><h2>Online · até 16 jogadores</h2><input type="text" id="onNome" maxlength="14" placeholder="Seu nome">
@@ -2381,6 +2381,8 @@ function atualizarPers(){
     'border:0;border-radius:2px;background:#482025;height:8px;top:34px' ];
   bocaEl.style.cssText = 'left:18px;width:15px;z-index:5;' + bocasCss[cfg.boca||0];
   persLoja();
+  const rrRoupa = rar(PRECO.roupa(cfg.roupa|0)), rrTraje = rar(PRECO.traje(cfg.traje|0));
+  $('persRarity').innerHTML = `<span style="color:${RARC[rrRoupa]};background:#0005;border:1px solid ${RARC[rrRoupa]};border-radius:12px;padding:5px 8px">ROUPA · ${RARN[rrRoupa].toUpperCase()}</span><span style="color:${RARC[rrTraje]};background:#0005;border:1px solid ${RARC[rrTraje]};border-radius:12px;padding:5px 8px">TRAJE · ${RARN[rrTraje].toUpperCase()}</span>`;
   if (lobbyAvatarRoot) atualizarLobbyRosto();
 }
 const cicla = (k, n) => { cfg[k] = (cfg[k]+1) % n; atualizarPers(); salvar(); };
