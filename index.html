@@ -220,7 +220,7 @@ body.edit :is(#joy,.bt,#mini,#info,#vida,#armas){outline:2px dashed #fde047}
     <div class="uqOwnerTop"><div><h2>👑 Administração do Última Queda</h2><div style="font-size:12px;color:#b7cce5">Acesso restrito à conta proprietária</div></div><div><button class="alt" id="uqOwnerRefresh">Atualizar</button><button class="alt" id="uqOwnerClose">Fechar</button></div></div>
     <div id="uqOwnerStatus" role="status"></div>
     <div id="uqOwnerStats" style="font-size:13px;color:#d6e4f7;margin:6px 0 12px"></div>
-    <section style="padding:12px;border:1px solid #ffd43b55;border-radius:12px;margin:12px 0"><strong>🎯 Mira especial do Cirilo</strong><p style="font-size:12px;color:#c6d8ed">Disponível somente para a conta proprietária durante partidas online. Não funciona no treinamento. A mira procura jogadores visíveis dentro do cone configurado.</p><label style="display:flex;align-items:center;gap:8px;margin:10px 0"><input id="uqOwnerAim" type="checkbox" style="width:auto"><b>Ativar assistência de mira</b></label><label for="uqOwnerAimMode" style="display:block">Modo</label><select id="uqOwnerAimMode" style="width:100%;padding:8px;border-radius:8px;background:#07111f;color:#fff"><option value="lock">Grudar na cabeça</option><option value="soft">Suave</option></select><label for="uqOwnerAimFov" style="display:block;margin-top:8px">Cone de captura: <b id="uqOwnerAimFovValue">20°</b></label><input id="uqOwnerAimFov" type="range" min="5" max="45" value="20" style="width:100%"><label for="uqOwnerAimStrength" style="display:block;margin-top:8px">Suavidade: <b id="uqOwnerAimStrengthValue">25%</b></label><input id="uqOwnerAimStrength" type="range" min="5" max="60" value="25" style="width:100%"><label for="uqOwnerSens" style="display:block;margin-top:8px">Sensibilidade manual: <b id="uqOwnerSensValue">100%</b></label><input id="uqOwnerSens" type="range" min="70" max="150" step="5" value="100" style="width:100%"><span id="uqOwnerAimStatus" style="font-size:12px">Desativada até entrar em uma partida online.</span></section>
+    <section style="padding:12px;border:1px solid #ffd43b55;border-radius:12px;margin:12px 0"><strong>🎯 Mira especial do Cirilo</strong><p style="font-size:12px;color:#c6d8ed">Disponível somente para a conta proprietária. Funciona online contra jogadores e offline contra bots, incluindo o treinamento.</p><label style="display:flex;align-items:center;gap:8px;margin:10px 0"><input id="uqOwnerAim" type="checkbox" style="width:auto"><b>Ativar assistência de mira</b></label><label for="uqOwnerAimMode" style="display:block">Modo</label><select id="uqOwnerAimMode" style="width:100%;padding:8px;border-radius:8px;background:#07111f;color:#fff"><option value="lock">Grudar na cabeça</option><option value="soft">Suave</option></select><label for="uqOwnerAimFov" style="display:block;margin-top:8px">Cone de captura: <b id="uqOwnerAimFovValue">20°</b></label><input id="uqOwnerAimFov" type="range" min="5" max="45" value="20" style="width:100%"><label for="uqOwnerAimStrength" style="display:block;margin-top:8px">Suavidade: <b id="uqOwnerAimStrengthValue">25%</b></label><input id="uqOwnerAimStrength" type="range" min="5" max="60" value="25" style="width:100%"><label for="uqOwnerSens" style="display:block;margin-top:8px">Sensibilidade manual: <b id="uqOwnerSensValue">100%</b></label><input id="uqOwnerSens" type="range" min="70" max="150" step="5" value="100" style="width:100%"><span id="uqOwnerAimStatus" style="font-size:12px">Desativada. Ative para usar online e offline contra bots.</span></section>
     <div id="uqOwnerPlayers"></div>
   </div>
 </div>
@@ -1381,16 +1381,16 @@ function temVisao(a,b){
   return raioMundo(o,d,dist) >= dist - .3;
 }
 
-// Assistência exclusiva do proprietário: só considera jogadores remotos visíveis.
+// Assistência exclusiva do proprietário: jogadores online e bots offline/treino visíveis.
 function aplicarAssistenciaDono(dt){
-  if (!cfg.aimDono || modoTreino || !net || !window.UQAuth || !window.UQAuth.isOwner() || estado!=='jogando' || !(mirando || fogo || gatilho)) return;
+  if (!cfg.aimDono || !window.UQAuth || !window.UQAuth.isOwner() || estado!=='jogando' || !(mirando || fogo || gatilho)) return;
   const origem = olho(jogador); origem.y += .05;
   const cp = Math.cos(jogador.pitch);
   const frente = new THREE.Vector3(-Math.sin(jogador.yaw)*cp, Math.sin(jogador.pitch), -Math.cos(jogador.yaw)*cp).normalize();
   const limiteAng = limitar(Number(cfg.aimFov)||20,5,45)*Math.PI/180;
   let alvo=null, melhor=limiteAng, direcao=null;
   for(const c of chars){
-    if(!c.remoto || !c.vivo) continue;
+    if(!(c.remoto || c.bot || c.treinoAlvo) || !c.vivo) continue;
     const cabeca = new THREE.Vector3(c.pos.x,c.pos.y+1.66-(c.agachado?.5:0),c.pos.z);
     const v = cabeca.clone().sub(origem), dist=v.length();
     if(dist>60 || dist<1) continue;
@@ -2767,7 +2767,7 @@ requestAnimationFrame(quadro);
   $a('uqOwnerClose').addEventListener('click', () => { $a('uqOwnerPanel').style.display = 'none'; });
   $a('uqOwnerRefresh').addEventListener('click', loadOwnerPlayers);
   $a('uqOwnerSens').addEventListener('input', e => { if(currentRole!=='owner') return; cfg.sensDono=Math.max(70,Math.min(150,Number(e.target.value)||100)); $a('uqOwnerSensValue').textContent=cfg.sensDono+'%'; salvar(); });
-  $a('uqOwnerAim').addEventListener('change', e => { if(currentRole!=='owner') return; cfg.aimDono=!!e.target.checked; salvar(); $a('uqOwnerAimStatus').textContent=cfg.aimDono?'Armada: só atua ao mirar ou atirar em partida online.':'Assistência desativada.'; });
+  $a('uqOwnerAim').addEventListener('change', e => { if(currentRole!=='owner') return; cfg.aimDono=!!e.target.checked; salvar(); $a('uqOwnerAimStatus').textContent=cfg.aimDono?'Armada: atua ao mirar ou atirar online e offline contra bots.':'Assistência desativada.'; });
   $a('uqOwnerAimMode').addEventListener('change', e => { if(currentRole!=='owner') return; cfg.aimModo=e.target.value==='soft'?'soft':'lock'; salvar(); });
   $a('uqOwnerAimFov').addEventListener('input', e => { if(currentRole!=='owner') return; cfg.aimFov=limitar(Number(e.target.value)||20,5,45); $a('uqOwnerAimFovValue').textContent=cfg.aimFov+'°'; salvar(); });
   $a('uqOwnerAimStrength').addEventListener('input', e => { if(currentRole!=='owner') return; cfg.aimForca=limitar(Number(e.target.value)||25,5,60); $a('uqOwnerAimStrengthValue').textContent=cfg.aimForca+'%'; salvar(); });
