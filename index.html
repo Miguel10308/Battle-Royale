@@ -1260,6 +1260,16 @@ function criarModelo(cor, ap, pai = mundo){
     if (es < 2) cubo(cabecaG, hc, .4,.14,.4, 0,.42,0);
     if (es === 1) cubo(cabecaG, hc, .4,.55,.1, 0,.16,.22);
     if (es === 2) cubo(cabecaG, hc, .1,.22,.44, 0,.48,0); }
+  // Peças modulares ligadas aos ossos para acompanhar as animações.
+  if (ap) {
+    const wi=k=>Math.max(0,Math.min(49,ap[k]|0)), wc=k=>corWard(k,wi(k));
+    const hi=wi('cabeca'),mi=wi('moletom'),ci=wi('calca'),ti=wi('tenis'),pi=wi('penteado');
+    if(hi){const c=wc('cabeca'),v=hi%5;if(v===0)cubo(cabecaG,c,.46,.12,.43,0,.48,0);else if(v===1){cubo(cabecaG,c,.48,.24,.46,0,.42,0);cubo(cabecaG,esc(c,.65),.5,.035,.5,0,.32,-.02);}else if(v===2)cubo(cabecaG,c,.43,.34,.42,0,.34,0);else if(v===3){cubo(cabecaG,c,.48,.12,.44,0,.43,0);cubo(cabecaG,esc(c,.7),.08,.24,.42,0,.24,-.02);}else{cubo(cabecaG,c,.48,.22,.12,0,.27,-.18);cubo(cabecaG,0x172235,.42,.1,.035,0,.27,-.255);}}
+    if(mi){const c=wc('moletom'),v=mi%5;cubo(cintura,c,.72,.72,.43,0,.3,0);if(v===0||v===2)cubo(cintura,esc(c,.72),.74,.13,.44,0,.63,0);if(v===1||v===3)cubo(cintura,esc(c,1.2),.045,.62,.025,0,.31,-.225);for(const arm of bracos)cubo(arm,c,.2,.32,.21,0,-.15,0);}
+    if(ci){const c=wc('calca'),v=ci%5;for(let j=0;j<pernas.length;j++){cubo(pernas[j],c,v===0?.3:.28,.4,.32,0,-.19,0);cubo(joelhos[j],v===2?esc(c,.7):c,.25,.34,.28,0,-.17,0);if(v===1||v===3)cubo(pernas[j],esc(c,.65),.12,.22,.34,j===0?-.16:.16,-.2,-.02);}}
+    if(ti){const c=wc('tenis'),v=ti%5;for(const foot of pes){cubo(foot,c,.3,.13,v===0?.42:.46,0,-.01,-.06);cubo(foot,esc(c,.55),.31,.045,.47,0,-.075,-.06);if(v===2||v===4)cubo(foot,0xffffff,.24,.035,.025,0,.045,-.27);}}
+    if(pi){const c=wc('penteado'),v=pi%5;if(v===0)cubo(cabecaG,c,.4,.13,.4,0,.42,0);else if(v===1){cubo(cabecaG,c,.38,.2,.35,0,.39,.02);for(const x of [-.15,.15])cubo(cabecaG,c,.08,.19,.08,x,.25,.08);}else if(v===2){cubo(cabecaG,c,.4,.17,.4,0,.4,0);cubo(cabecaG,c,.28,.5,.12,0,.05,.2);}else if(v===3)cubo(cabecaG,c,.4,.14,.4,0,.41,0);else{cubo(cabecaG,c,.16,.34,.17,0,.47,0);cubo(cabecaG,c,.28,.24,.15,0,.28,.05);}}
+  }
   const capacete = cubo(cabecaG, 0x868e96, .44,.2,.46, 0,.4,0); capacete.visible = false;
   if (tj === 4) { cubo(cabecaG,0x15151c,.4,.2,.44, 0,.1,-.01); cubo(cabecaG,0xc92a2a,.4,.07,.4, 0,.33,0); cubo(cabecaG,0xc92a2a,.06,.04,.3, .1,.33,.3); }
   if (tj === 5) { cubo(cabecaG,0x9aa3ad,.43,.2,.43, 0,.43,0); cubo(cabecaG,0xe03131,.06,.2,.36, 0,.58,0); }
@@ -2372,7 +2382,8 @@ function atualizarPers(){
   cfg.boca = ((Number(cfg.boca)||0)%BOCAS.length+BOCAS.length)%BOCAS.length;
   $('bRoupa').textContent = 'Roupa ◀▶'; $('bCor').textContent = 'Cor do cabelo'; $('bEst').textContent = 'Cabelo: ' + ESTILOS[cfg.estilo];
   $('bChar').textContent = 'Herói: ' + hab().n + ' · ' + hab().a;
-  $('bTraje').textContent = 'Traje: ' + TRAJES[cfg.traje|0]; $('bCabeca').textContent='Cabeça: '+WARD.cabeca[cfg.cabeca|0]; $('bMoletom').textContent='Moletom: '+WARD.moletom[cfg.moletom|0]; $('bCalca').textContent='Calça: '+WARD.calca[cfg.calca|0]; $('bTenis').textContent='Tênis: '+WARD.tenis[cfg.tenis|0]; $('bPenteado').textContent='Penteado: '+WARD.penteado[cfg.penteado|0];
+  $('bTraje').textContent = 'Traje: ' + TRAJES[cfg.traje|0];
+  $('bCabeca').textContent='Cabeça: '+WARD.cabeca[cfg.cabeca|0]; $('bMoletom').textContent='Moletom: '+WARD.moletom[cfg.moletom|0]; $('bCalca').textContent='Calça: '+WARD.calca[cfg.calca|0]; $('bTenis').textContent='Tênis: '+WARD.tenis[cfg.tenis|0]; $('bPenteado').textContent='Penteado: '+WARD.penteado[cfg.penteado|0]; $('bCabeca').textContent='Cabeça: '+WARD.cabeca[cfg.cabeca|0]; $('bMoletom').textContent='Moletom: '+WARD.moletom[cfg.moletom|0]; $('bCalca').textContent='Calça: '+WARD.calca[cfg.calca|0]; $('bTenis').textContent='Tênis: '+WARD.tenis[cfg.tenis|0]; $('bPenteado').textContent='Penteado: '+WARD.penteado[cfg.penteado|0];
   $('bOlhos').textContent = 'Olhos: ' + OLHOS[cfg.olhos||0].nome;
   $('bBoca').textContent = 'Boca: ' + BOCAS[cfg.boca||0].nome;
   const e = cfg.estilo, h = $('pHair').style;
@@ -2393,7 +2404,7 @@ function atualizarPers(){
   bocaEl.style.cssText = 'left:18px;width:15px;z-index:5;' + bocasCss[cfg.boca||0];
   persLoja();
   const rrRoupa = rar(PRECO.roupa(cfg.roupa|0)), rrTraje = rar(PRECO.traje(cfg.traje|0));
-  $('persRarity').innerHTML = `<span style="color:${RARC[rrRoupa]};background:#0005;border:1px solid ${RARC[rrRoupa]};border-radius:12px;padding:5px 8px">ROUPA · ${RARN[rrRoupa].toUpperCase()}</span><span style="color:${RARC[rrTraje]};background:#0005;border:1px solid ${RARC[rrTraje]};border-radius:12px;padding:5px 8px">TRAJE · ${RARN[rrTraje].toUpperCase()}</span>`;
+  $('persRarity').innerHTML = [['ROUPA',rrRoupa],['TRAJE',rrTraje],...['cabeca','moletom','calca','tenis','penteado'].map(k=>[k.toUpperCase(),rar(PRECO[k](cfg[k]|0))])].map(([n,v])=>`<span style="color:${RARC[v]};background:#0005;border:1px solid ${RARC[v]};border-radius:12px;padding:5px 8px">${n} · ${RARN[v].toUpperCase()}</span>`).join('');
   if (lobbyAvatarRoot) atualizarLobbyRosto();
 }
 const cicla = (k, n) => { cfg[k] = (cfg[k]+1) % n; atualizarPers(); salvar(); };
