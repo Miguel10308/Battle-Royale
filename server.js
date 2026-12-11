@@ -157,6 +157,39 @@ app.get('/api/auth/me', requireDatabase, auth, async (req, res) => {
   res.json({ player: { username: player.username, role: player.role }, gameData: player.game_data });
 });
 
+app.post('/api/owner/claim', requireDatabase, auth, async (req, res) => {
+  try {
+    const setupKey = String(req.body && req.body.ownerSetupKey || '');
+    const ownerKey = String(process.env.OWNER_SETUP_KEY || '');
+    if (!ownerKey) return res.status(503).json({ error: 'A configuração inicial do proprietário ainda não foi ativada no Render.' });
+    if (!setupKey || setupKey !== ownerKey) return res.status(403).json({ error: 'Código de configuração do proprietário inválido.' });
+    if (String(req.user.username || '').trim().toLowerCase() !== OWNER_USERNAME) {
+      return res.status(403).json({ error: 'Somente o nome de usuário definido em OWNER_USERNAME pode ativar o painel.' });
+    }
+    const existingOwner = await pool.query("SELECT id FROM players WHERE role = 'owner' LIMIT 1");
+    if (existingOwner.rowCount && String(existingOwner.rows[0].id) !== req.user.id) {
+      return res.status(409).json({ error: 'A conta proprietária já foi configurada.' });
+    }
+    const promoted = await pool.query(
+      "UPDATE players SET role = 'owner', updated_at = NOW() WHERE id = $1 AND role = 'player' RETURNING id, username, role, game_data",
+      [req.user.id]
+    );
+    if (!promoted.rowCount) {
+      const current = await pool.query('SELECT username, role, game_data FROM players WHERE id = $1', [req.user.id]);
+      if (current.rowCount && current.rows[0].role === 'owner') {
+        return res.json({ player: { username: current.rows[0].username, role: 'owner' }, gameData: current.rows[0].game_data });
+      }
+      return res.status(409).json({ error: 'Não foi possível ativar esta conta como proprietária.' });
+    }
+    const player = promoted.rows[0];
+    return res.json({ player: { username: player.username, role: player.role }, gameData: player.game_data });
+  } catch (error) {
+    if (error.code === '23505') return res.status(409).json({ error: 'A conta proprietária já foi configurada.' });
+    console.error('owner claim error:', error.message);
+    return res.status(500).json({ error: 'Não foi possível ativar o painel do proprietário.' });
+  }
+});
+
 app.put('/api/game/save', requireDatabase, auth, async (req, res) => {
   try {
     const data = req.body && req.body.gameData;
