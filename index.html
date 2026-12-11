@@ -267,7 +267,7 @@ body.edit :is(#joy,.bt,#mini,#info,#vida,#armas){outline:2px dashed #fde047}
       <div id="progMenu"><span id="progNv"></span><div><i id="progBarra"></i></div><span id="progMoedas"></span></div>
     </div>
     <div id="lobbyNav">
-      <button class="menu" id="bMiss">Missões diárias</button>
+      <button class="menu" id="bPerfil">Meu perfil 👤</button><button class="menu" id="bMiss">Missões diárias</button>
       <button class="menu" id="bPas">Passe e baús</button>
       <button class="menu" id="bOnl">Online (até 16)</button>
       <button class="menu" id="bLoja">Loja 🛒</button>
@@ -280,6 +280,21 @@ body.edit :is(#joy,.bt,#mini,#info,#vida,#armas){outline:2px dashed #fde047}
   <button id="btnGirarLobby">⟳ GIRAR 360°</button>
   <p class="lobbyHint">ARRASTE O PERSONAGEM PARA GIRAR</p>
   <div id="lobbyBottom"><span class="playHint">SOBREVIVA. SEJA O ÚLTIMO.</span><button class="menu" id="bTreino" style="background:#6d28d9">🎯 TREINAMENTO</button><button class="menu principal" id="jogar">JOGAR</button></div>
+</div>
+
+<div class="tela oculto" id="perfilTela" style="justify-content:flex-start;padding:18px;overflow:auto">
+  <div id="perfilCard" style="width:min(390px,94vw);padding:20px;background:#1e1e1e;border:2px solid #ff9900;border-radius:14px;text-align:left;box-shadow:0 12px 35px #0008">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px"><div style="width:54px;height:54px;border-radius:12px;background:linear-gradient(145deg,#ffd166,#f76707);display:grid;place-items:center;font-size:30px">👤</div><div style="min-width:0"><h2 style="color:#ff9900;font-size:22px" id="perfilNome">Jogador</h2><small id="perfilPatente">Patente</small></div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
+      <div class="mi"><b>Nível</b><div id="perfilNivel">1</div></div><div class="mi"><b>Moedas</b><div id="perfilMoedas">0</div></div>
+      <div class="mi"><b>Partidas</b><div id="perfilPartidas">0</div></div><div class="mi"><b>Vitórias</b><div id="perfilVitorias">0</div></div>
+      <div class="mi"><b>Abates</b><div id="perfilAbates">0</div></div><div class="mi"><b>Capas</b><div id="perfilCapas">0</div></div>
+    </div>
+    <div class="mi"><b>Pontos de patente</b><div id="perfilPontos">0</div></div>
+    <div class="mi"><b>Melhor colocação</b><div id="perfilRecorde">-</div></div>
+    <small style="color:#b9c4d3">Estatísticas registradas neste dispositivo. Não exibimos um ID fictício.</small>
+  </div>
+  <button class="menu principal" id="perfilVolta">Voltar ao lobby</button>
 </div>
 
 <div class="tela oculto" id="config">
@@ -2280,6 +2295,22 @@ function telaCheia(){
   const el = document.documentElement;
   if (el.requestFullscreen) el.requestFullscreen().then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{});
 }
+
+function atualizarTelaPerfil(){
+  const p=PATENTES[indicePatente(rec.pontos)], n=nivelDe(prog.xp);
+  $('perfilNome').textContent=cfg.nome||'JOGADOR';
+  $('perfilPatente').textContent=p.ic+' '+p.n;
+  $('perfilNivel').textContent=n.n;
+  $('perfilMoedas').textContent=prog.moedas;
+  $('perfilPartidas').textContent=rec.partidas;
+  $('perfilVitorias').textContent=rec.vitorias;
+  $('perfilAbates').textContent=rec.abates;
+  $('perfilCapas').textContent=rec.capas;
+  $('perfilPontos').textContent=rec.pontos;
+  $('perfilRecorde').textContent=rec.melhor||'Ainda não registrado';
+}
+$('bPerfil').onclick=()=>{atualizarTelaPerfil();telas('perfilTela');};
+$('perfilVolta').onclick=()=>{mostrarProg();telas('inicio');};
 
 function atualizarPerfilLobby(){
   if ($('lobbyNome')) $('lobbyNome').textContent = (cfg.nome || 'JOGADOR').toUpperCase();
