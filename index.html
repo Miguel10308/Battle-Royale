@@ -190,7 +190,10 @@ body.edit :is(#joy,.bt,#mini,#info,#vida,#armas){outline:2px dashed #fde047}
 #uqOwnerPanel .uqPlayer{display:grid;grid-template-columns:minmax(90px,1fr) minmax(85px,120px) auto auto;align-items:center;gap:6px;padding:10px 4px;border-bottom:1px solid #ffffff20;font-size:13px}
 #uqOwnerPanel input{width:100%;min-width:0;padding:8px;border:1px solid #ffffff35;border-radius:8px;background:#07111f;color:#fff}
 #uqOwnerStatus{min-height:22px;color:#ffd43b;font-size:13px;margin:8px 0}
-@media(max-width:520px){#uqOwnerPanel .uqPlayer{grid-template-columns:1fr 90px auto}.uqPlayer .uqBan{grid-column:1/-1}}
+#uqOwnerPanel .uqModeration{grid-column:1/-1;display:grid;grid-template-columns:90px 95px minmax(120px,1fr) auto auto;gap:6px;align-items:center}
+#uqOwnerPanel .uqModeration small{grid-column:1/-1;overflow-wrap:anywhere}
+#uqOwnerPanel .uqModeration select{min-width:0;padding:8px;border:1px solid #ffffff35;border-radius:8px;background:#07111f;color:#fff}
+@media(max-width:520px){#uqOwnerPanel .uqPlayer{grid-template-columns:1fr 90px auto}.uqPlayer .uqBan{grid-column:auto}#uqOwnerPanel .uqModeration{grid-template-columns:1fr 1fr}#uqOwnerPanel .uqModeration input:nth-of-type(2){grid-column:1/-1}#uqOwnerPanel .uqModeration small{grid-column:1/-1}}
 
 </style>
 </head>
@@ -2734,14 +2737,36 @@ requestAnimationFrame(quadro);
           catch (e) { ownerStatus(e.message, true); }
           finally { save.disabled = player.role === 'owner'; }
         });
-        const ban = document.createElement('button'); ban.className = 'uqBan alt'; ban.textContent = player.is_banned ? 'Desbloquear' : 'Bloquear'; ban.disabled = player.role === 'owner';
-        ban.addEventListener('click', async () => {
-          ban.disabled = true;
-          try { await request('/api/owner/players/' + encodeURIComponent(player.id) + '/ban', {method:'PATCH', body:JSON.stringify({banned:!player.is_banned})}); ownerStatus('Conta de ' + player.username + ' atualizada.'); await loadOwnerPlayers(); }
-          catch (e) { ownerStatus(e.message, true); ban.disabled = false; }
+        const moderation = document.createElement('div'); moderation.className = 'uqModeration';
+        const duration = document.createElement('input'); duration.type = 'number'; duration.min = '1'; duration.max = '87600'; duration.step = '1'; duration.value = '24'; duration.setAttribute('aria-label', 'Duração do banimento de ' + player.username);
+        const unit = document.createElement('select'); unit.setAttribute('aria-label', 'Unidade da duração');
+        for (const [value,label] of [['hours','Horas'],['days','Dias'],['permanent','Permanente']]) { const option=document.createElement('option'); option.value=value; option.textContent=label; unit.append(option); }
+        const reason = document.createElement('input'); reason.type='text'; reason.maxLength=240; reason.placeholder='Motivo (ex.: uso de hack)'; reason.setAttribute('aria-label','Motivo do banimento');
+        duration.disabled = player.role === 'owner'; unit.disabled = player.role === 'owner'; reason.disabled = player.role === 'owner';
+        unit.addEventListener('change',()=>{duration.disabled=player.role==='owner'||unit.value==='permanent';});
+        const ban = document.createElement('button'); ban.className='uqBan'; ban.textContent='Banir'; ban.disabled=player.role==='owner'||player.is_banned;
+        ban.addEventListener('click',async()=>{
+          ban.disabled=true;
+          try {
+            const permanent=unit.value==='permanent'; const amount=Number(duration.value);
+            if(!permanent&&(!Number.isSafeInteger(amount)||amount<1))throw new Error('Informe uma duração válida.');
+            const durationHours=unit.value==='days'?amount*24:amount;
+            if(!permanent&&durationHours>87600)throw new Error('A duração máxima é 10 anos.');
+            await request('/api/owner/players/'+encodeURIComponent(player.id)+'/ban',{method:'PATCH',body:JSON.stringify({banned:true,permanent,durationHours,reason:reason.value})});
+            ownerStatus('Jogador '+player.username+' banido.'); await loadOwnerPlayers();
+          } catch(e){ownerStatus(e.message,true);ban.disabled=false;}
         });
-        const meta = document.createElement('small'); meta.textContent = player.is_banned ? 'Bloqueada' : 'Ativa'; meta.style.color = player.is_banned ? '#ff8787' : '#8ce99a';
-        row.append(name, coins, save, ban, meta); list.append(row);
+        const unban=document.createElement('button'); unban.className='uqBan alt'; unban.textContent='Desbanir'; unban.disabled=player.role==='owner'||!player.is_banned;
+        unban.addEventListener('click',async()=>{
+          unban.disabled=true;
+          try{await request('/api/owner/players/'+encodeURIComponent(player.id)+'/ban',{method:'PATCH',body:JSON.stringify({banned:false})});ownerStatus('Banimento de '+player.username+' removido.');await loadOwnerPlayers();}
+          catch(e){ownerStatus(e.message,true);unban.disabled=false;}
+        });
+        const meta=document.createElement('small');
+        if(player.is_banned){meta.textContent='Banido'+(player.ban_until?' até '+new Date(player.ban_until).toLocaleString('pt-BR'):' permanentemente')+(player.ban_reason?' · '+player.ban_reason:'');meta.style.color='#ff8787';}
+        else{meta.textContent='Ativo';meta.style.color='#8ce99a';}
+        moderation.append(duration,unit,reason,ban,unban,meta);
+        row.append(name,coins,save,moderation); list.append(row);
       }
       ownerStatus('Lista atualizada.');
     } catch (e) { ownerStatus(e.message, true); }
