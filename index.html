@@ -2243,7 +2243,7 @@ function quebrarJanela(){
   for(let i=0;i<9;i++){
     const geo=new THREE.TetrahedronGeometry(rnd(.08,.19),0);
     const m=new THREE.Mesh(geo,vidroCaco);m.position.set(j.x+rnd(-.8,.8),j.y+rnd(-.5,.5),j.z+rnd(-.6,.6));
-    m.userData.vel=new THREE.Vector3(rnd(-2.2,2.2),rnd(1.2,3.8),rnd(-2.2,2.2));m.userData.life=rnd(.55,1.05);m.userData.spin=rnd(-7,7);m.material=vidroCaco; mundo.add(m);cacosVidro.push(m);
+    m.userData.vel=new THREE.Vector3(rnd(-2.2,2.2),rnd(1.2,3.8),rnd(-2.2,2.2));m.userData.life=rnd(.55,1.05);m.userData.spin=rnd(-7,7);m.material=vidroCaco.clone(); mundo.add(m);cacosVidro.push(m);
   }
   aviso('Vidro quebrado!');
 }
