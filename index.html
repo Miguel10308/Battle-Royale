@@ -207,6 +207,22 @@ body.edit :is(#joy,.bt,#mini,#info,#vida,#armas){outline:2px dashed #fde047}
 #uqOwnerStatus{min-height:22px;color:#ffd43b;font-size:13px;margin:8px 0}
 @media(max-width:520px){#uqOwnerPanel .uqPlayer{grid-template-columns:1fr 90px auto}.uqPlayer .uqBan{grid-column:1/-1}}
 
+
+/* Última camada do HUD para prevalecer sobre as regras antigas. */
+#toque .bt{width:62px;height:62px;flex-direction:column;gap:1px;border:1.5px solid #dcecffb8;background:linear-gradient(145deg,#24364ddd,#07111ddd);box-shadow:0 5px 14px #0008,inset 0 1px 0 #ffffff55;color:#fff;font-size:9px;letter-spacing:.35px;text-shadow:0 1px 3px #000;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+#toque .bt .ico{font-size:25px;line-height:27px;font-weight:900;filter:drop-shadow(0 2px 2px #0008)}
+#toque .bt small{font-size:8px;line-height:10px;font-weight:900;letter-spacing:.55px}
+#bFogo{width:88px!important;height:88px!important;right:24px;bottom:78px;background:radial-gradient(circle at 35% 25%,#ff8c70,#b91c1c 65%,#641313)!important;border:2px solid #ffd6c9!important;box-shadow:0 0 0 4px #ef444433,0 6px 18px #0009!important}
+#bFogo .ico{font-size:32px!important}
+#bPular{right:20px;bottom:10px}#bAgachar{right:91px;bottom:10px}
+#bMira{right:125px;bottom:112px}#bRecarregar{right:160px;bottom:35px}
+#bTrocar{right:125px;bottom:183px}#bKit{right:195px;bottom:112px}#bGranada{right:230px;bottom:43px}
+#bGelo{right:260px;bottom:112px;background:linear-gradient(145deg,#5bc8ffdd,#14558c)!important;border-color:#bcecff!important}
+#bHab{right:298px;bottom:44px;background:linear-gradient(145deg,#b78aff,#6336a6)!important}
+#bEmote{right:20px;bottom:190px}
+#joy{background:radial-gradient(circle,#ffffff20,#07111d88);border:2px solid #dcecff77;box-shadow:inset 0 0 18px #0006}
+#joy i{background:linear-gradient(145deg,#ffffffdd,#a9bfd4aa);box-shadow:0 3px 10px #0008}
+
 </style>
 </head>
 <body>
