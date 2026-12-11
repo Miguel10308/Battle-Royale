@@ -4,13 +4,24 @@
   "private": true,
   "description": "Última Queda Battle Royale com contas e progresso online",
   "main": "server.js",
-  "scripts": { "start": "node server.js" },
-  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.js",
+    "android:sync": "cap sync android",
+    "android:open": "cap open android"
+  },
+  "engines": {
+    "node": ">=20"
+  },
   "dependencies": {
     "bcryptjs": "^2.4.3",
     "express": "^4.21.2",
     "jsonwebtoken": "^9.0.2",
     "peer": "^1.0.2",
-    "pg": "^8.13.1"
+    "pg": "^8.13.1",
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3"
   }
 }

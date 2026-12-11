@@ -1,0 +1,15 @@
+{
+  "appId": "com.ultimaqueda.game",
+  "appName": "Última Queda",
+  "webDir": "www",
+  "server": {
+    "url": "https://ultima-queda.onrender.com",
+    "cleartext": false,
+    "allowNavigation": [
+      "ultima-queda.onrender.com"
+    ]
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
