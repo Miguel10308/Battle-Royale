@@ -488,7 +488,7 @@ $('bMiss').onclick = () => { renderMiss(); telas('miss'); };
 $('missVolta').onclick = () => { mostrarProg(); telas('inicio'); };
 
 // itens desbloqueáveis com moedas
-const TRAJES = ['Soldado','Colete tático','Moletom','Jaqueta de couro','Ninja','Cavaleiro','Caveira'];
+const TRAJES = ['Soldado','Colete tático','Moletom','Jaqueta de couro','Ninja','Cavaleiro','Caveira','Operador Ártico','Guardião Neon','Comando Vulcânico'];
 const PQS = [['Clássico','liso','#f76707','#ffffff',0],['Caveirinhas','caveira','#14141c','#f2f2f2',90],['Estrelas','estrela','#10265a','#ffd43b',90],['Corações','coracao','#1a0a14','#ff3d81',110],['Raios','raio','#ffd43b','#16161d',110],['Camuflado','camu','#4a5d2e','#2b3a1c',130],['Chamas','chama','#1b0b0b','#ff7a1a',150],['Xadrez','xadrez','#111111','#e9ecef',70],
  ['Zigue-zague','zigzag','#e63946','#f1faee',80],['Oceano','onda','#023e8a','#90e0ef',100],['Pixel','pixel','#10131a','#69db7c',90],['Colmeia','hex','#2b1d00','#ffb703',120],
  ['Floral','flor','#2a0f2a','#ff8fc7',130],['Diamantes','losango','#0d1b2a','#4cc9f0',140],['Luar','lua','#0b1030','#f1e9b6',160],['Hipnose','espiral','#101018','#c77dff',170],
@@ -500,7 +500,7 @@ const PRANCHAS = [['Padrão','liso','#495057','#adb5bd',0,0x4dabf7],['Caveira','
  ['Dragão','escamas','#0f2a1d','#52b788',220,0x52b788],['Caveira Rubra','caveira','#4a0000','#ff4d4d',240,0xff4d4d],['Realeza','coroa','#2b1055','#ffd43b',250,0xffd43b],['Galáxia','galaxia','#080818','#ffffff',300,0x9b5de5]];
 const KS = ['roupa','cabelo','estilo','traje'];
 const PRECO = {roupa: i => i < 3 ? 0 : i < 6 ? 60 : 120, cabelo: i => i < 3 ? 0 : i < 6 ? 60 : 120, estilo: i => i < 2 ? 0 : 80,
-  traje: i => i < 1 ? 0 : i < 3 ? 80 : 140, pq: i => (PQS[i] || PQS[0])[4], prancha: i => (PRANCHAS[i] || PRANCHAS[0])[4]};
+  traje: i => i < 1 ? 0 : i < 3 ? 80 : i < 7 ? 140 : i < 9 ? 190 : 240, pq: i => (PQS[i] || PQS[0])[4], prancha: i => (PRANCHAS[i] || PRANCHAS[0])[4]};
 const esc = (c, f) => new THREE.Color(c).multiplyScalar(f).getHex();
 const geoEsf = new THREE.SphereGeometry(1, 10, 8);
 const junta = (pai, cor, r, x, y, z) => { const m = new THREE.Mesh(geoEsf, mat(cor)); m.scale.setScalar(r); m.position.set(x, y, z); pai.add(m); return m; };
@@ -1159,8 +1159,8 @@ function criarModelo(cor, ap, pai = mundo){
   const cintura = new THREE.Bone(); cintura.position.y = .74; corpo.add(cintura);   // coluna: gira e inclina o tronco
   const tj = ap ? (ap.traje|0) % TRAJES.length : Math.floor(Math.random()*TRAJES.length);
   const ip = ap ? ap.pq|0 : Math.floor(Math.random()*PQS.length), ib = ap ? ap.prancha|0 : Math.floor(Math.random()*PRANCHAS.length);
-  const base = [cor,cor,cor,0x2b2220,0x15151c,0x9aa3ad,0x16161d][tj];
-  const calca = [0x2b2d42,0x3b4252,0x2b2d42,0x1c1c24,0x15151c,0x495057,0x1c1c24][tj], bota = 0x1c1917, luva = 0x1f2326, pele = 0xf1c27d;
+  const base = [cor,cor,cor,0x2b2220,0x15151c,0x9aa3ad,0x16161d,0x9fdcff,0x102b27,0x4a100b][tj];
+  const calca = [0x2b2d42,0x3b4252,0x2b2d42,0x1c1c24,0x15151c,0x495057,0x1c1c24,0x344b60,0x101d1b,0x24100e][tj], bota = 0x1c1917, luva = 0x1f2326, pele = 0xf1c27d;
   const pernas = [], joelhos = [], pes = [];
   for (const x of [-.17,.17]) {                                  // quadril > joelho > tornozelo
     const q = new THREE.Bone(); q.position.set(x,.7,0); quadril.add(q);
@@ -1187,6 +1187,9 @@ function criarModelo(cor, ap, pai = mundo){
   if (tj === 4) { cubo(cintura,base,.7,.7,.4, 0,.3,0); cubo(cintura,0xc92a2a,.72,.1,.42, 0,.04,0); cubo(cintura,0xc92a2a,.08,.3,.04, .28,-.12,-.22); }
   if (tj === 5) { cubo(cintura,base,.74,.55,.44, 0,.36,0); cubo(cintura,0xf2b134,.16,.5,.46, 0,.36,0); }
   if (tj === 6) { cubo(cintura,base,.7,.7,.4, 0,.3,0); const pl = new THREE.Mesh(new THREE.PlaneGeometry(.5,.5), new THREE.MeshLambertMaterial({map:texPad('caveiraG','#16161d','#f2f2f2')})); pl.position.set(0,.34,-.201); pl.rotation.y = Math.PI; cintura.add(pl); }
+  if (tj === 7) { cubo(cintura,base,.7,.7,.4,0,.3,0); cubo(cintura,0xffffff,.12,.7,.025,-.22,.3,-.214); cubo(cintura,0x4dabf7,.08,.7,.03,.22,.3,-.22); cubo(cintura,0xffffff,.74,.08,.43,0,.02,0); }
+  if (tj === 8) { cubo(cintura,base,.7,.7,.4,0,.3,0); cubo(cintura,0x39ffb6,.08,.62,.025,-.25,.3,-.216); cubo(cintura,0x39ffb6,.08,.62,.025,.25,.3,-.216); cubo(cintura,0x183d35,.72,.12,.44,0,.08,0); }
+  if (tj === 9) { cubo(cintura,base,.7,.7,.4,0,.3,0); cubo(cintura,0xff922b,.09,.66,.03,0,.3,-.22); cubo(cintura,0x2b1713,.72,.12,.44,0,.08,0); cubo(cintura,0xff922b,.72,.07,.42,0,.62,0); }
   const bracos = [], cotovelos = [], pulsos = [];
   for (const sd of [1,-1]) {                                     // ombro > cotovelo > pulso
     const o = new THREE.Bone(); o.position.set(sd*.43,.56,-.05); cintura.add(o);
@@ -1198,6 +1201,9 @@ function criarModelo(cor, ap, pai = mundo){
     if (tj === 1) cubo(o, 0x3b4252, .23,.1,.25, 0,0,0);              // ombreira tática
     if (tj === 3 || tj === 4 || tj === 6) { cubo(o, base, .2,.3,.22, 0,-.15,0); cubo(e, base, .17,.28,.19, 0,-.14,0); if (tj === 6) cubo(e, 0xf2f2f2, .18,.04,.2, 0,-.1,0); }
     if (tj === 5) { cubo(o, 0x9aa3ad, .3,.14,.3, 0,-.02,0); cubo(e, 0x9aa3ad, .17,.2,.19, 0,-.1,0); }
+    if (tj === 7) { cubo(o,0xffffff,.24,.18,.25,0,-.04,0); cubo(e,0x4dabf7,.18,.08,.2,0,-.18,0); }
+    if (tj === 8) { cubo(o,0x39ffb6,.22,.12,.24,0,-.04,0); cubo(e,0x1b4d42,.18,.18,.2,0,-.16,0); }
+    if (tj === 9) { cubo(o,0x7f2418,.24,.18,.25,0,-.04,0); cubo(e,0xff922b,.18,.08,.2,0,-.18,0); }
     const pu = new THREE.Bone(); pu.position.y = -.28; e.add(pu); cubo(pu, luva, .13,.13,.13, 0,-.06,0); cubo(pu, luva, .04,.08,.06, -sd*.07,-.04,-.03);   // mão + polegar
     bracos.push(o); cotovelos.push(e); pulsos.push(pu);
   }
