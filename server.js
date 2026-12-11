@@ -45,6 +45,19 @@ async function initDatabase() {
   await pool.query('ALTER TABLE players ADD COLUMN IF NOT EXISTS ban_reason TEXT');
   await pool.query('ALTER TABLE players ADD COLUMN IF NOT EXISTS banned_by BIGINT REFERENCES players(id) ON DELETE SET NULL');
   await pool.query("CREATE UNIQUE INDEX IF NOT EXISTS players_single_owner ON players (role) WHERE role = 'owner'");
+  await pool.query(`CREATE TABLE IF NOT EXISTS ban_history (
+    id BIGSERIAL PRIMARY KEY,
+    player_id BIGINT REFERENCES players(id) ON DELETE SET NULL,
+    player_username VARCHAR(18) NOT NULL,
+    action VARCHAR(12) NOT NULL CHECK (action IN ('ban','unban')),
+    reason VARCHAR(240) NOT NULL,
+    expires_at TIMESTAMPTZ,
+    admin_id BIGINT REFERENCES players(id) ON DELETE SET NULL,
+    admin_username VARCHAR(18) NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  )`);
+  await pool.query('CREATE INDEX IF NOT EXISTS ban_history_created_at_idx ON ban_history (created_at DESC)');
+
 }
 
 function issueToken(player) {
@@ -254,33 +267,72 @@ app.patch('/api/owner/players/:id/coins', requireDatabase, auth, ownerOnly, asyn
 app.patch('/api/owner/players/:id/ban', requireDatabase, auth, ownerOnly, async (req, res) => {
   const banned = req.body && req.body.banned;
   if (typeof banned !== 'boolean') return res.status(400).json({ error: 'Estado de banimento inválido.' });
+  const client = await pool.connect();
   try {
+    await client.query('BEGIN');
+    const found = await client.query('SELECT id, username, role, is_banned, ban_until FROM players WHERE id = $1 FOR UPDATE', [req.params.id]);
+    if (!found.rowCount || found.rows[0].role === 'owner') {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ error: 'Jogador não encontrado ou não pode ser moderado.' });
+    }
+    const player = found.rows[0];
     if (!banned) {
-      const result = await pool.query(
-        "UPDATE players SET is_banned = FALSE, ban_until = NULL, ban_reason = NULL, banned_by = NULL, updated_at = NOW() WHERE id = $1 AND role <> 'owner' RETURNING id",
-        [req.params.id]
-      );
-      if (!result.rowCount) return res.status(404).json({ error: 'Jogador não encontrado ou não pode ser desbanido.' });
+      if (player.is_banned) {
+        await client.query("UPDATE players SET is_banned = FALSE, ban_until = NULL, ban_reason = NULL, banned_by = NULL, updated_at = NOW() WHERE id = $1", [player.id]);
+        await client.query("INSERT INTO ban_history (player_id, player_username, action, reason, admin_id, admin_username) VALUES ($1,$2,'unban',$3,$4,$5)",
+          [player.id, player.username, 'Desbanimento manual pelo painel ADM', req.user.id, req.user.username]);
+      }
+      await client.query('COMMIT');
       return res.json({ ok: true, banned: false });
     }
     const permanent = req.body.permanent === true;
-    const durationHours = Number(req.body.durationHours);
-    if (!permanent && (!Number.isSafeInteger(durationHours) || durationHours < 1 || durationHours > 87600)) {
-      return res.status(400).json({ error: 'Escolha uma duração entre 1 hora e 10 anos, ou banimento permanente.' });
+    const durationMinutes = Number(req.body.durationMinutes);
+    const reason = String(req.body.reason || '').trim();
+    if (!reason || reason.length < 3) {
+      await client.query('ROLLBACK');
+      return res.status(400).json({ error: 'Informe um motivo com pelo menos 3 caracteres.' });
     }
-    const reason = String(req.body.reason || '').trim().slice(0, 240);
-    const result = await pool.query(
+    if (reason.length > 240) {
+      await client.query('ROLLBACK');
+      return res.status(400).json({ error: 'O motivo pode ter no máximo 240 caracteres.' });
+    }
+    if (!permanent && (!Number.isSafeInteger(durationMinutes) || durationMinutes < 1 || durationMinutes > 5256000)) {
+      await client.query('ROLLBACK');
+      return res.status(400).json({ error: 'Escolha uma duração entre 1 minuto e 10 anos, ou banimento permanente.' });
+    }
+    const result = await client.query(
       `UPDATE players SET is_banned = TRUE,
-        ban_until = CASE WHEN $2::boolean THEN NULL ELSE NOW() + ($3::integer * INTERVAL '1 hour') END,
+        ban_until = CASE WHEN $2::boolean THEN NULL ELSE NOW() + ($3::integer * INTERVAL '1 minute') END,
         ban_reason = $4, banned_by = $5, updated_at = NOW()
         WHERE id = $6 AND role <> 'owner' RETURNING id, username, ban_until, ban_reason`,
-      [permanent, permanent ? null : durationHours, reason || null, req.user.id, req.params.id]
+      [permanent, permanent ? null : durationMinutes, reason, req.user.id, req.params.id]
     );
-    if (!result.rowCount) return res.status(404).json({ error: 'Jogador não encontrado ou não pode ser banido.' });
-    return res.json({ ok: true, banned: true, player: result.rows[0] });
+    if (!result.rowCount) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ error: 'Jogador não encontrado ou não pode ser banido.' });
+    }
+    const bannedPlayer = result.rows[0];
+    await client.query("INSERT INTO ban_history (player_id, player_username, action, reason, expires_at, admin_id, admin_username) VALUES ($1,$2,'ban',$3,$4,$5,$6)",
+      [bannedPlayer.id, bannedPlayer.username, reason, bannedPlayer.ban_until, req.user.id, req.user.username]);
+    await client.query('COMMIT');
+    return res.json({ ok: true, banned: true, player: bannedPlayer });
   } catch (error) {
+    await client.query('ROLLBACK').catch(() => {});
     console.error('owner ban error:', error.message);
-    res.status(500).json({ error: 'Não foi possível atualizar o banimento.' });
+    return res.status(500).json({ error: 'Não foi possível atualizar o banimento.' });
+  } finally {
+    client.release();
+  }
+});
+
+app.get('/api/owner/ban-history', requireDatabase, auth, ownerOnly, async (_req, res) => {
+  try {
+    const result = await pool.query(`SELECT id, player_username, action, reason, expires_at, admin_username, created_at
+      FROM ban_history ORDER BY created_at DESC LIMIT 100`);
+    res.json({ history: result.rows });
+  } catch (error) {
+    console.error('owner ban history error:', error.message);
+    res.status(500).json({ error: 'Não foi possível carregar o histórico de moderação.' });
   }
 });
 
