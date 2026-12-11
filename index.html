@@ -364,20 +364,26 @@ const cfg = {skinsArma:{}, volume:70, sens:100, musica:true, sons:true, dif:'aut
 // dificuldade dos bots e clima do mapa
 const DIFS = {facil:{nome:'Fácil',erro:1.8,dano:.4,reacao:1.6,cab:.03}, normal:{nome:'Normal',erro:1,dano:.55,reacao:1,cab:.07}, dificil:{nome:'Difícil',erro:.55,dano:.8,reacao:.6,cab:.13}};
 const CLIMAS = {dia:{nome:'Dia',ceu:0x8ecae6,hemi:.48,sol:.32,solCor:0xffe2b0,far:300}, tarde:{nome:'Entardecer',ceu:0xf4a261,hemi:.42,sol:.30,solCor:0xffa45c,far:260}, noite:{nome:'Noite',ceu:0x0b1530,hemi:.28,sol:.12,solCor:0x9aaddd,far:180}};
-const NIVEL_BOT = [   // um nível por patente: bots erram menos, reagem mais rápido, usam gelo e granadas melhor
+const NIVEL_BOT = [   // níveis de dificuldade automática, limitados ao último nível disponível
   {nome:'Novatos',erro:2.1,dano:.35,reacao:1.9,cab:.02,vel:.9,ge:0,gran:.3},
   {nome:'Casuais',erro:1.55,dano:.45,reacao:1.5,cab:.04,vel:.95,ge:.1,gran:.6},
   {nome:'Atentos',erro:1.1,dano:.55,reacao:1.15,cab:.07,vel:1,ge:.3,gran:1},
   {nome:'Habilidosos',erro:.8,dano:.68,reacao:.85,cab:.1,vel:1.05,ge:.5,gran:1.3},
   {nome:'Veteranos',erro:.55,dano:.82,reacao:.6,cab:.15,vel:1.1,ge:.8,gran:1.6},
   {nome:'Elite',erro:.35,dano:1,reacao:.4,cab:.22,vel:1.15,ge:1.2,gran:2}];
-const DIF = () => cfg.dif === 'auto' ? NIVEL_BOT[indicePatente(rec.pontos)] : DIFS[difChave()];
+const DIF = () => cfg.dif === 'auto' ? NIVEL_BOT[Math.min(indicePatente(rec.pontos), NIVEL_BOT.length-1)] : DIFS[difChave()];
 // patentes: pontos mínimos de cada uma
-const PATENTES = [{n:'Madeira',min:0,cor:'#c08a5a',ic:'🪵'},{n:'Bronze',min:100,cor:'#cd7f32',ic:'🥉'},{n:'Prata',min:250,cor:'#cfd6de',ic:'🥈'},
-  {n:'Crystal',min:450,cor:'#7dd3fc',ic:'🔷'},{n:'Diamante',min:700,cor:'#60a5fa',ic:'💎'},{n:'Master',min:1000,cor:'#f43f5e',ic:'👑'}];
+const PATENTES = [
+  {n:'Madeira',min:0,cor:'#b87945',ic:'🪵'},
+  {n:'Bronze I',min:100,cor:'#a9673f',ic:'🥉'},{n:'Bronze II',min:200,cor:'#b87345',ic:'🥉'},{n:'Bronze III',min:300,cor:'#cd7f32',ic:'🥉'},
+  {n:'Ouro I',min:400,cor:'#c99b25',ic:'🥇'},{n:'Ouro II',min:500,cor:'#d6a82d',ic:'🥇'},{n:'Ouro III',min:600,cor:'#e6b93f',ic:'🥇'},{n:'Ouro IV',min:700,cor:'#ffd43b',ic:'🥇'},
+  {n:'Cristal I',min:800,cor:'#6bc5d9',ic:'🔷'},{n:'Cristal II',min:900,cor:'#55c7df',ic:'🔷'},{n:'Cristal III',min:1000,cor:'#42b8dc',ic:'🔷'},{n:'Cristal IV',min:1100,cor:'#74d9ed',ic:'🔷'},
+  {n:'Diamante I',min:1200,cor:'#5b9cf5',ic:'💎'},{n:'Diamante II',min:1300,cor:'#4789ed',ic:'💎'},{n:'Diamante III',min:1400,cor:'#3978df',ic:'💎'},{n:'Diamante IV',min:1500,cor:'#2868d2',ic:'💎'},{n:'Diamante V',min:1600,cor:'#8ab8ff',ic:'💎'},
+  {n:'Mestre (Master)',min:1750,cor:'#f43f8e',ic:'👑'}
+];
 const indicePatente = pts => { let i = 0; PATENTES.forEach((p,k) => { if (pts >= p.min) i = k; }); return i; };
 const AUTO = ['facil','facil','normal','normal','dificil','dificil'];   // dificuldade automática por patente
-const difChave = () => cfg.dif === 'auto' ? AUTO[indicePatente(rec.pontos)] : (DIFS[cfg.dif] ? cfg.dif : 'normal');
+const difChave = () => cfg.dif === 'auto' ? AUTO[Math.min(indicePatente(rec.pontos), AUTO.length-1)] : (DIFS[cfg.dif] ? cfg.dif : 'normal');
 function calcularPontos(pos, abates, capas){
   const tabela = [0,50,35,25,15,12,8,0,0,-5,-10,-15,-20];
   pos = Math.max(1, Math.ceil(pos*12/Math.max(12, chars.length)));   // vale para partidas com mais de 12
