@@ -842,7 +842,7 @@ function habTick(dt){
 function usarHab(){
   if (estado !== 'jogando' || !jogador.vivo || jogador.noAr || habCd > 0) return;
   habCd = hab().cd; habAtivo = hab().dur; aviso(hab().msg);
-  if ((cfg.hab|0) === 2) jogador.hp = Math.min(100, jogador.hp + 35);
+  if ((cfg.hab|0) === 2) jogador.hp = Math.min(200, jogador.hp + 35);
 }
 function emote(k){ if (estado !== 'jogando' || !jogador.vivo || jogador.noAr || jogador.recarregando > 0) return;
   try { if (!tem('emote', k)) { aviso('Emote bloqueado — desbloqueie em Personagem 💬 ou ganhe em baús.'); return; } } catch (e) {}
@@ -1554,11 +1554,11 @@ function criarModelo(cor, ap, pai = mundo){
   peca(.66,1.8,.05,0,0); peca(.66,.4,.12,-1.05,.35); peca(.66,.4,.12,1.05,-.35);
   pr.position.y = -.17; g.add(pr);
   pai.add(g);
-  return {g, quadril, corpo, cintura, pernas, joelhos, pes, bracos, cotovelos, pulsos, cabecaG, arma, tipoArma:null, capacete, pq, pr, hpAnt:100, flinch:0};
+  return {g, quadril, corpo, cintura, pernas, joelhos, pes, bracos, cotovelos, pulsos, cabecaG, arma, tipoArma:null, capacete, pq, pr, hpAnt:200, flinch:0};
 }
 function criarChar(nome, cor, bot, x, z){
   const c = {nome, bot, pos:new THREE.Vector3(x, 95 + (bot?rnd(-8,25):0), z), vy:0, yaw:rnd(0,6.28), pitch:0,
-    hp:100, vivo:true, noAr:true, chao:false, agachado:false, capacete:0, colete:0, granadas:bot?1:2, cdGran:0, kits:0,
+    hp:200, vivo:true, noAr:true, chao:false, agachado:false, capacete:0, colete:0, granadas:bot?1:2, cdGran:0, kits:0,
     slots:[null,null], atual:0, cd:0, recarregando:0, curando:0, dist:0, andando:false, abates:0,
     m:criarModelo(cor, !bot ? cfg : aparRemota)};
   if (bot) c.ia = {alvo:null, visto:0, pensa:rnd(0,.3), destino:null, item:null, ignorar:new Set(), desvio:0, lado:1, travado:0, cobertura:null, tCobertura:0, strafe:1, ultimo:new THREE.Vector3(), tItem:0};
@@ -1748,7 +1748,7 @@ function trocar(c, i){
   c.atual = i; c.recarregando = 0; c.cd = .35; mirando = false;
 }
 function usarKit(c){
-  if (c.noAr || c.curando > 0 || c.kits <= 0 || c.hp >= 100) return;
+  if (c.noAr || c.curando > 0 || c.kits <= 0 || c.hp >= 200) return;
   c.curando = c === jogador ? hab().kit : 2.5; c.recarregando = 0; if (!c.bot) aviso('Usando kit médico...');
 }
 function ferir(c, dano, autor, cabeca){
@@ -2254,7 +2254,7 @@ function atualizarChar(c, dt){
       const n = Math.min(ARMAS[s.tipo].pente - s.pente, s.reserva); s.pente += n; s.reserva -= n;
     }
   }
-  if (c.curando > 0) { c.curando -= dt; if (c.curando <= 0) { c.hp = Math.min(100, c.hp+60); c.kits--; } }
+  if (c.curando > 0) { c.curando -= dt; if (c.curando <= 0) { c.hp = Math.min(200, c.hp+60); c.kits--; } }
 }
 function animar(c, dt){
   const m = c.m;
@@ -2385,8 +2385,8 @@ function atualizarHUD(dt){
   $('abates').textContent = '☠ ' + c.abates;
   $('zonaTxt').textContent = modoTreino ? '🎯 Sala de treino' : modoExplorar ? '🧭 Exploração' : zona.fase >= FASES.length ? '⭕ final' : (zona.fechando ? '⚠ fechando ' : '⭕ ') + Math.ceil(Math.max(0,zona.t)) + 's';
   const vida = $('vida');
-  vida.firstElementChild.style.width = c.hp + '%';
-  vida.firstElementChild.style.background = c.hp > 50 ? '#4ade80' : c.hp > 25 ? '#fab005' : '#fa5252';
+  vida.firstElementChild.style.width = (c.hp / 2) + '%';
+  vida.firstElementChild.style.background = c.hp > 100 ? '#4ade80' : c.hp > 50 ? '#fab005' : '#fa5252';
   vida.lastElementChild.textContent = `♥ ${Math.ceil(c.hp)}  🛡 ${Math.ceil(c.colete)}  ⛑ ${c.capacete}  ✚ ${c.kits}  💣 ${c.granadas}`;
   for (let i=0; i<2; i++) {
     const s = c.slots[i], el = $('slot'+i);
@@ -2444,7 +2444,7 @@ function iniciarTreino(){
   jogador=criarChar('Você',0xf76707,false,0,8);jogador.pos.y=0;jogador.noAr=false;jogador.chao=true;jogador.vivo=true;jogador.yaw=0;jogador.pitch=0;
   jogador.slots[0]={tipo:'fuzil',pente:30,reserva:999};jogador.slots[1]={tipo:'dmr',pente:10,reserva:999};jogador.atual=0;modeloArma('fuzil',jogador.m.arma);aplicarSkinArma(jogador.m.arma,'fuzil');
   const distancias=[-13,-18,-22];
-  distancias.forEach((z,i)=>{const t=criarChar('Alvo '+(i+1),[0xe9c46a,0x90a4ae,0xe76f51][i],false,(i-1)*5,z);t.pos.y=0;t.noAr=false;t.chao=true;t.vivo=true;t.treinoAlvo=true;t.ia=null;t.yaw=Math.PI;t.hp=100;t.m.g.visible=true;t.m.g.position.copy(t.pos);});
+  distancias.forEach((z,i)=>{const t=criarChar('Alvo '+(i+1),[0xe9c46a,0x90a4ae,0xe76f51][i],false,(i-1)*5,z);t.pos.y=0;t.noAr=false;t.chao=true;t.vivo=true;t.treinoAlvo=true;t.ia=null;t.yaw=Math.PI;t.hp=200;t.m.g.visible=true;t.m.g.position.copy(t.pos);});
   estado='jogando';telas(null);camera.fov=70;camera.updateProjectionMatrix();aviso('Treinamento: acerte os bonecos. Toque em sair para voltar ao menu.');tocarTrilha(null);ligarVento(false);
 }
 function prepararPartida(){
@@ -2569,7 +2569,7 @@ $('lobbyNomeInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('lobbySa
 $('btnGirarLobby').onclick = () => { lobbySpinRemaining += Math.PI*2; };
 $('jogar').onclick = () => { modoTreino = false; try { restaurarModos(); } catch (e) {} iniciarAudio(); telaCheia(); prepararPartida(); };
 $('bTreino').onclick = () => { try { restaurarModos(); } catch (e) {} cfgTreinoAnterior = {jog:cfg.jog, dif:cfg.dif}; modoTreino = true; cfg.jog = 6; cfg.dif = 'facil'; iniciarAudio(); telaCheia(); prepararPartida(); };
-function reiniciarAlvosTreino(){if(!modoTreino)return;for(const c of chars){if(!c.treinoAlvo)continue;c.hp=100;c.vivo=true;c.tTreinoRespawn=0;c.m.g.visible=true;c.m.g.rotation.set(0,0,0);c.m.g.position.copy(c.pos);}aviso('Alvos reiniciados.');}
+function reiniciarAlvosTreino(){if(!modoTreino)return;for(const c of chars){if(!c.treinoAlvo)continue;c.hp=200;c.vivo=true;c.tTreinoRespawn=0;c.m.g.visible=true;c.m.g.rotation.set(0,0,0);c.m.g.position.copy(c.pos);}aviso('Alvos reiniciados.');}
 $('treinoReset').onclick=reiniciarAlvosTreino;
 $('jogo').addEventListener('pointerdown',e=>{ if(estado!=='menu')return; lobbyDragX=e.clientX; $('jogo').setPointerCapture?.(e.pointerId); });
 $('jogo').addEventListener('pointermove',e=>{ if(lobbyDragX===null || estado!=='menu')return; const dx=e.clientX-lobbyDragX; lobbyDragX=e.clientX; lobbyYaw+=dx*.012; if(lobbyPreview)lobbyPreview.g.rotation.y=lobbyYaw; });
