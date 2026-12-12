@@ -291,7 +291,7 @@ app.post('/api/auth/register', requireDatabase, authRateLimit, async (req, res) 
     }
     const passwordHash = await bcrypt.hash(password, 12);
     const result = await pool.query(
-      'INSERT INTO players (username, username_norm, password_hash, role, is_verified) VALUES ($1,$2,$3,$4,$4 = 'owner') RETURNING id, username, role, is_verified, game_data',
+      "INSERT INTO players (username, username_norm, password_hash, role, is_verified) VALUES ($1,$2,$3,$4,$4 = 'owner') RETURNING id, username, role, is_verified, game_data",
       [username, username.toLowerCase(), passwordHash, role]
     );
     const player = result.rows[0];
