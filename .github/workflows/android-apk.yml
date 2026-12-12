@@ -2,7 +2,7 @@ name: Build Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [fase5-200hp-apk]
+    branches: [main]
     paths:
       - 'index.html'
       - '.github/workflows/android-apk.yml'
