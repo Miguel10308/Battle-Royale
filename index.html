@@ -3661,7 +3661,7 @@ async function carregarPlacar(){
   if (placarCache.top && Date.now() - placarCache.t < 45000) return placarCache.top;
   try {
     const ctrl = new AbortController(); setTimeout(() => ctrl.abort(), 6000);
-    const r = await fetch('/api/leaderboard', {signal: ctrl.signal});
+    const r = await fetch((window.UQ_API_BASE || location.origin) + '/api/leaderboard', {signal: ctrl.signal});
     if (!r.ok) throw new Error('http ' + r.status);
     const d = await r.json();
     if (!d || !Array.isArray(d.top)) throw new Error('formato');
@@ -4065,7 +4065,7 @@ try { if (typeof gerarMundo === 'function' && estado === 'menu') gerarMundo(); }
 <script>
 (() => {
   const $a = id => document.getElementById(id);
-  const API = location.origin;
+  const API = window.UQ_API_BASE || location.origin;
   const TOKEN_KEY = 'uq_account_token_v1';
   let token = localStorage.getItem(TOKEN_KEY) || '';
   let registerMode = false;
