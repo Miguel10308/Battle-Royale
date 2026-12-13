@@ -22,13 +22,30 @@ section{padding:92px 0}.section-head{display:flex;justify-content:space-between;
 footer{border-top:1px solid var(--line);padding:28px 0 38px;color:#8492a3;font-size:12px}.foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}.foot strong{color:#e9eef5}
 @media(max-width:760px){.wrap{width:min(var(--max),calc(100% - 28px))}.nav{height:66px}.navlinks{display:none}.nav-cta{padding:10px 12px;font-size:11px}.hero{min-height:620px}.hero-art{width:100%;right:-35%;top:15%;opacity:.62}.hero-content{padding:92px 0 100px}.hero p{font-size:15px}.section-head{display:block}.section-head p{margin-top:14px}.feature-grid{grid-template-columns:1fr}.feature.tall{min-height:280px}.feature.small{min-height:150px}.map-strip{grid-template-columns:repeat(2,1fr)}.map-card{height:165px}.community-box{padding:27px;display:block}.community-box .btn{margin-top:20px}section{padding:70px 0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
+/* Convite opcional para a versão Android */
+.apk-link{display:inline-flex;align-items:center;justify-content:center;padding:11px 14px;border:1px solid #5dd8ef66;border-radius:9px;color:var(--cyan);font-size:11px;font-weight:900;letter-spacing:.05em}
+.apk-link:hover{background:#5dd8ef12}
+.modal-backdrop{position:fixed;inset:0;z-index:100;background:#02050bd9;display:none;place-items:center;padding:18px;backdrop-filter:blur(9px)}
+.modal-backdrop.open{display:grid}
+.apk-modal{position:relative;width:min(100%,460px);padding:30px;border:1px solid #ff8a2466;border-radius:18px;background:radial-gradient(ellipse at 90% 0%,#ed71302b,transparent 45%),#101722;box-shadow:0 25px 90px #000b}
+.apk-modal h2{margin:10px 0;font-size:29px;line-height:1.05;letter-spacing:-.04em}
+.apk-modal p{color:var(--muted);font-size:14px;line-height:1.65}
+.apk-modal .apk-actions{display:grid;gap:10px;margin-top:22px}
+.apk-modal button{cursor:pointer}
+.apk-modal .btn:disabled{opacity:.45;cursor:not-allowed;filter:none;transform:none}
+.apk-modal .close-modal{position:absolute;right:14px;top:12px;background:transparent;border:0;color:#a8b4c4;font-size:24px}
+.apk-modal .dont-show{display:flex;align-items:center;gap:9px;margin-top:17px;color:#a8b4c4;font-size:12px}
+.apk-modal .dont-show input{accent-color:var(--orange);width:16px;height:16px}
+.apk-status{font-size:11px!important;color:#8e9bad!important;margin-top:12px}
+@media(max-width:760px){.apk-link{padding:9px 10px;font-size:10px}.apk-modal{padding:25px}}
+
 </style>
 </head>
 <body>
 <header><div class="wrap nav">
 <a class="brand" href="#inicio" aria-label="Última Queda, início"><span class="brand-mark">UQ</span><span>ÚLTIMA QUEDA<small>JOGO OFICIAL</small></span></a>
 <nav class="navlinks" aria-label="Navegação principal"><a href="#sobre">O JOGO</a><a href="#mapas">MAPAS</a><a href="#novidades">NOVIDADES</a><a href="#comunidade">COMUNIDADE</a></nav>
-<a class="nav-cta" href="https://ultima-queda.onrender.com">JOGAR AGORA ↗</a>
+<div style="display:flex;align-items:center;gap:9px"><a class="apk-link" href="#versao-android">VERSÃO APK</a><a class="nav-cta" href="https://ultima-queda.onrender.com">JOGAR AGORA ↗</a></div>
 </div></header>
 <main id="inicio">
 <section class="hero"><div class="hero-art" aria-hidden="true"><div class="orb"></div><div class="ridge"></div></div>
@@ -43,6 +60,34 @@ footer{border-top:1px solid var(--line);padding:28px 0 38px;color:#8492a3;font-s
 <section id="novidades"><div class="wrap"><div class="section-head"><div><div class="kicker">CENTRAL DE NOTÍCIAS</div><h2>ACOMPANHE AS NOVIDADES.</h2></div><p>Atualizações, melhorias e anúncios do Última Queda serão publicados aqui.</p></div><article class="feature"><div class="number">NOTÍCIAS OFICIAIS</div><h3>Um novo ponto de encontro para a comunidade.</h3><p>Este é o site oficial do projeto. Em breve, esta área receberá notas de atualização e novidades confirmadas do jogo.</p></article></div></section>
 <section class="community" id="comunidade"><div class="wrap"><div class="community-box"><div><div class="kicker">FAÇA PARTE</div><h2>A PRÓXIMA QUEDA É SUA.</h2><p>Entre no jogo, conheça a experiência e acompanhe as próximas novidades do Última Queda.</p></div><a class="btn" href="https://ultima-queda.onrender.com">JOGAR AGORA ↗</a></div></div></section>
 </main>
-<footer><div class="wrap foot"><span><strong>ÚLTIMA QUEDA</strong> · Site oficial</span><span>© <span id="year"></span> Última Queda. Todos os direitos reservados.</span><span><a href="#inicio">VOLTAR AO TOPO ↑</a></span></div></footer>
-<script>document.getElementById('year').textContent=new Date().getFullYear();</script>
+<footer id="versao-android"><div class="wrap foot"><span><strong>ÚLTIMA QUEDA</strong> · Site oficial</span><span>© <span id="year"></span> Última Queda. Todos os direitos reservados.</span><span>Versão Android: download em preparação</span><span><a href="#inicio">VOLTAR AO TOPO ↑</a></span></div></footer>
+<div class="modal-backdrop" id="apkModal" role="dialog" aria-modal="true" aria-labelledby="apkTitle">
+ <div class="apk-modal">
+  <button class="close-modal" id="closeApkModal" aria-label="Fechar">×</button>
+  <div class="kicker">VERSÃO ANDROID</div>
+  <h2 id="apkTitle">Gostou do Última Queda?</h2>
+  <p>Você também poderá levar o Última Queda no celular com a versão APK. Se preferir, tudo bem: continue jogando diretamente pelo site, sem problema.</p>
+  <div class="apk-actions">
+   <button class="btn" id="downloadApk" type="button" disabled>BAIXAR VERSÃO APK</button>
+   <button class="btn secondary" id="continueWeb" type="button">CONTINUAR JOGANDO NO SITE</button>
+  </div>
+  <label class="dont-show"><input type="checkbox" id="dontShowApk"> Não mostrar novamente</label>
+  <p class="apk-status">O link oficial do APK será ativado assim que a versão de instalação for confirmada e publicada.</p>
+ </div>
+</div><script>
+document.getElementById('year').textContent=new Date().getFullYear();
+(function(){
+ const modal=document.getElementById('apkModal');
+ const checkbox=document.getElementById('dontShowApk');
+ const close=()=>modal.classList.remove('open');
+ const hidden=()=>{try{return localStorage.getItem('uq-hide-apk-prompt')==='1';}catch(e){return false;}};
+ const remember=()=>{if(checkbox.checked){try{localStorage.setItem('uq-hide-apk-prompt','1');}catch(e){}}};
+ const open=()=>{if(!hidden()&&!sessionStorage.getItem('uq-apk-prompt-shown')){modal.classList.add('open');sessionStorage.setItem('uq-apk-prompt-shown','1');}};
+ document.getElementById('closeApkModal').addEventListener('click',()=>{remember();close();});
+ document.getElementById('continueWeb').addEventListener('click',()=>{remember();close();});
+ document.querySelector('.apk-link').addEventListener('click',e=>{e.preventDefault();modal.classList.add('open');});
+ modal.addEventListener('click',e=>{if(e.target===modal){remember();close();}});
+ window.setTimeout(open,45000);
+})();
+</script>
 </body></html>
