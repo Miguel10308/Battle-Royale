@@ -75,7 +75,7 @@ const EVENTOS = [
 const eventoServidor = () => EVENTOS[((diaNum() % EVENTOS.length) + EVENTOS.length) % EVENTOS.length];
 
 /* Patentes (mesmos mínimos do cliente). */
-const RP_MIN = [0, 160, 320, 520, 680, 840, 1080, 1260, 1440, 1620, 1900, 2100, 2300, 2500, 2840, 3040, 3240, 3440, 3640, 4000, 4300, 4600, 5000];
+const RP_MIN = [0, 80, 160, 260, 340, 420, 540, 630, 720, 810, 950, 1050, 1150, 1250, 1420, 1520, 1620, 1720, 1820, 2000, 2150, 2300, 2500];
 const indicePatente = pts => { let i = 0; RP_MIN.forEach((m, k) => { if (pts >= m) i = k; }); return i; };
 
 /* Cálculo de RP autoritativo (espelha calcularPontos do cliente). */
