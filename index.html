@@ -395,6 +395,7 @@ body.edit :is(#joy,.bt,#mini,#info,#vida,#armas){outline:2px dashed #fde047}
 
 <div class="tela oculto" id="config">
   <h2>Configurações</h2>
+  <label><span id="idiomaLabel">Idioma</span><select id="idioma" aria-label="Idioma"><option value="pt">🇧🇷 Português</option><option value="en">🇺🇸 English</option><option value="es">🇪🇸 Español</option><option value="hi">🇮🇳 हिन्दी (Hindi)</option><option value="th">🇹🇭 ไทย</option><option value="zh">🇨🇳 简体中文</option><option value="ko">🇰🇷 한국어</option></select></label>
   <label><span>Volume</span><input type="range" id="volume" min="0" max="100"></label>
   <label><span>Sensibilidade</span><input type="range" id="sens" min="20" max="250"></label>
   <button class="menu" id="bMusica"></button>
@@ -511,7 +512,7 @@ const NOMES = ['Brasa','Tuco','Faísca','Gume','Nanquim','Piaba','Trovão','Jil�
 const FASES = [[40,32,140,2],[30,26,80,3],[25,22,40,5],[18,20,18,8],[14,22,0,12]];
 
 /* ===== Configurações salvas ===== */
-const cfg = {skinsArma:{}, volume:70, sens:100, musica:true, sons:true, dif:'auto', clima:'auto', jog:30, nome:'', hud:{}, hudEsc:100, hudOp:100, roupa:0, cabelo:0, estilo:0, olhos:0, boca:0, traje:0, pq:0, prancha:0, hab:0, tr:0, ajuda:false, armas:0, gelo:0, granada:0, sensDono:100};
+const cfg = {skinsArma:{}, idioma:'pt', volume:70, sens:100, musica:true, sons:true, dif:'auto', clima:'auto', jog:30, nome:'', hud:{}, hudEsc:100, hudOp:100, roupa:0, cabelo:0, estilo:0, olhos:0, boca:0, traje:0, pq:0, prancha:0, hab:0, tr:0, ajuda:false, armas:0, gelo:0, granada:0, sensDono:100};
 // dificuldade dos bots e clima do mapa
 const DIFS = {facil:{nome:'Fácil',erro:1.8,dano:.4,reacao:1.6,cab:.03}, normal:{nome:'Normal',erro:1,dano:.55,reacao:1,cab:.07}, dificil:{nome:'Difícil',erro:.55,dano:.8,reacao:.6,cab:.13}};
 const CLIMAS = {dia:{nome:'Dia',ceu:0x8ecae6,hemi:.85,sol:.65,solCor:0xfff0cc,far:300}, tarde:{nome:'Entardecer',ceu:0xf4a261,hemi:.7,sol:.7,solCor:0xff9f43,far:260}, noite:{nome:'Noite',ceu:0x0b1530,hemi:.4,sol:.2,solCor:0x8aa5ff,far:180}, nevoa:{nome:'Névoa',ceu:0xb9c6cc,hemi:.62,sol:.42,solCor:0xdfe8ee,far:110}};
@@ -565,6 +566,295 @@ function mostrarPatente(){
 function mostrarRec(){ $('recordes').textContent = `Partidas ${rec.partidas} · Vitórias ${rec.vitorias} · Abates ${rec.abates} · Capas ${rec.capas} · Recorde ${rec.melhor}`; mostrarPatente(); mostrarProg(); if (typeof atualizarPerfilLobby === 'function') atualizarPerfilLobby(); }
 try { Object.assign(cfg, JSON.parse(localStorage.getItem('ultimaQueda') || '{}')); } catch (e) {}
 function salvar(){ try { localStorage.setItem('ultimaQueda', JSON.stringify(cfg)); } catch (e) {} if (window.UQAuth) window.UQAuth.queueSave(); }
+
+/* ===== Idiomas do jogo ===== */
+const IDIOMAS = {
+ pt:{idioma:'Idioma',config:'Configurações',volume:'Volume',sens:'Sensibilidade',musica:'Música',ligada:'ligada',desligada:'desligada',sons:'Sons',ligados:'ligados',desligados:'desligados',bots:'Bots',ajuda:'Auxílio de mira: exclusivo do ADM no treino',clima:'Clima',sorteado:'Sorteado por partida',hud:'Personalizar HUD',voltar:'Voltar',sair:'Sair da partida',jogar:'JOGAR',treino:'🎯 TREINAMENTO',pers:'Personagem',loja:'Loja 🛒',ranked:'🏆 Ranqueada',modos:'🎮 Modos',social:'👥 Social',perfil:'👤 Perfil',sobrevive:'SOBREVIVA. SEJA O ÚLTIMO.'},
+ en:{idioma:'Language',config:'Settings',volume:'Volume',sens:'Sensitivity',musica:'Music',ligada:'on',desligada:'off',sons:'Sound effects',ligados:'on',desligados:'off',bots:'Bots',ajuda:'Aim assist: owner-only in training',clima:'Weather',sorteado:'Random each match',hud:'Customize HUD',voltar:'Back',sair:'Leave match',jogar:'PLAY',treino:'🎯 TRAINING',pers:'Character',loja:'Shop 🛒',ranked:'🏆 Ranked',modos:'🎮 Modes',social:'👥 Social',perfil:'👤 Profile',sobrevive:'SURVIVE. BE THE LAST ONE.'},
+ es:{idioma:'Idioma',config:'Configuración',volume:'Volumen',sens:'Sensibilidad',musica:'Música',ligada:'activada',desligada:'desactivada',sons:'Sonidos',ligados:'activados',desligados:'desactivados',bots:'Bots',ajuda:'Asistencia de apuntado: solo ADM en entrenamiento',clima:'Clima',sorteado:'Aleatorio por partida',hud:'Personalizar HUD',voltar:'Volver',sair:'Salir de la partida',jogar:'JUGAR',treino:'🎯 ENTRENAMIENTO',pers:'Personaje',loja:'Tienda 🛒',ranked:'🏆 Clasificatoria',modos:'🎮 Modos',social:'👥 Social',perfil:'👤 Perfil',sobrevive:'SOBREVIVE. SÉ EL ÚLTIMO.'},
+ hi:{idioma:'भाषा',config:'सेटिंग्स',volume:'आवाज़',sens:'संवेदनशीलता',musica:'संगीत',ligada:'चालू',desligada:'बंद',sons:'ध्वनि प्रभाव',ligados:'चालू',desligados:'बंद',bots:'बॉट',ajuda:'एिम सहायता: प्रशिक्षण में केवल ADM',clima:'मौसम',sorteado:'हर मैच में यादृच्छिक',hud:'HUD अनुकूलित करें',voltar:'वापस',sair:'मैच छोड़ें',jogar:'खेलें',treino:'🎯 प्रशिक्षण',pers:'किरदार',loja:'दुकान 🛒',ranked:'🏆 रैंक',modos:'🎮 मोड',social:'👥 सोशल',perfil:'👤 प्रोफ़ाइल',sobrevive:'जीवित रहें। आख़िरी खिलाड़ी बनें।'},
+ th:{idioma:'ภาษา',config:'การตั้งค่า',volume:'ระดับเสียง',sens:'ความไว',musica:'เพลง',ligada:'เปิด',desligada:'ปิด',sons:'เสียงเอฟเฟกต์',ligados:'เปิด',desligados:'ปิด',bots:'บอต',ajuda:'ช่วยเล็ง: เฉพาะ ADM ในโหมดฝึก',clima:'สภาพอากาศ',sorteado:'สุ่มในแต่ละแมตช์',hud:'ปรับแต่ง HUD',voltar:'กลับ',sair:'ออกจากแมตช์',jogar:'เล่น',treino:'🎯 ฝึกซ้อม',pers:'ตัวละคร',loja:'ร้านค้า 🛒',ranked:'🏆 จัดอันดับ',modos:'🎮 โหมด',social:'👥 โซเชียล',perfil:'👤 โปรไฟล์',sobrevive:'เอาชีวิตรอด เป็นคนสุดท้าย'},
+ zh:{idioma:'语言',config:'设置',volume:'音量',sens:'灵敏度',musica:'音乐',ligada:'开启',desligada:'关闭',sons:'音效',ligados:'开启',desligados:'关闭',bots:'机器人',ajuda:'瞄准辅助：仅训练模式管理员可用',clima:'天气',sorteado:'每场比赛随机',hud:'自定义 HUD',voltar:'返回',sair:'退出比赛',jogar:'开始游戏',treino:'🎯 训练',pers:'角色',loja:'商店 🛒',ranked:'🏆 排位',modos:'🎮 模式',social:'👥 社交',perfil:'👤 个人资料',sobrevive:'生存下来，成为最后一人。'},
+ ko:{idioma:'언어',config:'설정',volume:'음량',sens:'감도',musica:'음악',ligada:'켜짐',desligada:'꺼짐',sons:'효과음',ligados:'켜짐',desligados:'꺼짐',bots:'봇',ajuda:'조준 보조: 훈련에서 ADM 전용',clima:'날씨',sorteado:'매 경기 무작위',hud:'HUD 사용자 지정',voltar:'뒤로',sair:'매치 나가기',jogar:'플레이',treino:'🎯 훈련',pers:'캐릭터',loja:'상점 🛒',ranked:'🏆 랭크',modos:'🎮 모드',social:'👥 소셜',perfil:'👤 프로필',sobrevive:'생존하고 최후의 1인이 되세요.'}
+};
+// Tradução adicional para textos de missões, loja, HUD, menus e avisos dinâmicos.
+const UQ_TEXTOS = {
+ 'Missões & recompensas':['Missions & rewards','Misiones y recompensas','मिशन और पुरस्कार','ภารกิจและรางวัล','任务与奖励','미션 및 보상'],
+ 'Personalizar personagem':['Customize character','Personalizar personaje','किरदार अनुकूलित करें','ปรับแต่งตัวละคร','自定义角色','캐릭터 꾸미기'],
+ 'Roleta diária':['Daily roulette','Ruleta diaria','दैनिक रूलेट','วงล้อรายวัน','每日转盘','일일 룰렛'],
+ 'Resgatar dia ':[ 'Claim day ','Reclamar día ','दिन प्राप्त करें ','รับรางวัลวันที่ ','领取第 ','일차 보상 받기 '],
+ 'Recompensa de hoje resgatada. Tem mais amanhã!':['Today’s reward claimed. More tomorrow!','¡Recompensa de hoy reclamada! ¡Mañana hay más!','आज का पुरस्कार मिल गया। कल फिर आएँ!','รับรางวัลวันนี้แล้ว พบกันพรุ่งนี้!','今日奖励已领取，明天还有！','오늘 보상을 받았어요. 내일 또 만나요!'],
+ 'Faça 3 abates':['Get 3 eliminations','Consigue 3 eliminaciones','3 एलिमिनेशन करें','กำจัด 3 คน','完成 3 次淘汰','3회 처치하기'],
+ 'Jogue 2 partidas':['Play 2 matches','Juega 2 partidas','2 मैच खेलें','เล่น 2 แมตช์','进行 2 场比赛','매치 2회 플레이'],
+ 'Fique no Top 5':['Reach the Top 5','Queda entre los 5 mejores','शीर्ष 5 में आएँ','ติดอันดับ 5 อันดับแรก','进入前五名','상위 5위 달성'],
+ 'Dê 2 capas':['Get 2 headshots','Consigue 2 disparos a la cabeza','2 हेडशॉट करें','ยิงเฮดช็อต 2 ครั้ง','完成 2 次爆头','헤드샷 2회'],
+ 'Vença uma partida':['Win a match','Gana una partida','एक मैच जीतें','ชนะ 1 แมตช์','赢得一场比赛','매치에서 승리'],
+ 'Jogue 3 partidas':['Play 3 matches','Juega 3 partidas','3 मैच खेलें','เล่น 3 แมตช์','进行 3 场比赛','매치 3회 플레이'],
+ 'Faça 5 abates hoje':['Get 5 eliminations today','Consigue 5 eliminaciones hoy','आज 5 एलिमिनेशन करें','กำจัด 5 คนวันนี้','今日完成 5 次淘汰','오늘 5회 처치'],
+ 'Escolha a arma: ':['Choose weapon: ','Elige el arma: ','हथियार चुनें: ','เลือกอาวุธ: ','选择武器：','무기 선택: '],
+ 'Cada arma guarda sua própria skin. As 30 opções podem ser equipadas separadamente.':['Each weapon saves its own skin. All 30 options can be equipped separately.','Cada arma guarda su propia apariencia. Las 30 opciones se equipan por separado.','हर हथियार की अपनी स्किन होती है। सभी 30 विकल्प अलग-अलग लगाए जा सकते हैं।','อาวุธแต่ละชิ้นมีสกินของตัวเอง สามารถใส่แยกกันได้ทั้ง 30 แบบ','每种武器都有独立皮肤，30 种外观可分别装备。','무기마다 스킨이 저장되며 30개 옵션을 각각 장착할 수 있습니다.'],
+ 'Equipado':['Equipped','Equipado','सुसज्जित','ติดตั้งแล้ว','已装备','장착됨'],
+ 'Equipar':['Equip','Equipar','सुसज्जित करें','ติดตั้ง','装备','장착'],
+ 'Comprar ':[ 'Buy ','Comprar ','खरीदें ','ซื้อ ','购买 ','구매 '],
+ 'Paraquedas':['Parachutes','Paracaídas','पैराशूट','ร่มชูชีพ','降落伞','낙하산'],
+ 'Pranchas':['Boards','Tablas','बोर्ड','บอร์ด','滑板','보드'],
+ 'Traçantes':['Tracers','Trazadoras','ट्रेसर','กระสุนติดตาม','曳光弹','예광탄'],
+ 'Armas':['Weapons','Armas','हथियार','อาวุธ','武器','무기'],
+ 'Paredes de gelo':['Gloo walls','Paredes gloo','ग्लू दीवारें','กำแพงน้ำแข็ง','冰墙','빙벽'],
+ 'Granadas':['Grenades','Granadas','ग्रेनेड','ระเบิดมือ','手榴弹','수류탄'],
+ 'Salvar e voltar':['Save and return','Guardar y volver','सहेजें और लौटें','บันทึกและกลับ','保存并返回','저장 후 돌아가기'],
+ 'Arraste os botões':['Drag the buttons','Arrastra los botones','बटनों को खींचें','ลากปุ่ม','拖动按钮','버튼을 드래그하세요'],
+ 'Tamanho':['Size','Tamaño','आकार','ขนาด','大小','크기'],
+ 'Opacidade':['Opacity','Opacidad','अपारदर्शिता','ความทึบ','不透明度','불투명도'],
+ 'Restaurar':['Reset','Restaurar','रीसेट करें','รีเซ็ต','重置','초기화'],
+ 'Salvar':['Save','Guardar','सहेजें','บันทึก','保存','저장'],
+ 'Reiniciar alvos':['Reset targets','Reiniciar objetivos','लक्ष्य रीसेट करें','รีเซ็ตเป้าหมาย','重置目标','표적 재설정'],
+ 'Recarregando':['Reloading','Recargando','रीलोड हो रहा है','กำลังรีโหลด','正在装填','재장전 중'],
+ 'Sala de treino':['Training room','Sala de entrenamiento','प्रशिक्षण कक्ष','ห้องฝึกซ้อม','训练场','훈련장'],
+ 'Exploração':['Exploration','Exploración','अन्वेषण','สำรวจ','探索','탐험'],
+ 'final':['final','final','अंतिम','สุดท้าย','最终','최종'],
+ 'fechando ':[ 'closing ','cerrando ','बंद हो रहा है ','กำลังปิด ','正在缩小 ','축소 중 '],
+ 'FOGO':['FIRE','FUEGO','फायर','ยิง','开火','발사'],
+ 'MIRA':['AIM','APUNTAR','लक्ष्य','เล็ง','瞄准','조준'],
+ 'PULAR':['JUMP','SALTAR','कूदें','กระโดด','跳跃','점프'],
+ 'AGACHA':['CROUCH','AGACHARSE','झुकें','ย่อตัว','蹲下','앉기'],
+ 'RECAR.':['RELOAD','RECARGAR','रीलोड','รีโหลด','装填','재장전'],
+ 'TROCAR':['SWAP','CAMBIAR','बदलें','สลับ','切换','교체'],
+ 'KIT':['MEDKIT','BOTIQUÍN','मेडकिट','ชุดปฐมพยาบาล','医疗包','구급상자'],
+ 'GRAN.':['GREN.','GRAN.','ग्रेनेड','ระเบิด','手雷','수류탄'],
+ 'GELO':['GLOO','GLOO','ग्लू','กำแพงน้ำแข็ง','冰墙','빙벽'],
+
+ 'Dê 1 capa':['Get 1 headshot','Consigue 1 disparo a la cabeza','1 हेडशॉट करें','ยิงเฮดช็อต 1 ครั้ง','完成 1 次爆头','헤드샷 1회'],
+ 'Dê 4 capas':['Get 4 headshots','Consigue 4 disparos a la cabeza','4 हेडशॉट करें','ยิงเฮดช็อต 4 ครั้ง','完成 4 次爆头','헤드샷 4회'],
+ 'Faça 1 abate':['Get 1 elimination','Consigue 1 eliminación','1 एलिमिनेशन करें','กำจัด 1 คน','完成 1 次淘汰','1회 처치'],
+ 'Faça 8 abates hoje':['Get 8 eliminations today','Consigue 8 eliminaciones hoy','आज 8 एलिमिनेशन करें','กำจัด 8 คนวันนี้','今日完成 8 次淘汰','오늘 8회 처치'],
+ 'Jogue 5 partidas':['Play 5 matches','Juega 5 partidas','5 मैच खेलें','เล่น 5 แมตช์','进行 5 场比赛','매치 5회 플레이'],
+ 'Vença 2 partidas':['Win 2 matches','Gana 2 partidas','2 मैच जीतें','ชนะ 2 แมตช์','赢得 2 场比赛','매치 2회 승리'],
+ 'Top 5 em 2 partidas':['Reach Top 5 in 2 matches','Queda en el Top 5 en 2 partidas','2 मैचों में शीर्ष 5 में आएँ','ติด Top 5 ใน 2 แมตช์','在 2 场比赛中进入前五','2회 상위 5위 달성'],
+ 'Missões semanais':['Weekly missions','Misiones semanales','साप्ताहिक मिशन','ภารกิจรายสัปดาห์','每周任务','주간 미션'],
+ 'Passe, baú e conquistas':['Pass, chest and achievements','Pase, cofre y logros','पास, संदूक और उपलब्धियाँ','พาส กล่อง และความสำเร็จ','通行证、宝箱与成就','패스, 상자 및 업적'],
+ 'Missões diárias ':[ 'Daily missions ','Misiones diarias ','दैनिक मिशन ','ภารกิจประจำวัน ','每日任务 ','일일 미션 '],
+ 'Nenhuma partida ranqueada ainda. Jogue uma para começar!':['No ranked matches yet. Play one to get started!','Aún no hay partidas clasificatorias. ¡Juega una para empezar!','अभी कोई रैंक मैच नहीं। शुरू करने के लिए एक खेलें!','ยังไม่มีแมตช์จัดอันดับ เริ่มเล่นได้เลย!','还没有排位赛，开始一场吧！','아직 랭크 매치가 없습니다. 한 판 시작하세요!'],
+ 'Nenhuma ainda — termine uma temporada!':['None yet. Finish a season!','Todavía ninguna. ¡Termina una temporada!','अभी कुछ नहीं। एक सीज़न पूरा करें!','ยังไม่มี ทำซีซันให้จบ!','暂无，完成一个赛季吧！','아직 없습니다. 시즌을 완료하세요!'],
+ 'Sem partidas registradas ainda.':['No matches recorded yet.','Aún no hay partidas registradas.','अभी तक कोई मैच दर्ज नहीं है।','ยังไม่มีบันทึกแมตช์','尚无比赛记录。','아직 기록된 매치가 없습니다.'],
+ 'Estatísticas':['Statistics','Estadísticas','आँकड़े','สถิติ','统计','통계'],
+ 'Histórico':['History','Historial','इतिहास','ประวัติ','历史','기록'],
+ 'Patente':['Rank','Rango','रैंक','ยศ','段位','랭크'],
+ 'Partidas':['Matches','Partidas','मैच','แมตช์','比赛','매치'],
+ 'Vitórias':['Wins','Victorias','जीत','ชนะ','胜利','승리'],
+ 'Abates':['Eliminations','Eliminaciones','एलिमिनेशन','กำจัด','淘汰','처치'],
+ 'Configurações':['Settings','Configuración','सेटिंग्स','การตั้งค่า','设置','설정'],
+ 'Amigos':['Friends','Amigos','दोस्त','เพื่อน','好友','친구'],
+ 'Chat':['Chat','Chat','चैट','แชต','聊天','채팅'],
+ 'Esquadrão':['Squad','Escuadrón','दस्ता','ทีม','小队','분대'],
+ 'Placar':['Leaderboard','Marcador','लीडरबोर्ड','กระดานคะแนน','排行榜','순위표'] ,
+ 'Música':["Music","Música","संगीत","เพลง","音乐","음악"],
+ 'Fácil':["Easy","Fácil","आसान","ง่าย","简单","쉬움"],
+ 'Difícil':["Hard","Difícil","कठिन","ยาก","困难","어려움"],
+ 'Campeão':["Champion","Campeón","चैंपियन","แชมเปียน","冠军","챔피언"],
+ 'Clássico':["Classic","Clásico","क्लासिक","คลาสสิก","经典","클래식"],
+ 'Colete tático':["Tactical vest","Chaleco táctico","टैक्टिकल वेस्ट","เสื้อเกราะยุทธวิธี","战术背心","전술 조끼"],
+ 'Primeira vitória':["First victory","Primera victoria","पहली जीत","ชัยชนะครั้งแรก","首次胜利","첫 승리"],
+ '5 vitórias':["5 wins","5 victorias","5 जीत","ชนะ 5 ครั้ง","5场胜利","5승"],
+ '10 vitórias':["10 wins","10 victorias","10 जीत","ชนะ 10 ครั้ง","10场胜利","10승"],
+ '25 vitórias':["25 wins","25 victorias","25 जीत","ชนะ 25 ครั้ง","25场胜利","25승"],
+ 'Alcance o nível 5':["Reach level 5","Alcanza el nivel 5","लेवल 5 तक पहुँचें","ไปถึงเลเวล 5","达到等级 5","레벨 5 달성"],
+ 'Alcance o nível 10':["Reach level 10","Alcanza el nivel 10","लेवल 10 तक पहुँचें","ไปถึงเลเวล 10","达到等级 10","레벨 10 달성"],
+ 'Alcance o nível 20':["Reach level 20","Alcanza el nivel 20","लेवल 20 तक पहुँचें","ไปถึงเลเวล 20","达到等级 20","레벨 20 달성"],
+ 'Chegue à patente Prata I':["Reach Silver I rank","Alcanza el rango Plata I","सिल्वर I रैंक तक पहुँचें","ไปถึงแรงก์ Silver I","达到白银 I 段位","실버 I 등급 달성"],
+ 'Chegue à patente Ouro I':["Reach Gold I rank","Alcanza el rango Oro I","गोल्ड I रैंक तक पहुँचें","ไปถึงแรงก์ Gold I","达到黄金 I 段位","골드 I 등급 달성"],
+ 'Chegue à patente Cristal I':["Reach Crystal I rank","Alcanza el rango Cristal I","क्रिस्टल I रैंक तक पहुँचें","ไปถึงแรงก์ Crystal I","达到水晶 I 段位","크리스털 I 등급 달성"],
+ 'Chegue à patente Diamante I':["Reach Diamond I rank","Alcanza el rango Diamante I","डायमंड I रैंक तक पहुँचें","ไปถึงแรงก์ Diamond I","达到钻石 I 段位","다이아몬드 I 등급 달성"],
+ 'Complete uma missão semanal':["Complete a weekly mission","Completa una misión semanal","साप्ताहिक मिशन पूरा करें","ทำภารกิจรายสัปดาห์ให้สำเร็จ","完成每周任务","주간 임무 완료"],
+ 'Use o modo exploração':["Use exploration mode","Usa el modo exploración","एक्सप्लोरेशन मोड का उपयोग करें","ใช้โหมดสำรวจ","使用探索模式","탐험 모드 사용"],
+ 'Volte amanhã':["Come back tomorrow","Vuelve mañana","कल वापस आएँ","กลับมาอีกครั้งพรุ่งนี้","明天再来","내일 다시 오세요"],
+ 'Você ganhou um baú!':["You got a chest!","¡Has conseguido un cofre!","आपको एक संदूक मिला!","คุณได้รับหีบแล้ว!","你获得了一个宝箱！","상자를 획득했어요!"],
+ 'Sem munição! Procure caixas verdes':["Out of ammo! Look for green crates","¡Sin munición! Busca cajas verdes","गोला-बारूद खत्म! हरे बक्से खोजें","กระสุนหมด! มองหากล่องสีเขียว","弹药不足！寻找绿色补给箱","탄약이 없습니다! 초록색 상자를 찾으세요"],
+ 'Usando kit médico...':["Using medkit...","Usando botiquín...","मेडकिट का उपयोग हो रहा है...","กำลังใช้ชุดปฐมพยาบาล...","正在使用医疗包...","구급상자 사용 중..."],
+ 'A zona está fechando!':["The zone is closing!","¡La zona se está cerrando!","सेफ ज़ोन सिकुड़ रहा है!","เขตกำลัง缩小!","安全区正在缩小！","안전 구역이 좁아지고 있습니다!"],
+ 'Você está sem arma. Procure no chão!':["You have no weapon. Look on the ground!","No tienes arma. ¡Busca en el suelo!","आपके पास हथियार नहीं है। ज़मीन पर खोजें!","คุณไม่มีอาวุธ มองหาบนพื้น!","你没有武器，快在地上找找！","무기가 없습니다. 바닥에서 찾아보세요!"],
+ 'CAMPEÃO!':["CHAMPION!","¡CAMPEÓN!","चैंपियन!","แชมเปียน!","冠军！","챔피언!"],
+ 'VOCÊ CAIU':["YOU WERE ELIMINATED","HAS SIDO ELIMINADO","आप बाहर हो गए","คุณถูกคัดออกแล้ว","你已被淘汰","탈락했습니다"],
+ 'Sala não encontrada':["Room not found","Sala no encontrada","कमरा नहीं मिला","ไม่พบห้อง","未找到房间","방을 찾을 수 없습니다"],
+ 'Sala criada! Código: ':["Room created! Code: ","¡Sala creada! Código: ","कमरा बन गया! कोड: ","สร้างห้องแล้ว! รหัส: ","房间已创建！代码：","방이 생성되었습니다! 코드: "],
+ 'Sala cheia ou já começou':["Room is full or has already started","La sala está llena o ya comenzó","कमरा भरा है या शुरू हो चुका है","ห้องเต็มหรือเริ่มไปแล้ว","房间已满或已经开始","방이 가득 찼거나 이미 시작했습니다"],
+ 'Digite o código de 4 letras':["Enter the 4-letter code","Introduce el código de 4 letras","4 अक्षरों का कोड दर्ज करें","กรอกรหัส 4 ตัวอักษร","输入 4 位字母代码","영문자 4자리 코드를 입력하세요"],
+ 'Amigo já está na lista.':["Friend is already on the list.","El amigo ya está en la lista.","दोस्त पहले से सूची में है।","เพื่อนอยู่ในรายชื่อแล้ว","好友已在列表中。","친구가 이미 목록에 있습니다."],
+ 'Código copiado!':["Code copied!","¡Código copiado!","कोड कॉपी हो गया!","คัดลอกรหัสแล้ว!","代码已复制！","코드가 복사되었습니다!"],
+ 'Dançar':["Dance","Bailar","नाचें","เต้น","跳舞","춤추기"],
+ 'Moedas insuficientes. Jogue e complete missões!':["Not enough coins. Play and complete missions!","No tienes suficientes monedas. ¡Juega y completa misiones!","पर्याप्त सिक्के नहीं हैं। खेलें और मिशन पूरे करें!","เหรียญไม่พอ เล่นเกมและทำภารกิจให้สำเร็จ!","金币不足。参加比赛并完成任务！","코인이 부족합니다. 플레이하고 임무를 완료하세요!"],
+ 'Troféu dourado':["Golden trophy","Trofeo dorado","गोल्ड ट्रॉफी","ถ้วยรางวัลทองคำ","金色奖杯","황금 트로피"],
+ 'Dança da vitória':["Victory dance","Baile de la victoria","जीत का नृत्य","ท่าเต้นฉลองชัยชนะ","胜利之舞","승리의 춤"],
+ 'Ainda não há jogadores cadastrados.':["No players registered yet.","Todavía no hay jugadores registrados.","अभी तक कोई खिलाड़ी पंजीकृत नहीं है।","ยังไม่มีผู้เล่นลงทะเบียน","目前还没有注册玩家。","아직 등록된 플레이어가 없습니다."],
+ 'Faça 15 abates na semana':["Get 15 eliminations this week","Consigue 15 eliminaciones esta semana","इस सप्ताह 15 एलिमिनेशन करें","กำจัด 15 คนในสัปดาห์นี้","本周完成 15 次淘汰","이번 주 15회 처치"],
+ 'Vença 3 partidas na semana':["Win 3 matches this week","Gana 3 partidas esta semana","इस सप्ताह 3 मैच जीतें","ชนะ 3 แมตช์ในสัปดาห์นี้","本周赢得 3 场比赛","이번 주 3회 승리"],
+ 'Dê 10 capas na semana':["Get 10 headshots this week","Consigue 10 disparos a la cabeza esta semana","इस सप्ताह 10 हेडशॉट करें","ยิงเฮดช็อต 10 ครั้งในสัปดาห์นี้","本周完成 10 次爆头","이번 주 헤드샷 10회"],
+ 'O vale começa à noite · +20% de RP':["The valley starts at night · +20% RP","El valle comienza de noche · +20% de RP","घाटी रात में शुरू होती है · +20% RP","หุบเขาเริ่มในเวลากลางคืน · RP +20%","山谷夜间开始 · RP +20%","계곡은 밤에 시작 · RP +20%"],
+ 'Névoa cobre o mapa · +30% de XP':["Fog covers the map · +30% XP","La niebla cubre el mapa · +30% de XP","कोहरा नक्शे को ढकता है · +30% XP","หมอกปกคลุมแผนที่ · XP +30%","雾气笼罩地图 · XP +30%","안개가 맵을 덮습니다 · XP +30%"],
+ 'Bônus de +30% de RP em todas as partidas':["+30% RP bonus in every match","Bono de +30% de RP en todas las partidas","हर मैच में +30% RP बोनस","โบนัส RP +30% ทุกแมตช์","每场比赛 RP 加成 +30%","모든 매치 RP +30% 보너스"],
+ 'Região florestal':["Forest region","Región forestal","वन क्षेत्र","เขตป่า","森林区域","숲 지역"],
+ 'Fábrica abandonada':["Abandoned factory","Fábrica abandonada","परित्यक्त कारखाना","โรงงานร้าง","废弃工厂","버려진 공장"],
+ 'Território nevado':["Snowy territory","Territorio nevado","बर्फीला क्षेत्र","ดินแดนหิมะ","雪地区域","설원 지역"],
+ 'Microfone negado ou indisponível. Libere a permissão do microfone para falar.':["Microphone denied or unavailable. Allow microphone access to speak.","Micrófono denegado o no disponible. Permite el acceso al micrófono para hablar.","माइक्रोफ़ोन की अनुमति नहीं है या उपलब्ध नहीं है। बोलने के लिए अनुमति दें।","ไมโครโฟนถูกปฏิเสธหรือใช้งานไม่ได้ อนุญาตให้ใช้ไมโครโฟนเพื่อพูด","麦克风被拒绝或不可用。请允许麦克风权限以进行语音聊天。","마이크가 거부되었거나 사용할 수 없습니다. 말하려면 마이크 권한을 허용하세요."],
+ 'Você entrou no squad!':["You joined the squad!","¡Te uniste al escuadrón!","आप स्क्वाड में शामिल हो गए!","คุณเข้าร่วมทีมแล้ว!","你已加入小队！","스쿼드에 참가했습니다!"],
+ 'Você saiu do squad.':["You left the squad.","Saliste del escuadrón.","आप स्क्वाड से बाहर आ गए।","คุณออกจากทีมแล้ว","你已离开小队。","스쿼드에서 나왔습니다."],
+ 'Liderança transferida!':["Leadership transferred!","¡Liderazgo transferido!","लीडरशिप ट्रांसफर हो गई!","โอนตำแหน่งหัวหน้าทีมแล้ว!","队长权限已转移！","리더 권한이 이전되었습니다!"],
+
+ 'Não tem conta? Criar conta':['No account? Create account','¿No tienes cuenta? Crear cuenta','खाता नहीं है? खाता बनाएँ','ยังไม่มีบัญชี? สร้างบัญชี','还没有账号？创建账号','계정이 없나요? 계정 만들기'],
+ 'Já tem conta? Entrar':['Already have an account? Log in','¿Ya tienes cuenta? Iniciar sesión','पहले से खाता है? लॉग इन करें','มีบัญชีแล้ว? เข้าสู่ระบบ','已有账号？登录','이미 계정이 있나요? 로그인'],
+ 'Configuração inicial do dono':['Owner initial setup','Configuración inicial del propietario','मालिक का प्रारंभिक सेटअप','ตั้งค่าเจ้าของเริ่มต้น','所有者初始设置','소유자 초기 설정'],
+ 'Acesso restrito à conta proprietária':['Restricted to the owner account','Acceso restringido a la cuenta del propietario','केवल मालिक के खाते के लिए','จำกัดเฉพาะบัญชีเจ้าของ','仅限所有者账号访问','소유자 계정만 접근 가능'],
+ 'Administração do Última Queda':['Última Queda administration','Administración de Última Queda','Última Queda प्रशासन','การจัดการ Última Queda','Última Queda 管理','Última Queda 관리'],
+ 'Calibração manual da mira online':['Online manual aim calibration','Calibración manual de mira en línea','ऑनलाइन मैन्युअल निशाना कैलिब्रेशन','ปรับเทียบเป้าเล็งออนไลน์ด้วยตนเอง','在线手动瞄准校准','온라인 수동 조준 보정'],
+ 'Passe de temporada (grátis)':['Season pass (free)','Pase de temporada (gratis)','सीज़न पास (मुफ़्त)','ซีซันพาส (ฟรี)','赛季通行证（免费）','시즌 패스 (무료)'],
+ 'Suba de nível para liberar cada etapa. Sem prazo.':['Level up to unlock each tier. No time limit.','Sube de nivel para desbloquear cada etapa. Sin límite de tiempo.','हर चरण अनलॉक करने के लिए लेवल बढ़ाएँ। कोई समय सीमा नहीं।','เพิ่มเลเวลเพื่อปลดล็อกแต่ละขั้น ไม่มีเวลาจำกัด','升级以解锁每个阶段。没有时间限制。','레벨을 올려 각 단계를 잠금 해제하세요. 기간 제한 없음.'],
+ 'Abrir baú':['Open chest','Abrir cofre','संदूक खोलें','เปิดหีบ','打开宝箱','상자 열기'],
+ 'Emote bloqueado — desbloqueie em Personagem 💬 ou ganhe em baús.':['Emote locked. Unlock it in Character 💬 or get it from chests.','Gesto bloqueado. Desbloquéalo en Personaje 💬 o consíguelo en cofres.','इमोट लॉक है। इसे किरदार 💬 में अनलॉक करें या संदूकों से पाएँ।','อีโมตถูกล็อก ปลดล็อกในตัวละคร 💬 หรือรับจากหีบ','表情已锁定。可在角色 💬 中解锁或从宝箱获得。','감정 표현이 잠겨 있습니다. 캐릭터 💬에서 잠금 해제하거나 상자에서 획득하세요.'],
+ 'O status 🟢 aparece quando o amigo está na mesma sala que você.':['🟢 appears when your friend is in the same room as you.','🟢 aparece cuando tu amigo está en la misma sala que tú.','🟢 तब दिखता है जब आपका दोस्त उसी कमरे में हो।','🟢 จะแสดงเมื่อเพื่อนอยู่ในห้องเดียวกับคุณ','好友与你在同一房间时会显示 🟢','친구가 같은 방에 있으면 🟢 표시됩니다.'],
+ 'O status 🟢 aparece quando a conta está online.':['🟢 appears when the account is online.','🟢 aparece cuando la cuenta está en línea.','🟢 तब दिखता है जब खाता ऑनलाइन हो।','🟢 จะแสดงเมื่อบัญชีออนไลน์','账号在线时会显示 🟢','계정이 온라인이면 🟢 표시됩니다.'],
+ 'Sem conexão com o serviço online (precisa de internet; funciona no app, não nesta página)':['No connection to the online service (internet required; works in the app, not this page)','Sin conexión con el servicio en línea (requiere internet; funciona en la app, no en esta página)','ऑनलाइन सेवा से कनेक्शन नहीं है (इंटरनेट ज़रूरी है; ऐप में काम करता है, इस पेज पर नहीं)','ไม่ได้เชื่อมต่อบริการออนไลน์ (ต้องใช้อินเทอร์เน็ต ใช้งานได้ในแอป ไม่ใช่หน้านี้)','无法连接在线服务（需要互联网；可在应用中使用，不能在此页面使用）','온라인 서비스에 연결되지 않았습니다(인터넷 필요, 이 페이지가 아닌 앱에서 작동).'],
+ 'Biblioteca online não carregou. Verifique a internet.':['Online library failed to load. Check your internet connection.','No se pudo cargar la biblioteca en línea. Comprueba tu conexión.','ऑनलाइन लाइब्रेरी लोड नहीं हुई। इंटरनेट जाँचें।','โหลดคลังออนไลน์ไม่สำเร็จ โปรดตรวจสอบอินเทอร์เน็ต','在线资源库加载失败。请检查网络。','온라인 라이브러리를 불러오지 못했습니다. 인터넷을 확인하세요.'],
+ 'O auxílio especial é controlado pelo painel ADM e só funciona no treinamento.':['Special assistance is controlled by the admin panel and only works in training.','La asistencia especial se controla desde el panel de administración y solo funciona en entrenamiento.','विशेष सहायता एडमिन पैनल से नियंत्रित होती है और केवल प्रशिक्षण में काम करती है।','ระบบช่วยเหลือพิเศษควบคุมผ่านแผงผู้ดูแลและใช้ได้เฉพาะโหมดฝึกซ้อม','特殊辅助由管理员面板控制，仅在训练模式中生效。','특수 지원은 관리자 패널에서 제어하며 훈련 모드에서만 작동합니다.'],
+ 'Insínias: ':['Badges: ','Insignias: ','बैज: ','เหรียญตรา: ','徽章：','배지: '],
+ 'Faltam ':['Remaining: ','Faltan ','बाकी ','เหลือ ','还差 ','남음 '],
+ 'Colocação: ':['Placement: ','Posición: ','स्थान: ','อันดับ: ','排名：','순위: '],
+ 'Recompensas por patência final: ':['Final rank rewards: ','Recompensas por rango final: ','अंतिम रैंक पुरस्कार: ','รางวัลแรงก์สุดท้าย: ','最终段位奖励：','최종 랭크 보상: '],
+ '12 saltam. Só 1 fica de pé.':['12 jump. Only 1 stays standing.','12 saltan. Solo 1 queda en pie.','12 खिलाड़ी कूदते हैं। केवल 1 बचता है।','12 คนกระโดด มีเพียง 1 คนที่ยืนหยัด','12人跳伞，只有1人能站到最后。','12명이 뛰어내리고 단 한 명만 살아남습니다.'],
+ 
+
+ 'Herói:':['Hero:','Héroe:','नायक:','ฮีโร่:','英雄：','영웅:'],
+ 'Corações':['Hearts','Corazones','दिल','หัวใจ','爱心','하트'],
+ 'Corações Neon':['Neon Hearts','Corazones de neón','नियॉन दिल','หัวใจนีออน','霓虹爱心','네온 하트'],
+ 'Dragão':['Dragon','Dragón','ड्रैगन','มังกร','龙','드래곤'],
+ 'Galáxia':['Galaxy','Galaxia','आकाशगंगा','กาแล็กซี','星系','은하'],
+ 'Padrão':['Default','Predeterminado','डिफ़ॉल्ट','ค่าเริ่มต้น','默认','기본'],
+ 'Coração':['Heart','Corazón','दिल','หัวใจ','爱心','하트'],
+ 'Raio Elétrico':['Electric Bolt','Rayo eléctrico','बिजली की चमक','สายฟ้า','闪电','전기 번개'],
+ 'Caçador':['Hunter','Cazador','शिकारी','นักล่า','猎人','사냥꾼'],
+ 'Épico':['Epic','Épico','एपिक','มหากาพย์','史诗','에픽'],
+ 'Lendário':['Legendary','Legendario','लेजेंडरी','ระดับตำนาน','传说','전설'],
+ 'Traçante':['Tracer','Trazadora','ट्रेसर','กระสุนติดตาม','曳光弹','예광탄'],
+ 'Confete clássico':['Classic confetti','Confeti clásico','क्लासिक कंफ़ेटी','กระดาษโปรยแบบคลาสสิก','经典彩纸','클래식 색종이'],
+ 'Estação':['Station','Estación','स्टेशन','สถานี','车站','역'],
+ 'Praça da Fonte':['Fountain Square','Plaza de la Fuente','फव्वारा चौक','จัตุรัสน้ำพุ','喷泉广场','분수 광장'],
+ 'Refúgio de Pedra':['Stone Refuge','Refugio de Piedra','पत्थर का आश्रय','ที่พักพิงหิน','石头避难所','바위 피난처'],
+ 'Galpão Central':['Central Warehouse','Almacén Central','केंद्रीय गोदाम','โกดังกลาง','中央仓库','중앙 창고'],
+ 'Refeitório':['Cafeteria','Comedor','भोजनालय','โรงอาหาร','食堂','식당'],
+ 'Laboratório':['Laboratory','Laboratorio','प्रयोगशाला','ห้องทดลอง','实验室','실험실'],
+ 'Galpão':['Warehouse','Almacén','गोदाम','โกดัง','仓库','창고'],
+ 'Pátio':['Yard','Patio','आँगन','ลาน','院子','마당'],
+ 'Clássicos':['Classics','Clásicos','क्लासिक','คลาสสิก','经典','클래식'],
+ 'Robóticos':['Robotic','Robóticos','रोबोटिक','หุ่นยนต์','机器人','로봇'],
+ 'Fábrica':['Factory','Fábrica','कारखाना','โรงงาน','工厂','공장'],
+ 'Prédio':['Building','Edificio','इमारत','อาคาร','大楼','건물'],
+
+ "Entrar na sua conta":["Log in to your account","Inicia sesión en tu cuenta","अपने खाते में लॉग इन करें","เข้าสู่ระบบบัญชีของคุณ","登录你的账号","계정에 로그인하세요"],
+ "Seu progresso fica salvo online e acompanha sua conta.":["Your progress is saved online and follows your account.","Tu progreso se guarda en línea y queda vinculado a tu cuenta.","आपकी प्रगति ऑनलाइन सहेजी जाती है और आपके खाते से जुड़ी रहती है।","ความคืบหน้าของคุณจะบันทึกออนไลน์และผูกกับบัญชี","你的进度会在线保存并关联到账号。","진행 상황은 온라인에 저장되어 계정에 연결됩니다."],
+ "Ativar painel do dono":["Activate owner panel","Activar panel del propietario","मालिक पैनल सक्रिय करें","เปิดใช้งานแผงเจ้าของ","启用所有者面板","소유자 패널 활성화"],
+ "Atualizar":["Update","Actualizar","अपडेट करें","อัปเดต","更新","새로고침"],
+ "Fechar":["Close","Cerrar","बंद करें","ปิด","关闭","닫기"],
+ "Sensibilidade exclusiva:":["Exclusive sensitivity:","Sensibilidad exclusiva:","विशेष संवेदनशीलता:","ความไวเฉพาะ:","专属灵敏度：","전용 감도:"],
+ "Ativa apenas nas partidas online":["Only active in online matches","Activa solo en partidas en línea","केवल ऑनलाइन मैचों में सक्रिय","ใช้งานเฉพาะแมตช์ออนไลน์","仅在在线比赛中启用","온라인 매치에서만 활성화"],
+ "Jogar de novo":["Play again","Jugar de nuevo","फिर से खेलें","เล่นอีกครั้ง","再玩一次","다시 플레이"],
+ "Menu":["Menu","Menú","मेनू","เมนู","菜单","메뉴"],
+ "Recompensas":["Rewards","Recompensas","पुरस्कार","รางวัล","奖励","보상"],
+ "Roleta diária 🎡":["Daily roulette 🎡","Ruleta diaria 🎡","दैनिक रूलेट 🎡","วงล้อรายวัน 🎡","每日转盘 🎡","일일 룰렛 🎡"],
+ "Girar":["Spin","Girar","घुमाएँ","หมุน","旋转","돌리기"],
+ "Continuar":["Continue","Continuar","जारी रखें","ดำเนินการต่อ","继续","계속"],
+ "Criar sala":["Create room","Crear sala","कमरा बनाएँ","สร้างห้อง","创建房间","방 만들기"],
+ "Entrar na sala":["Join room","Entrar en la sala","कमरे में शामिल हों","เข้าร่วมห้อง","加入房间","방 참가"],
+ "Iniciar":["Start","Iniciar","शुरू करें","เริ่ม","开始","시작"],
+ "Online":["Online","En línea","ऑनलाइन","ออนไลน์","在线","온라인"],
+ "Offline":["Offline","Sin conexión","ऑफ़लाइन","ออฟไลน์","离线","오프라인"],
+ "Modos de jogo":["Game modes","Modos de juego","गेम मोड","โหมดเกม","游戏模式","게임 모드"],
+ "Perfil do jogador":["Player profile","Perfil del jugador","खिलाड़ी प्रोफ़ाइल","โปรไฟล์ผู้เล่น","玩家资料","플레이어 프로필"],
+ "Copiar resumo":["Copy summary","Copiar resumen","सारांश कॉपी करें","คัดลอกสรุป","复制摘要","요약 복사"],
+ "Adicionar":["Add","Añadir","जोड़ें","เพิ่ม","添加","추가"],
+ "Copiar código para o amigo":["Copy code for your friend","Copiar código para tu amigo","दोस्त के लिए कोड कॉपी करें","คัดลอกรหัสให้เพื่อน","复制代码给好友","친구에게 코드 복사"],
+ "Crie uma sala em":["Create a room in","Crea una sala en","यहाँ कमरा बनाएँ","สร้างห้องใน","在此创建房间","다음에서 방을 만드세요"],
+ "Seus recordes":["Your records","Tus récords","आपके रिकॉर्ड","สถิติของคุณ","你的纪录","내 기록"],
+ "Top 50 global":["Global Top 50","Top 50 global","वैश्विक शीर्ष 50","50 อันดับแรกทั่วโลก","全球前 50 名","글로벌 상위 50"],
+ "Atualizado agora · dados do servidor oficial":["Updated now · official server data","Actualizado ahora · datos del servidor oficial","अभी अपडेट किया गया · आधिकारिक सर्वर डेटा","อัปเดตแล้ว · ข้อมูลจากเซิร์ฟเวอร์ทางการ","刚刚更新 · 官方服务器数据","방금 업데이트됨 · 공식 서버 데이터"],
+ "Voz do squad":["Squad voice","Voz del escuadrón","स्क्वाड वॉइस","เสียงทีม","小队语音","분대 음성"],
+ "Só membros do squad ouvem entre si.":["Only squad members can hear each other.","Solo los miembros del escuadrón pueden oírse.","केवल स्क्वाड सदस्य एक-दूसरे को सुन सकते हैं।","เฉพาะสมาชิกทีมเท่านั้นที่ได้ยินกัน","只有小队成员能互相听见。","분대원끼리만 서로 들을 수 있습니다."],
+ "Pedidos de amizade":["Friend requests","Solicitudes de amistad","मित्र अनुरोध","คำขอเป็นเพื่อน","好友请求","친구 요청"],
+ "Aceitar":["Accept","Aceptar","स्वीकार करें","ยอมรับ","接受","수락"],
+ "Recusar":["Decline","Rechazar","अस्वीकार करें","ปฏิเสธ","拒绝","거절"],
+ "Nenhuma mensagem ainda — diga oi! 👋":["No messages yet. Say hi! 👋","Aún no hay mensajes. ¡Saluda! 👋","अभी कोई संदेश नहीं है। नमस्ते कहें! 👋","ยังไม่มีข้อความ ทักทายกันเลย! 👋","还没有消息，打个招呼吧！👋","아직 메시지가 없습니다. 인사해 보세요! 👋"],
+ "Escolha uma conversa":["Choose a conversation","Elige una conversación","बातचीत चुनें","เลือกการสนทนา","选择一个对话","대화를 선택하세요"],
+ "Adicione amigos na aba Amigos para conversar.":["Add friends in the Friends tab to chat.","Añade amigos en la pestaña Amigos para chatear.","चैट करने के लिए मित्र टैब में दोस्तों को जोड़ें।","เพิ่มเพื่อนในแท็บเพื่อนเพื่อแชต","在好友选项卡中添加好友即可聊天。","채팅하려면 친구 탭에서 친구를 추가하세요."],
+ "Enviar":["Send","Enviar","भेजें","ส่ง","发送","보내기"],
+ "Convites de squad":["Squad invitations","Invitaciones de escuadrón","स्क्वाड आमंत्रण","คำเชิญเข้าทีม","小队邀请","분대 초대"],
+ "Criar squad":["Create squad","Crear escuadrón","स्क्वाड बनाएँ","สร้างทีม","创建小队","분대 만들기"],
+ "Meu squad":["My squad","Mi escuadrón","मेरा स्क्वाड","ทีมของฉัน","我的小队","내 분대"],
+ "Sair do squad":["Leave squad","Salir del escuadrón","स्क्वाड छोड़ें","ออกจากทีม","离开小队","분대 나가기"],
+ "Todos precisam estar prontos para iniciar.":["Everyone must be ready to start.","Todos deben estar listos para comenzar.","शुरू करने के लिए सभी का तैयार होना ज़रूरी है।","ทุกคนต้องพร้อมก่อนเริ่ม","所有人都必须准备好才能开始。","시작하려면 모두 준비 상태여야 합니다."],
+ "Chat do squad":["Squad chat","Chat del escuadrón","स्क्वाड चैट","แชตทีม","小队聊天","분대 채팅"],
+ "Sem mensagens ainda.":["No messages yet.","Aún no hay mensajes.","अभी कोई संदेश नहीं है।","ยังไม่มีข้อความ","暂无消息。","아직 메시지가 없습니다."],
+ "Nenhum amigo ainda. Adicione pelo nome exato do jogador.":["No friends yet. Add someone using their exact player name.","Aún no tienes amigos. Añade a alguien con su nombre exacto de jugador.","अभी कोई दोस्त नहीं है। खिलाड़ी का सटीक नाम डालकर जोड़ें।","ยังไม่มีเพื่อน เพิ่มโดยใช้ชื่อผู้เล่นให้ตรงกัน","还没有好友。请使用玩家的准确名称添加。","아직 친구가 없습니다. 플레이어의 정확한 이름으로 추가하세요."],
+ "Placar global requer o servidor atualizado (endpoint /api/leaderboard).":["Global leaderboard requires the updated server (endpoint /api/leaderboard).","La clasificación global requiere el servidor actualizado (endpoint /api/leaderboard).","वैश्विक लीडरबोर्ड के लिए अपडेटेड सर्वर ज़रूरी है (endpoint /api/leaderboard)।","กระดานคะแนนโลกต้องใช้เซิร์ฟเวอร์เวอร์ชันอัปเดต (endpoint /api/leaderboard)","全球排行榜需要更新后的服务器（endpoint /api/leaderboard）。","글로벌 순위표에는 업데이트된 서버(endpoint /api/leaderboard)가 필요합니다."],
+ "Sem conexão agora — mostre seus recordes ou entre em partidas online.":["No connection right now. View your records or join online matches.","Sin conexión ahora. Consulta tus récords o entra en partidas en línea.","अभी कनेक्शन नहीं है। अपने रिकॉर्ड देखें या ऑनलाइन मैच में शामिल हों।","ขณะนี้ไม่มีการเชื่อมต่อ ดูสถิติของคุณหรือเข้าร่วมแมตช์ออนไลน์","当前无连接。查看你的纪录或加入在线比赛。","현재 연결되어 있지 않습니다. 기록을 보거나 온라인 매치에 참가하세요."],
+ "Sala isolada com bonecos-alvo, armas liberadas e sem pressão. Não afeta patentes nem recordes.":["Private room with target dummies and all weapons unlocked, with no pressure. Does not affect ranks or records.","Sala privada con muñecos de práctica y armas desbloqueadas, sin presión. No afecta a rangos ni récords.","लक्ष्य डमी और सभी हथियारों के साथ निजी कमरा, बिना दबाव के। रैंक या रिकॉर्ड पर असर नहीं पड़ता।","ห้องส่วนตัวพร้อมหุ่นเป้าและอาวุธทั้งหมด ไม่มีแรงกดดัน ไม่ส่งผลต่อแรงก์หรือสถิติ","独立训练房，提供靶子和全部武器，无压力，不影响段位或纪录。","표적 연습용 인형과 모든 무기가 제공되는 개인 방입니다. 랭크와 기록에 영향을 주지 않습니다."],
+ "Partida personalizada":["Custom match","Partida personalizada","कस्टम मैच","แมตช์กำหนดเอง","自定义比赛","사용자 지정 매치"],
+ "Exploração do vale":["Valley exploration","Exploración del valle","घाटी की खोज","สำรวจหุบเขา","山谷探索","계곡 탐험"],
+ "Novos mapas":["New maps","Nuevos mapas","नए नक्शे","แผนที่ใหม่","新地图","새로운 맵"],
+ "Em breve (futuro)":["Coming soon","Próximamente","जल्द आ रहा है","เร็ว ๆ นี้","即将推出","출시 예정"],
+ "Convidar":["Invite","Invitar","आमंत्रित करें","เชิญ","邀请","초대"],
+ "Código da sua sala:":["Your room code:","Código de tu sala:","आपके कमरे का कोड:","รหัสห้องของคุณ:","你的房间代码：","내 방 코드:"],
+};
+const UQ_LANGS=['en','es','hi','th','zh','ko'];
+const UQ_TRADUZIDOS=new WeakMap();
+function uqTraduzirArvore(root=document.body){
+ const lang=cfg.idioma||'pt';
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+ const nodes=[]; while(walker.nextNode())nodes.push(walker.currentNode);
+ for(const node of nodes){
+  const atual=node.nodeValue, registro=UQ_TRADUZIDOS.get(node);
+  // Se o jogo atualizou o texto depois da tradução, captura o novo original.
+  const original=registro&&atual===registro.translated?registro.original:atual;
+  if(lang==='pt'){
+   if(registro&&atual===registro.translated)node.nodeValue=registro.original;
+   UQ_TRADUZIDOS.delete(node); continue;
+  }
+  const trim=original.trim(); if(!trim)continue;
+  let translated=null;
+  // Mantém emojis/símbolos no início do texto, traduzindo o rótulo que vem depois.
+  const prefixMatch=trim.match(/^[^\p{L}\p{N}]+/u);
+  const visualPrefix=prefixMatch?prefixMatch[0]:'';
+  const body=trim.slice(visualPrefix.length);
+  for(const [pt,arr] of Object.entries(UQ_TEXTOS)){
+   if(body===pt){translated=visualPrefix+arr[UQ_LANGS.indexOf(lang)];break;}
+   if(pt.endsWith(' ')&&body.startsWith(pt)){const idx=UQ_LANGS.indexOf(lang);translated=visualPrefix+arr[idx]+body.slice(pt.length);break;}
+  }
+  if(translated&&translated!==trim){
+   const desired=original.replace(trim,translated);
+   UQ_TRADUZIDOS.set(node,{original,translated:desired});
+   if(atual!==desired)node.nodeValue=desired;
+  } else UQ_TRADUZIDOS.delete(node);
+ }
+}
+let uqObsIdioma=null;
+function uqIniciarTraducaoDinamica(){
+ if(uqObsIdioma||!document.body)return;
+ uqObsIdioma=new MutationObserver(muts=>{for(const m of muts){if(m.type==='childList'){for(const n of m.addedNodes)if(n.nodeType===1)uqTraduzirArvore(n);else if(n.nodeType===3)uqTraduzirArvore(n.parentElement||document.body);}else if(m.type==='characterData')uqTraduzirArvore(m.target.parentElement||document.body);}});
+ uqObsIdioma.observe(document.body,{childList:true,subtree:true,characterData:true});
+}
+function trq(k){return (IDIOMAS[cfg.idioma]||IDIOMAS.pt)[k]||IDIOMAS.pt[k]||k;}
+function aplicarIdioma(){
+ const lang=IDIOMAS[cfg.idioma]?cfg.idioma:'pt'; cfg.idioma=lang;
+ document.documentElement.lang=({pt:'pt-BR',en:'en',es:'es',hi:'hi',th:'th',zh:'zh-CN',ko:'ko'})[lang];
+ const set=(id,v)=>{const el=$(id);if(el)el.textContent=v;};
+ set('idiomaLabel',trq('idioma'));
+ const cfgTitle=document.querySelector('#config h2'); if(cfgTitle)cfgTitle.textContent=trq('config');
+ const labels=document.querySelectorAll('#config label span'); if(labels[0])labels[0].textContent=trq('idioma'); if(labels[1])labels[1].textContent=trq('volume'); if(labels[2])labels[2].textContent=trq('sens');
+ set('bHud',trq('hud')); set('voltar',trq('voltar')); set('sair',trq('sair'));
+ set('jogar',trq('jogar')); set('bTreino',trq('treino')); set('bPers',trq('pers')); set('bLoja',trq('loja')); set('bRanked',trq('ranked')); set('bModos',trq('modos')); set('bSocial',trq('social')); set('bPerfil',trq('perfil'));
+ const hint=document.querySelector('#lobbyBottom .playHint'); if(hint)hint.textContent=trq('sobrevive');
+ const sel=$('idioma'); if(sel && sel.value!==lang)sel.value=lang;
+ aplicarVolume();
+ uqIniciarTraducaoDinamica(); uqTraduzirArvore();
+}
+
 
 /* ===== Progressão: nível, moedas, missões diárias, sequência de login, itens ===== */
 const prog = {xp:0, moedas:0, diaM:null, seq:0, loginPego:false, missoes:[], desb:{roupa:[], cabelo:[], estilo:[]}, sv:0, conq:[], passe:0, bau:0, baudia:null, xp2:null};
@@ -953,11 +1243,11 @@ function iniciarAudio(){
   setInterval(agendar, 40);
 }
 function aplicarVolume(){
-  $('bMusica').textContent = 'Música: ' + (cfg.musica ? 'ligada' : 'desligada');
-  $('bSons').textContent = 'Sons: ' + (cfg.sons ? 'ligados' : 'desligados');
-  $('bDif').textContent = 'Bots: ' + (cfg.dif === 'auto' ? 'Auto (' + DIF().nome + ')' : DIF().nome);
-  $('bAjuda').textContent = 'Auxílio de mira: exclusivo do ADM no treino';
-  $('bClima').textContent = 'Clima: ' + (cfg.clima === 'auto' ? 'Sorteado por partida' : (CLIMAS[cfg.clima] || CLIMAS.dia).nome);
+  $('bMusica').textContent = trq('musica') + ': ' + (cfg.musica ? trq('ligada') : trq('desligada'));
+  $('bSons').textContent = trq('sons') + ': ' + (cfg.sons ? trq('ligados') : trq('desligados'));
+  $('bDif').textContent = trq('bots') + ': ' + (cfg.dif === 'auto' ? 'Auto (' + DIF().nome + ')' : DIF().nome);
+  $('bAjuda').textContent = trq('ajuda');
+  $('bClima').textContent = trq('clima') + ': ' + (cfg.clima === 'auto' ? trq('sorteado') : (CLIMAS[cfg.clima] || CLIMAS.dia).nome);
   if (!ac) return;
   gMestre.gain.value = cfg.volume/100;
   gMusica.gain.value = cfg.musica ? .35 : 0;
@@ -2866,6 +3156,9 @@ $('voltar').onclick = () => {
 };
 $('sair').onclick = () => { estado = 'menu'; modoTreino = false; try { restaurarModos(); } catch (e) {} if(cfgTreinoAnterior){cfg.jog=cfgTreinoAnterior.jog;cfg.dif=cfgTreinoAnterior.dif;cfgTreinoAnterior=null;} telas('inicio'); tocarTrilha('menu'); };
 $('volume').value = cfg.volume; $('sens').value = cfg.sens;
+$('idioma').value = IDIOMAS[cfg.idioma] ? cfg.idioma : 'pt';
+$('idioma').onchange = e => { cfg.idioma=e.target.value; aplicarIdioma(); salvar(); };
+aplicarIdioma();
 $('volume').oninput = e => { cfg.volume = +e.target.value; aplicarVolume(); salvar(); };
 $('sens').oninput = e => { cfg.sens = +e.target.value; salvar(); };
 $('bMusica').onclick = () => { cfg.musica = !cfg.musica; aplicarVolume(); salvar(); };
