@@ -32,6 +32,24 @@ const pool = process.env.DATABASE_URL ? new Pool({
 }) : null;
 
 app.disable('x-powered-by');
+
+/* CORS opcional para a build HTML5 hospedada fora do domínio do servidor.
+   Configure CRAZYGAMES_ALLOWED_ORIGINS com a origem exata liberada no portal.
+   Sem essa variável, o servidor mantém o comportamento same-origin. */
+const uqAllowedOrigins = new Set(String(process.env.CRAZYGAMES_ALLOWED_ORIGINS || '')
+  .split(',').map(v => v.trim()).filter(Boolean));
+app.use((req, res, next) => {
+  const origin = req.headers.origin;
+  if (origin && uqAllowedOrigins.has(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Authorization,Content-Type');
+    res.setHeader('Access-Control-Max-Age', '600');
+  }
+  if (req.method === 'OPTIONS') return res.sendStatus(origin && uqAllowedOrigins.has(origin) ? 204 : 403);
+  next();
+});
 app.use(express.json({ limit: '256kb' }));
 app.use('/peerjs', ExpressPeerServer(server, { proxied: true, debug: false }));
 
