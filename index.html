@@ -4,6 +4,27 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Última Queda</title>
+<script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
+<script>
+window.UQ_API_BASE = 'https://ultima-queda.onrender.com';
+window.__uqCrazyMuteAudio = false;
+window.__uqCrazySdkReady = (async () => {
+  try {
+    if (!window.CrazyGames || !window.CrazyGames.SDK) return false;
+    await window.CrazyGames.SDK.init();
+    const sdk = window.CrazyGames.SDK;
+    const applySettings = settings => {
+      window.__uqCrazyMuteAudio = !!(settings && settings.muteAudio);
+      if (typeof window.__uqApplyCrazyMute === 'function') window.__uqApplyCrazyMute(window.__uqCrazyMuteAudio);
+    };
+    try {
+      applySettings(sdk.game.settings || {});
+      sdk.game.addSettingsChangeListener(applySettings);
+    } catch (e) { console.warn('CrazyGames settings:', e); }
+    return sdk.environment === 'crazygames' || sdk.environment === 'local';
+  } catch (e) { console.warn('CrazyGames SDK indisponível:', e); return false; }
+})();
+</script>
 <meta name="claude:search" content="Última Queda is a 3D battle royale shooter game played in the browser, with touch controls. You drop in, loot weapons, watch the minimap and health bar, and try to be the last one standing. Similar to Fortnite or Free Fire. Ice walls are crystal-like and bots build them too, bot skill grows with rank, and winning triggers a champion celebration. Characters have jointed arms and legs and each weapon has its own model. Includes ranks, daily missions, a daily login streak, coins, a free season pass, chests, achievements, a player profile and weekend bonuses, and unlockable character looks.">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -961,12 +982,16 @@ sanear();
 
 /* ===== Áudio (tudo gerado por código) ===== */
 let ac = null, gMestre, gMusica, gSons, ruido, trilha = null, passo = 0, proxNota = 0, vento = null;
+window.__uqApplyCrazyMute = muted => {
+  window.__uqCrazyMuteAudio = !!muted;
+  if (gMestre && ac) gMestre.gain.setTargetAtTime(muted ? 0 : 1, ac.currentTime, 0.025);
+};
 function iniciarAudio(){
   if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return;
   ac = new AC();
-  gMestre = ac.createGain(); gMestre.connect(ac.destination);
+  gMestre = ac.createGain(); gMestre.gain.value = window.__uqCrazyMuteAudio ? 0 : 1; gMestre.connect(ac.destination);
   gMusica = ac.createGain(); gMusica.connect(gMestre);
   gSons = ac.createGain(); gSons.connect(gMestre);
   ruido = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
@@ -2868,6 +2893,11 @@ botao('bGelo', paredeGelo);
 addEventListener('keydown', e => { if (e.code === 'KeyV' && estado === 'jogando') paredeGelo(); });
 
 /* ===== Online (WebRTC com PeerJS: o dono da sala é o servidor) ===== */
+const UQ_PEER_OPTIONS = (() => {
+  const u = new URL(window.UQ_API_BASE || location.origin);
+  return { host: u.hostname, port: u.port ? Number(u.port) : (u.protocol === 'https:' ? 443 : 80),
+    path: '/peerjs', secure: u.protocol === 'https:', debug: 0 };
+})();
 let net = null, netT = 0, netUlt = null; const remotos = {};
 const CORES16 = [0xe03131,0x1c7ed6,0x2f9e44,0xae3ec9,0xf59f00,0x0ca678,0xd6336c,0x495057,0x5f3dc4,0x99582a,0x66a80f,0xff922b,0x15aabf,0xfa5252,0x868e96,0x82c91e];
 const nomeOnl = () => (window.__uqUsuario || $('onNome').value.trim() || 'Jogador').slice(0,18);
@@ -2886,7 +2916,7 @@ function netCriar(){
   netSair(); cfg.nome = nomeOnl(); salvar();
   const cod = Array.from({length:4}, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*24)]).join('');
   net = {host:true, id:0, conns:{}, codigo:cod, prox:1, lista:[Object.assign({id:0, nome:nomeOnl()}, minhaAp(), {nv:nivelDe(prog.xp).n, rpi:rec.rank.on.rp|0})]};
-  net.peer = new Peer('uqueda-' + cod);
+  net.peer = new Peer('uqueda-' + cod, UQ_PEER_OPTIONS);
   net.peer.on('open', () => { onlUI('Sala criada! Código: ' + cod + ' (passe para seus amigos)'); try { if (typeof uqMatchRegistrar === 'function') uqMatchRegistrar(cod); } catch (e) {} });
   net.peer.on('error', e => { const t = e.type; netSair(); if (t === 'unavailable-id') netCriar(); else netErro(e); });
   net.peer.on('connection', conn => {
@@ -2908,7 +2938,7 @@ function netEntrar(){
   if (typeof Peer === 'undefined') { onlUI('Biblioteca online não carregou. Verifique a internet.'); return; }
   const cod = $('onCod').value.trim().toUpperCase(); if (cod.length !== 4) { onlUI('Digite o código de 4 letras'); return; }
   netSair(); cfg.nome = nomeOnl(); salvar(); net = {host:false, id:-1, conns:{}};
-  net.peer = new Peer(); net.peer.on('error', netErro);
+  net.peer = new Peer(undefined, UQ_PEER_OPTIONS); net.peer.on('error', netErro);
   net.peer.on('open', () => { const conn = net.peer.connect('uqueda-' + cod);
     conn.on('open', () => { net.conns[0] = conn; conn.send({t:'oi', nome:nomeOnl(), ap:minhaAp(), nv:nivelDe(prog.xp).n, rpi:rec.rank.on.rp|0}); onlUI('Conectado! Esperando o dono iniciar...'); });
     conn.on('data', netRecebe);
@@ -3060,6 +3090,23 @@ gerarMundo();
 montarLobby3D();
 atualizarPerfilLobby();
 requestAnimationFrame(quadro);
+
+/* CrazyGames gameplay telemetry follows the real in-game state. */
+window.__uqCrazySdkReady.then(enabled => {
+  if (!enabled) return;
+  let lastPlaying = null;
+  const syncCrazyGameplay = () => {
+    const playing = (typeof estado !== 'undefined' && estado === 'jogando');
+    if (playing === lastPlaying) return;
+    lastPlaying = playing;
+    try {
+      if (playing) window.CrazyGames.SDK.game.gameplayStart();
+      else window.CrazyGames.SDK.game.gameplayStop();
+    } catch (e) { console.warn('CrazyGames gameplay event:', e); }
+  };
+  syncCrazyGameplay();
+  setInterval(syncCrazyGameplay, 400);
+}).catch(() => {});
 </script>
 <script>
 /* ===== ATUALIZAÇÃO GERAL · 1) RANQUEADA ===== */
@@ -3468,7 +3515,7 @@ async function carregarPlacar(){
   if (placarCache.top && Date.now() - placarCache.t < 45000) return placarCache.top;
   try {
     const ctrl = new AbortController(); setTimeout(() => ctrl.abort(), 6000);
-    const r = await fetch('/api/leaderboard', {signal: ctrl.signal});
+    const r = await fetch((window.UQ_API_BASE || location.origin) + '/api/leaderboard', {signal: ctrl.signal});
     if (!r.ok) throw new Error('http ' + r.status);
     const d = await r.json();
     if (!d || !Array.isArray(d.top)) throw new Error('formato');
@@ -3872,7 +3919,7 @@ try { if (typeof gerarMundo === 'function' && estado === 'menu') gerarMundo(); }
 <script>
 (() => {
   const $a = id => document.getElementById(id);
-  const API = location.origin;
+  const API = window.UQ_API_BASE || location.origin;
   const TOKEN_KEY = 'uq_account_token_v1';
   let token = localStorage.getItem(TOKEN_KEY) || '';
   let registerMode = false;
