@@ -395,6 +395,7 @@ body.edit :is(#joy,.bt,#mini,#info,#vida,#armas){outline:2px dashed #fde047}
 
 <div class="tela oculto" id="config">
   <h2>Configurações</h2>
+  <label><span id="idiomaLabel">Idioma</span><select id="idioma" aria-label="Idioma"><option value="pt">🇧🇷 Português</option><option value="en">🇺🇸 English</option><option value="es">🇪🇸 Español</option><option value="hi">🇮🇳 हिन्दी (Hindi)</option><option value="th">🇹🇭 ไทย</option><option value="zh">🇨🇳 简体中文</option><option value="ko">🇰🇷 한국어</option></select></label>
   <label><span>Volume</span><input type="range" id="volume" min="0" max="100"></label>
   <label><span>Sensibilidade</span><input type="range" id="sens" min="20" max="250"></label>
   <button class="menu" id="bMusica"></button>
@@ -511,7 +512,7 @@ const NOMES = ['Brasa','Tuco','Faísca','Gume','Nanquim','Piaba','Trovão','Jil�
 const FASES = [[40,32,140,2],[30,26,80,3],[25,22,40,5],[18,20,18,8],[14,22,0,12]];
 
 /* ===== Configurações salvas ===== */
-const cfg = {skinsArma:{}, volume:70, sens:100, musica:true, sons:true, dif:'auto', clima:'auto', jog:30, nome:'', hud:{}, hudEsc:100, hudOp:100, roupa:0, cabelo:0, estilo:0, olhos:0, boca:0, traje:0, pq:0, prancha:0, hab:0, tr:0, ajuda:false, armas:0, gelo:0, granada:0, sensDono:100};
+const cfg = {skinsArma:{}, idioma:'pt', volume:70, sens:100, musica:true, sons:true, dif:'auto', clima:'auto', jog:30, nome:'', hud:{}, hudEsc:100, hudOp:100, roupa:0, cabelo:0, estilo:0, olhos:0, boca:0, traje:0, pq:0, prancha:0, hab:0, tr:0, ajuda:false, armas:0, gelo:0, granada:0, sensDono:100};
 // dificuldade dos bots e clima do mapa
 const DIFS = {facil:{nome:'Fácil',erro:1.8,dano:.4,reacao:1.6,cab:.03}, normal:{nome:'Normal',erro:1,dano:.55,reacao:1,cab:.07}, dificil:{nome:'Difícil',erro:.55,dano:.8,reacao:.6,cab:.13}};
 const CLIMAS = {dia:{nome:'Dia',ceu:0x8ecae6,hemi:.85,sol:.65,solCor:0xfff0cc,far:300}, tarde:{nome:'Entardecer',ceu:0xf4a261,hemi:.7,sol:.7,solCor:0xff9f43,far:260}, noite:{nome:'Noite',ceu:0x0b1530,hemi:.4,sol:.2,solCor:0x8aa5ff,far:180}, nevoa:{nome:'Névoa',ceu:0xb9c6cc,hemi:.62,sol:.42,solCor:0xdfe8ee,far:110}};
@@ -565,6 +566,32 @@ function mostrarPatente(){
 function mostrarRec(){ $('recordes').textContent = `Partidas ${rec.partidas} · Vitórias ${rec.vitorias} · Abates ${rec.abates} · Capas ${rec.capas} · Recorde ${rec.melhor}`; mostrarPatente(); mostrarProg(); if (typeof atualizarPerfilLobby === 'function') atualizarPerfilLobby(); }
 try { Object.assign(cfg, JSON.parse(localStorage.getItem('ultimaQueda') || '{}')); } catch (e) {}
 function salvar(){ try { localStorage.setItem('ultimaQueda', JSON.stringify(cfg)); } catch (e) {} if (window.UQAuth) window.UQAuth.queueSave(); }
+
+/* ===== Idiomas do jogo ===== */
+const IDIOMAS = {
+ pt:{idioma:'Idioma',config:'Configurações',volume:'Volume',sens:'Sensibilidade',musica:'Música',ligada:'ligada',desligada:'desligada',sons:'Sons',ligados:'ligados',desligados:'desligados',bots:'Bots',ajuda:'Auxílio de mira: exclusivo do ADM no treino',clima:'Clima',sorteado:'Sorteado por partida',hud:'Personalizar HUD',voltar:'Voltar',sair:'Sair da partida',jogar:'JOGAR',treino:'🎯 TREINAMENTO',pers:'Personagem',loja:'Loja 🛒',ranked:'🏆 Ranqueada',modos:'🎮 Modos',social:'👥 Social',perfil:'👤 Perfil',sobrevive:'SOBREVIVA. SEJA O ÚLTIMO.'},
+ en:{idioma:'Language',config:'Settings',volume:'Volume',sens:'Sensitivity',musica:'Music',ligada:'on',desligada:'off',sons:'Sound effects',ligados:'on',desligados:'off',bots:'Bots',ajuda:'Aim assist: owner-only in training',clima:'Weather',sorteado:'Random each match',hud:'Customize HUD',voltar:'Back',sair:'Leave match',jogar:'PLAY',treino:'🎯 TRAINING',pers:'Character',loja:'Shop 🛒',ranked:'🏆 Ranked',modos:'🎮 Modes',social:'👥 Social',perfil:'👤 Profile',sobrevive:'SURVIVE. BE THE LAST ONE.'},
+ es:{idioma:'Idioma',config:'Configuración',volume:'Volumen',sens:'Sensibilidad',musica:'Música',ligada:'activada',desligada:'desactivada',sons:'Sonidos',ligados:'activados',desligados:'desactivados',bots:'Bots',ajuda:'Asistencia de apuntado: solo ADM en entrenamiento',clima:'Clima',sorteado:'Aleatorio por partida',hud:'Personalizar HUD',voltar:'Volver',sair:'Salir de la partida',jogar:'JUGAR',treino:'🎯 ENTRENAMIENTO',pers:'Personaje',loja:'Tienda 🛒',ranked:'🏆 Clasificatoria',modos:'🎮 Modos',social:'👥 Social',perfil:'👤 Perfil',sobrevive:'SOBREVIVE. SÉ EL ÚLTIMO.'},
+ hi:{idioma:'भाषा',config:'सेटिंग्स',volume:'आवाज़',sens:'संवेदनशीलता',musica:'संगीत',ligada:'चालू',desligada:'बंद',sons:'ध्वनि प्रभाव',ligados:'चालू',desligados:'बंद',bots:'बॉट',ajuda:'एिम सहायता: प्रशिक्षण में केवल ADM',clima:'मौसम',sorteado:'हर मैच में यादृच्छिक',hud:'HUD अनुकूलित करें',voltar:'वापस',sair:'मैच छोड़ें',jogar:'खेलें',treino:'🎯 प्रशिक्षण',pers:'किरदार',loja:'दुकान 🛒',ranked:'🏆 रैंक',modos:'🎮 मोड',social:'👥 सोशल',perfil:'👤 प्रोफ़ाइल',sobrevive:'जीवित रहें। आख़िरी खिलाड़ी बनें।'},
+ th:{idioma:'ภาษา',config:'การตั้งค่า',volume:'ระดับเสียง',sens:'ความไว',musica:'เพลง',ligada:'เปิด',desligada:'ปิด',sons:'เสียงเอฟเฟกต์',ligados:'เปิด',desligados:'ปิด',bots:'บอต',ajuda:'ช่วยเล็ง: เฉพาะ ADM ในโหมดฝึก',clima:'สภาพอากาศ',sorteado:'สุ่มในแต่ละแมตช์',hud:'ปรับแต่ง HUD',voltar:'กลับ',sair:'ออกจากแมตช์',jogar:'เล่น',treino:'🎯 ฝึกซ้อม',pers:'ตัวละคร',loja:'ร้านค้า 🛒',ranked:'🏆 จัดอันดับ',modos:'🎮 โหมด',social:'👥 โซเชียล',perfil:'👤 โปรไฟล์',sobrevive:'เอาชีวิตรอด เป็นคนสุดท้าย'},
+ zh:{idioma:'语言',config:'设置',volume:'音量',sens:'灵敏度',musica:'音乐',ligada:'开启',desligada:'关闭',sons:'音效',ligados:'开启',desligados:'关闭',bots:'机器人',ajuda:'瞄准辅助：仅训练模式管理员可用',clima:'天气',sorteado:'每场比赛随机',hud:'自定义 HUD',voltar:'返回',sair:'退出比赛',jogar:'开始游戏',treino:'🎯 训练',pers:'角色',loja:'商店 🛒',ranked:'🏆 排位',modos:'🎮 模式',social:'👥 社交',perfil:'👤 个人资料',sobrevive:'生存下来，成为最后一人。'},
+ ko:{idioma:'언어',config:'설정',volume:'음량',sens:'감도',musica:'음악',ligada:'켜짐',desligada:'꺼짐',sons:'효과음',ligados:'켜짐',desligados:'꺼짐',bots:'봇',ajuda:'조준 보조: 훈련에서 ADM 전용',clima:'날씨',sorteado:'매 경기 무작위',hud:'HUD 사용자 지정',voltar:'뒤로',sair:'매치 나가기',jogar:'플레이',treino:'🎯 훈련',pers:'캐릭터',loja:'상점 🛒',ranked:'🏆 랭크',modos:'🎮 모드',social:'👥 소셜',perfil:'👤 프로필',sobrevive:'생존하고 최후의 1인이 되세요.'}
+};
+function trq(k){return (IDIOMAS[cfg.idioma]||IDIOMAS.pt)[k]||IDIOMAS.pt[k]||k;}
+function aplicarIdioma(){
+ const lang=IDIOMAS[cfg.idioma]?cfg.idioma:'pt'; cfg.idioma=lang;
+ document.documentElement.lang=({pt:'pt-BR',en:'en',es:'es',hi:'hi',th:'th',zh:'zh-CN',ko:'ko'})[lang];
+ const set=(id,v)=>{const el=$(id);if(el)el.textContent=v;};
+ set('idiomaLabel',trq('idioma')); set('idiomaLabel',trq('idioma'));
+ const cfgTitle=document.querySelector('#config h2'); if(cfgTitle)cfgTitle.textContent=trq('config');
+ const labels=document.querySelectorAll('#config label span'); if(labels[0])labels[0].textContent=trq('volume'); if(labels[1])labels[1].textContent=trq('sens');
+ set('bHud',trq('hud')); set('voltar',trq('voltar')); set('sair',trq('sair'));
+ set('jogar',trq('jogar')); set('bTreino',trq('treino')); set('bPers',trq('pers')); set('bLoja',trq('loja')); set('bRanked',trq('ranked')); set('bModos',trq('modos')); set('bSocial',trq('social')); set('bPerfil',trq('perfil'));
+ const hint=document.querySelector('#lobbyBottom .playHint'); if(hint)hint.textContent=trq('sobrevive');
+ const sel=$('idioma'); if(sel && sel.value!==lang)sel.value=lang;
+ aplicarVolume();
+}
+
 
 /* ===== Progressão: nível, moedas, missões diárias, sequência de login, itens ===== */
 const prog = {xp:0, moedas:0, diaM:null, seq:0, loginPego:false, missoes:[], desb:{roupa:[], cabelo:[], estilo:[]}, sv:0, conq:[], passe:0, bau:0, baudia:null, xp2:null};
@@ -953,11 +980,11 @@ function iniciarAudio(){
   setInterval(agendar, 40);
 }
 function aplicarVolume(){
-  $('bMusica').textContent = 'Música: ' + (cfg.musica ? 'ligada' : 'desligada');
-  $('bSons').textContent = 'Sons: ' + (cfg.sons ? 'ligados' : 'desligados');
-  $('bDif').textContent = 'Bots: ' + (cfg.dif === 'auto' ? 'Auto (' + DIF().nome + ')' : DIF().nome);
-  $('bAjuda').textContent = 'Auxílio de mira: exclusivo do ADM no treino';
-  $('bClima').textContent = 'Clima: ' + (cfg.clima === 'auto' ? 'Sorteado por partida' : (CLIMAS[cfg.clima] || CLIMAS.dia).nome);
+  $('bMusica').textContent = trq('musica') + ': ' + (cfg.musica ? trq('ligada') : trq('desligada'));
+  $('bSons').textContent = trq('sons') + ': ' + (cfg.sons ? trq('ligados') : trq('desligados'));
+  $('bDif').textContent = trq('bots') + ': ' + (cfg.dif === 'auto' ? 'Auto (' + DIF().nome + ')' : DIF().nome);
+  $('bAjuda').textContent = trq('ajuda');
+  $('bClima').textContent = trq('clima') + ': ' + (cfg.clima === 'auto' ? trq('sorteado') : (CLIMAS[cfg.clima] || CLIMAS.dia).nome);
   if (!ac) return;
   gMestre.gain.value = cfg.volume/100;
   gMusica.gain.value = cfg.musica ? .35 : 0;
@@ -2866,6 +2893,9 @@ $('voltar').onclick = () => {
 };
 $('sair').onclick = () => { estado = 'menu'; modoTreino = false; try { restaurarModos(); } catch (e) {} if(cfgTreinoAnterior){cfg.jog=cfgTreinoAnterior.jog;cfg.dif=cfgTreinoAnterior.dif;cfgTreinoAnterior=null;} telas('inicio'); tocarTrilha('menu'); };
 $('volume').value = cfg.volume; $('sens').value = cfg.sens;
+$('idioma').value = IDIOMAS[cfg.idioma] ? cfg.idioma : 'pt';
+$('idioma').onchange = e => { cfg.idioma=e.target.value; aplicarIdioma(); salvar(); };
+aplicarIdioma();
 $('volume').oninput = e => { cfg.volume = +e.target.value; aplicarVolume(); salvar(); };
 $('sens').oninput = e => { cfg.sens = +e.target.value; salvar(); };
 $('bMusica').onclick = () => { cfg.musica = !cfg.musica; aplicarVolume(); salvar(); };
