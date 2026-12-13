@@ -2657,6 +2657,7 @@ function montarLobby3D(){
   atualizarLobbyRosto();
 }
 function atualizarPers(){
+  cfg.pele = ((Number(cfg.pele)||0)%TONS_PELE.length+TONS_PELE.length)%TONS_PELE.length;
   cfg.olhos = ((Number(cfg.olhos)||0)%OLHOS.length+OLHOS.length)%OLHOS.length;
   cfg.boca = ((Number(cfg.boca)||0)%BOCAS.length+BOCAS.length)%BOCAS.length;
   $('bRoupa').textContent = 'Roupa ◀▶'; $('bCor').textContent = 'Cor do cabelo'; $('bPele').textContent = 'Tom de pele: ' + NOMES_PELE[cfg.pele||0]; $('bEst').textContent = 'Cabelo: ' + ESTILOS[cfg.estilo];
