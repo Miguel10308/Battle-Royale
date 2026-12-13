@@ -650,7 +650,7 @@ const UQ_TEXTOS = {
  'Placar':['Leaderboard','Marcador','लीडरबोर्ड','กระดานคะแนน','排行榜','순위표']
 };
 const UQ_LANGS=['en','es','hi','th','zh','ko'];
-const UQ_TRADUZIDOS=new WeakMap(), UQ_NOS_TRADUZIDOS=new Set();
+const UQ_TRADUZIDOS=new WeakMap();
 function uqTraduzirArvore(root=document.body){
  const lang=cfg.idioma||'pt';
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
@@ -664,7 +664,7 @@ function uqTraduzirArvore(root=document.body){
    if(trim===pt){translated=arr[UQ_LANGS.indexOf(lang)];break;}
    if(pt.endsWith(' ')&&trim.startsWith(pt)){const idx=UQ_LANGS.indexOf(lang);translated=arr[idx]+trim.slice(pt.length);break;}
   }
-  if(translated&&translated!==trim){UQ_TRADUZIDOS.set(node,original);UQ_NOS_TRADUZIDOS.add(node);const desired=original.replace(trim,translated);if(node.nodeValue!==desired)node.nodeValue=desired;}
+  if(translated&&translated!==trim){UQ_TRADUZIDOS.set(node,original);const desired=original.replace(trim,translated);if(node.nodeValue!==desired)node.nodeValue=desired;}
  }
 }
 let uqObsIdioma=null;
