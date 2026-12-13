@@ -32,6 +32,27 @@ const pool = process.env.DATABASE_URL ? new Pool({
 }) : null;
 
 app.disable('x-powered-by');
+
+/* CORS restrito para testar a build HTML5 servida localmente no Android.
+   Somente estas duas origens e portas exatas recebem autorização. */
+const uqLocalTestOrigins = new Set([
+  'http://127.0.0.1:8082',
+  'http://localhost:8082'
+]);
+app.use((req, res, next) => {
+  const origin = req.headers.origin;
+  if (origin && uqLocalTestOrigins.has(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Authorization,Content-Type');
+    res.setHeader('Access-Control-Max-Age', '600');
+  }
+  if (req.method === 'OPTIONS') {
+    return res.sendStatus(origin && uqLocalTestOrigins.has(origin) ? 204 : 403);
+  }
+  next();
+});
 app.use(express.json({ limit: '256kb' }));
 app.use('/peerjs', ExpressPeerServer(server, { proxied: true, debug: false }));
 
@@ -68,7 +89,7 @@ function calcularPontosServidor(rpAtual, pos, abates, capas, totalJogadores, dif
   if (base > 0) base = Math.round(base * ({ facil: .7, normal: 1, dificil: 1.25 }[dif] || 1));
   const ev = eventoServidor();
   if (ev.rp && base > 0) base = Math.round(base * ev.rp);
-  return base + abates * 6 + capas * 3;
+  return base + abates * 2 + capas * 1;
 }
 
 function calcularXpServidor(pos, abates, capas, venceu, xp2Pendente) {
@@ -126,10 +147,13 @@ async function initDatabase() {
     role VARCHAR(12) NOT NULL DEFAULT 'player' CHECK (role IN ('player','owner')),
     game_data JSONB NOT NULL DEFAULT '{}'::jsonb,
     is_banned BOOLEAN NOT NULL DEFAULT FALSE,
+    is_verified BOOLEAN NOT NULL DEFAULT FALSE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   )`);
   await pool.query('ALTER TABLE players ADD COLUMN IF NOT EXISTS is_banned BOOLEAN NOT NULL DEFAULT FALSE');
+  await pool.query('ALTER TABLE players ADD COLUMN IF NOT EXISTS is_verified BOOLEAN NOT NULL DEFAULT FALSE');
+  await pool.query("UPDATE players SET is_verified = TRUE WHERE role = 'owner' AND is_verified = FALSE");
   await pool.query('ALTER TABLE players ADD COLUMN IF NOT EXISTS last_seen TIMESTAMPTZ');
   await pool.query('ALTER TABLE players ADD COLUMN IF NOT EXISTS current_match_id BIGINT');
   await pool.query("CREATE UNIQUE INDEX IF NOT EXISTS players_single_owner ON players (role) WHERE role = 'owner'");
@@ -232,10 +256,10 @@ async function auth(req, res, next) {
     const token = header.startsWith('Bearer ') ? header.slice(7) : '';
     if (!token) return res.status(401).json({ error: 'Entre na sua conta para continuar.' });
     const decoded = jwt.verify(token, JWT_SECRET);
-    const result = await pool.query('SELECT id, username, role, is_banned FROM players WHERE id = $1', [decoded.sub]);
+    const result = await pool.query('SELECT id, username, role, is_banned, is_verified FROM players WHERE id = $1', [decoded.sub]);
     const player = result.rows[0];
     if (!player || player.is_banned) return res.status(401).json({ error: 'Sessão inválida ou conta indisponível.' });
-    req.user = { id: String(player.id), username: player.username, role: player.role };
+    req.user = { id: String(player.id), username: player.username, role: player.role, is_verified: !!player.is_verified || player.role === 'owner' };
     tocarPresenca(req.user.id);
     next();
   } catch (_e) {
@@ -288,11 +312,11 @@ app.post('/api/auth/register', requireDatabase, authRateLimit, async (req, res) 
     }
     const passwordHash = await bcrypt.hash(password, 12);
     const result = await pool.query(
-      'INSERT INTO players (username, username_norm, password_hash, role) VALUES ($1,$2,$3,$4) RETURNING id, username, role, game_data',
+      "INSERT INTO players (username, username_norm, password_hash, role, is_verified) VALUES ($1,$2,$3,$4,$4 = 'owner') RETURNING id, username, role, is_verified, game_data",
       [username, username.toLowerCase(), passwordHash, role]
     );
     const player = result.rows[0];
-    return res.status(201).json({ token: issueToken(player), player: { username: player.username, role: player.role }, gameData: player.game_data });
+    return res.status(201).json({ token: issueToken(player), player: { username: player.username, role: player.role, is_verified: !!player.is_verified || player.role === 'owner' }, gameData: player.game_data });
   } catch (error) {
     if (error.code === '23505') return res.status(409).json({ error: 'Esse nome de usuário já está em uso ou o proprietário já foi configurado.' });
     console.error('register error:', error.message);
@@ -305,7 +329,7 @@ app.post('/api/owner/claim', requireDatabase, auth, async (req, res) => {
     if (req.user.role === 'owner') return res.json({ ok: true, role: 'owner' });
     const key = String(process.env.OWNER_SETUP_KEY || '');
     if (!key || String(req.body.ownerSetupKey || '') !== key) return res.status(403).json({ error: 'Código de propriedário inválido.' });
-    const r = await pool.query("UPDATE players SET role = 'owner' WHERE id = $1 AND role = 'player' AND NOT EXISTS (SELECT 1 FROM players WHERE role='owner') RETURNING id", [req.user.id]);
+    const r = await pool.query("UPDATE players SET role = 'owner', is_verified = TRUE WHERE id = $1 AND role = 'player' AND NOT EXISTS (SELECT 1 FROM players WHERE role='owner') RETURNING id", [req.user.id]);
     if (!r.rowCount) return res.status(409).json({ error: 'Já existe um proprietário.' });
     return res.json({ ok: true, role: 'owner' });
   } catch (e) {
@@ -323,7 +347,7 @@ app.post('/api/auth/login', requireDatabase, authRateLimit, async (req, res) => 
     if (!player || player.is_banned || !(await bcrypt.compare(password, player.password_hash))) {
       return res.status(401).json({ error: 'Nome de usuário ou senha incorretos.' });
     }
-    return res.json({ token: issueToken(player), player: { username: player.username, role: player.role }, gameData: player.game_data });
+    return res.json({ token: issueToken(player), player: { username: player.username, role: player.role, is_verified: !!player.is_verified || player.role === 'owner' }, gameData: player.game_data });
   } catch (error) {
     console.error('login error:', error.message);
     return res.status(500).json({ error: 'Não foi possível entrar agora.' });
@@ -331,10 +355,10 @@ app.post('/api/auth/login', requireDatabase, authRateLimit, async (req, res) => 
 });
 
 app.get('/api/auth/me', requireDatabase, auth, async (req, res) => {
-  const result = await pool.query('SELECT username, role, game_data FROM players WHERE id = $1', [req.user.id]);
+  const result = await pool.query('SELECT username, role, is_verified, game_data FROM players WHERE id = $1', [req.user.id]);
   if (!result.rowCount) return res.status(401).json({ error: 'Conta não encontrada.' });
   const player = result.rows[0];
-  res.json({ player: { username: player.username, role: player.role }, gameData: player.game_data });
+  res.json({ player: { username: player.username, role: player.role, is_verified: !!player.is_verified || player.role === 'owner' }, gameData: player.game_data });
 });
 
 /* ================= sanitização + guarda de progresso ===================== */
@@ -473,7 +497,7 @@ app.put('/api/game/save', requireDatabase, auth, limiter('save', 40, 60000), asy
 /* ============================ owner ====================================== */
 app.get('/api/owner/players', requireDatabase, auth, ownerOnly, async (_req, res) => {
   try {
-    const result = await pool.query(`SELECT id, username, role, is_banned, created_at, updated_at,
+    const result = await pool.query(`SELECT id, username, role, is_banned, (is_verified OR role = 'owner') AS is_verified, created_at, updated_at,
       CASE WHEN COALESCE(game_data #>> '{prog,moedas}', '') ~ '^[0-9]+$' THEN (game_data #>> '{prog,moedas}')::BIGINT ELSE 0 END AS coins
       FROM players ORDER BY created_at DESC LIMIT 250`);
     res.json({ players: result.rows });
@@ -498,6 +522,19 @@ app.patch('/api/owner/players/:id/coins', requireDatabase, auth, ownerOnly, asyn
   } catch (error) {
     console.error('owner coins error:', error.message);
     res.status(500).json({ error: 'Não foi possível atualizar as moedas.' });
+  }
+});
+
+app.patch('/api/owner/players/:id/verified', requireDatabase, auth, ownerOnly, async (req, res) => {
+  const verified = req.body && req.body.verified;
+  if (typeof verified !== 'boolean') return res.status(400).json({ error: 'Estado de verificação inválido.' });
+  try {
+    const result = await pool.query("UPDATE players SET is_verified = $1, updated_at = NOW() WHERE id = $2 AND role <> 'owner' RETURNING id, is_verified", [verified, req.params.id]);
+    if (!result.rowCount) return res.status(404).json({ error: 'Jogador não encontrado ou conta reservada.' });
+    res.json({ ok: true, verified: result.rows[0].is_verified });
+  } catch (error) {
+    console.error('owner verified error:', error.message);
+    res.status(500).json({ error: 'Não foi possível atualizar o selo.' });
   }
 });
 
@@ -532,7 +569,7 @@ let lbCache = { t: 0, top: null };
 app.get('/api/leaderboard', requireDatabase, async (_req, res) => {
   if (lbCache.top && Date.now() - lbCache.t < 60000) return res.json({ top: lbCache.top });
   try {
-    const result = await pool.query("SELECT username, game_data FROM players WHERE NOT is_banned ORDER BY updated_at DESC LIMIT 1500");
+    const result = await pool.query("SELECT username, role, is_verified, game_data FROM players WHERE NOT is_banned ORDER BY updated_at DESC LIMIT 1500");
     const top = result.rows.map(p => {
       const g = p.game_data || {};
       const ron = g.rec && g.rec.rank && g.rec.rank.on;
@@ -540,7 +577,7 @@ app.get('/api/leaderboard', requireDatabase, async (_req, res) => {
       if (!Number.isFinite(rp)) rp = Number.isFinite(Number(g.rec && g.rec.pontos)) ? Math.round(Number(g.rec.pontos)) : 0;
       const xp = g.prog && Number.isFinite(Number(g.prog.xp)) ? Math.round(Number(g.prog.xp)) : 0;
       const v = g.rec && Number.isFinite(Number(g.rec.vitorias)) ? Math.round(Number(g.rec.vitorias)) : 0;
-      return { nome: String(p.username).slice(0, 18), rp, xp, v };
+      return { nome: String(p.username).slice(0, 18), rp, xp, v, verificado: !!p.is_verified || p.role === 'owner' };
     }).filter(x => x.rp > 0).sort((a, b) => b.rp - a.rp).slice(0, 50);
     lbCache = { t: Date.now(), top };
     res.json({ top });
