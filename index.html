@@ -656,15 +656,24 @@ function uqTraduzirArvore(root=document.body){
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
  const nodes=[]; while(walker.nextNode())nodes.push(walker.currentNode);
  for(const node of nodes){
-  const original=UQ_TRADUZIDOS.get(node)||node.nodeValue;
-  if(lang==='pt'){if(UQ_TRADUZIDOS.has(node)&&node.nodeValue!==original)node.nodeValue=original;continue;}
+  const atual=node.nodeValue, registro=UQ_TRADUZIDOS.get(node);
+  // Se o jogo atualizou o texto depois da tradução, captura o novo original.
+  const original=registro&&atual===registro.translated?registro.original:atual;
+  if(lang==='pt'){
+   if(registro&&atual===registro.translated)node.nodeValue=registro.original;
+   UQ_TRADUZIDOS.delete(node); continue;
+  }
   const trim=original.trim(); if(!trim)continue;
   let translated=null;
   for(const [pt,arr] of Object.entries(UQ_TEXTOS)){
    if(trim===pt){translated=arr[UQ_LANGS.indexOf(lang)];break;}
    if(pt.endsWith(' ')&&trim.startsWith(pt)){const idx=UQ_LANGS.indexOf(lang);translated=arr[idx]+trim.slice(pt.length);break;}
   }
-  if(translated&&translated!==trim){UQ_TRADUZIDOS.set(node,original);const desired=original.replace(trim,translated);if(node.nodeValue!==desired)node.nodeValue=desired;}
+  if(translated&&translated!==trim){
+   const desired=original.replace(trim,translated);
+   UQ_TRADUZIDOS.set(node,{original,translated:desired});
+   if(atual!==desired)node.nodeValue=desired;
+  } else UQ_TRADUZIDOS.delete(node);
  }
 }
 let uqObsIdioma=null;
@@ -678,7 +687,7 @@ function aplicarIdioma(){
  const lang=IDIOMAS[cfg.idioma]?cfg.idioma:'pt'; cfg.idioma=lang;
  document.documentElement.lang=({pt:'pt-BR',en:'en',es:'es',hi:'hi',th:'th',zh:'zh-CN',ko:'ko'})[lang];
  const set=(id,v)=>{const el=$(id);if(el)el.textContent=v;};
- set('idiomaLabel',trq('idioma')); set('idiomaLabel',trq('idioma'));
+ set('idiomaLabel',trq('idioma'));
  const cfgTitle=document.querySelector('#config h2'); if(cfgTitle)cfgTitle.textContent=trq('config');
  const labels=document.querySelectorAll('#config label span'); if(labels[0])labels[0].textContent=trq('idioma'); if(labels[1])labels[1].textContent=trq('volume'); if(labels[2])labels[2].textContent=trq('sens');
  set('bHud',trq('hud')); set('voltar',trq('voltar')); set('sair',trq('sair'));
