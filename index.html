@@ -577,6 +577,76 @@ const IDIOMAS = {
  zh:{idioma:'语言',config:'设置',volume:'音量',sens:'灵敏度',musica:'音乐',ligada:'开启',desligada:'关闭',sons:'音效',ligados:'开启',desligados:'关闭',bots:'机器人',ajuda:'瞄准辅助：仅训练模式管理员可用',clima:'天气',sorteado:'每场比赛随机',hud:'自定义 HUD',voltar:'返回',sair:'退出比赛',jogar:'开始游戏',treino:'🎯 训练',pers:'角色',loja:'商店 🛒',ranked:'🏆 排位',modos:'🎮 模式',social:'👥 社交',perfil:'👤 个人资料',sobrevive:'生存下来，成为最后一人。'},
  ko:{idioma:'언어',config:'설정',volume:'음량',sens:'감도',musica:'음악',ligada:'켜짐',desligada:'꺼짐',sons:'효과음',ligados:'켜짐',desligados:'꺼짐',bots:'봇',ajuda:'조준 보조: 훈련에서 ADM 전용',clima:'날씨',sorteado:'매 경기 무작위',hud:'HUD 사용자 지정',voltar:'뒤로',sair:'매치 나가기',jogar:'플레이',treino:'🎯 훈련',pers:'캐릭터',loja:'상점 🛒',ranked:'🏆 랭크',modos:'🎮 모드',social:'👥 소셜',perfil:'👤 프로필',sobrevive:'생존하고 최후의 1인이 되세요.'}
 };
+// Tradução adicional para textos de missões, loja, HUD, menus e avisos dinâmicos.
+const UQ_TEXTOS = {
+ 'Missões & recompensas':['Missions & rewards','Misiones y recompensas','मिशन और पुरस्कार','ภารกิจและรางวัล','任务与奖励','미션 및 보상'],
+ 'Personalizar personagem':['Customize character','Personalizar personaje','किरदार अनुकूलित करें','ปรับแต่งตัวละคร','自定义角色','캐릭터 꾸미기'],
+ 'Roleta diária':['Daily roulette','Ruleta diaria','दैनिक रूलेट','วงล้อรายวัน','每日转盘','일일 룰렛'],
+ 'Resgatar dia ':'Claim day ','Reclamar día ','दिन प्राप्त करें ','รับรางวัลวันที่ ','领取第 ','일차 보상 받기 ',
+ 'Recompensa de hoje resgatada. Tem mais amanhã!':['Today’s reward claimed. More tomorrow!','¡Recompensa de hoy reclamada! ¡Mañana hay más!','आज का पुरस्कार मिल गया। कल फिर आएँ!','รับรางวัลวันนี้แล้ว พบกันพรุ่งนี้!','今日奖励已领取，明天还有！','오늘 보상을 받았어요. 내일 또 만나요!'],
+ 'Faça 3 abates':['Get 3 eliminations','Consigue 3 eliminaciones','3 एलिमिनेशन करें','กำจัด 3 คน','完成 3 次淘汰','3회 처치하기'],
+ 'Jogue 2 partidas':['Play 2 matches','Juega 2 partidas','2 मैच खेलें','เล่น 2 แมตช์','进行 2 场比赛','매치 2회 플레이'],
+ 'Fique no Top 5':['Reach the Top 5','Queda entre los 5 mejores','शीर्ष 5 में आएँ','ติดอันดับ 5 อันดับแรก','进入前五名','상위 5위 달성'],
+ 'Dê 2 capas':['Get 2 headshots','Consigue 2 disparos a la cabeza','2 हेडशॉट करें','ยิงเฮดช็อต 2 ครั้ง','完成 2 次爆头','헤드샷 2회'],
+ 'Vença uma partida':['Win a match','Gana una partida','एक मैच जीतें','ชนะ 1 แมตช์','赢得一场比赛','매치에서 승리'],
+ 'Jogue 3 partidas':['Play 3 matches','Juega 3 partidas','3 मैच खेलें','เล่น 3 แมตช์','进行 3 场比赛','매치 3회 플레이'],
+ 'Faça 5 abates hoje':['Get 5 eliminations today','Consigue 5 eliminaciones hoy','आज 5 एलिमिनेशन करें','กำจัด 5 คนวันนี้','今日完成 5 次淘汰','오늘 5회 처치'],
+ 'Escolha a arma: ':['Choose weapon: ','Elige el arma: ','हथियार चुनें: ','เลือกอาวุธ: ','选择武器：','무기 선택: '],
+ 'Cada arma guarda sua própria skin. As 30 opções podem ser equipadas separadamente.':['Each weapon saves its own skin. All 30 options can be equipped separately.','Cada arma guarda su propia apariencia. Las 30 opciones se equipan por separado.','हर हथियार की अपनी स्किन होती है। सभी 30 विकल्प अलग-अलग लगाए जा सकते हैं।','อาวุธแต่ละชิ้นมีสกินของตัวเอง สามารถใส่แยกกันได้ทั้ง 30 แบบ','每种武器都有独立皮肤，30 种外观可分别装备。','무기마다 스킨이 저장되며 30개 옵션을 각각 장착할 수 있습니다.'],
+ 'Equipado':['Equipped','Equipado','सुसज्जित','ติดตั้งแล้ว','已装备','장착됨'],
+ 'Equipar':['Equip','Equipar','सुसज्जित करें','ติดตั้ง','装备','장착'],
+ 'Comprar ':'Buy ','Comprar ','खरीदें ','ซื้อ ','购买 ','구매 ' ,
+ 'Paraquedas':['Parachutes','Paracaídas','पैराशूट','ร่มชูชีพ','降落伞','낙하산'],
+ 'Pranchas':['Boards','Tablas','बोर्ड','บอร์ด','滑板','보드'],
+ 'Traçantes':['Tracers','Trazadoras','ट्रेसर','กระสุนติดตาม','曳光弹','예광탄'],
+ 'Armas':['Weapons','Armas','हथियार','อาวุธ','武器','무기'],
+ 'Paredes de gelo':['Gloo walls','Paredes gloo','ग्लू दीवारें','กำแพงน้ำแข็ง','冰墙','빙벽'],
+ 'Granadas':['Grenades','Granadas','ग्रेनेड','ระเบิดมือ','手榴弹','수류탄'],
+ 'Salvar e voltar':['Save and return','Guardar y volver','सहेजें और लौटें','บันทึกและกลับ','保存并返回','저장 후 돌아가기'],
+ 'Arraste os botões':['Drag the buttons','Arrastra los botones','बटनों को खींचें','ลากปุ่ม','拖动按钮','버튼을 드래그하세요'],
+ 'Tamanho':['Size','Tamaño','आकार','ขนาด','大小','크기'],
+ 'Opacidade':['Opacity','Opacidad','अपारदर्शिता','ความทึบ','不透明度','불투명도'],
+ 'Restaurar':['Reset','Restaurar','रीसेट करें','รีเซ็ต','重置','초기화'],
+ 'Salvar':['Save','Guardar','सहेजें','บันทึก','保存','저장'],
+ 'Reiniciar alvos':['Reset targets','Reiniciar objetivos','लक्ष्य रीसेट करें','รีเซ็ตเป้าหมาย','重置目标','표적 재설정'],
+ 'Recarregando':['Reloading','Recargando','रीलोड हो रहा है','กำลังรีโหลด','正在装填','재장전 중'],
+ 'Sala de treino':['Training room','Sala de entrenamiento','प्रशिक्षण कक्ष','ห้องฝึกซ้อม','训练场','훈련장'],
+ 'Exploração':['Exploration','Exploración','अन्वेषण','สำรวจ','探索','탐험'],
+ 'final':['final','final','अंतिम','สุดท้าย','最终','최종'],
+ 'fechando ':'closing ','cerrando ','बंद हो रहा है ','กำลังปิด ','正在缩小 ','축소 중 ',
+ 'FOGO':['FIRE','FUEGO','फायर','ยิง','开火','발사'],
+ 'MIRA':['AIM','APUNTAR','लक्ष्य','เล็ง','瞄准','조준'],
+ 'PULAR':['JUMP','SALTAR','कूदें','กระโดด','跳跃','점프'],
+ 'AGACHA':['CROUCH','AGACHARSE','झुकें','ย่อตัว','蹲下','앉기'],
+ 'RECAR.':['RELOAD','RECARGAR','रीलोड','รีโหลด','装填','재장전'],
+ 'TROCAR':['SWAP','CAMBIAR','बदलें','สลับ','切换','교체'],
+ 'KIT':['MEDKIT','BOTIQUÍN','मेडकिट','ชุดปฐมพยาบาล','医疗包','구급상자'],
+ 'GRAN.':['GREN.','GRAN.','ग्रेनेड','ระเบิด','手雷','수류탄'],
+ 'GELO':['GLOO','GLOO','ग्लू','กำแพงน้ำแข็ง','冰墙','빙벽']
+};
+const UQ_LANGS=['en','es','hi','th','zh','ko'];
+const UQ_TRADUZIDOS=new WeakMap();
+function uqTraduzirArvore(root=document.body){
+ const lang=cfg.idioma||'pt'; if(lang==='pt')return;
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+ const nodes=[]; while(walker.nextNode())nodes.push(walker.currentNode);
+ for(const node of nodes){
+  const original=UQ_TRADUZIDOS.get(node)||node.nodeValue;
+  const trim=original.trim(); if(!trim)continue;
+  let translated=null;
+  for(const [pt,arr] of Object.entries(UQ_TEXTOS)){
+   if(trim===pt){translated=arr[UQ_LANGS.indexOf(lang)];break;}
+   if(pt.endsWith(' ')&&trim.startsWith(pt)){const idx=UQ_LANGS.indexOf(lang);translated=arr[idx]+trim.slice(pt.length);break;}
+  }
+  if(translated&&translated!==trim){UQ_TRADUZIDOS.set(node,original);node.nodeValue=original.replace(trim,translated);}
+ }
+}
+let uqObsIdioma=null;
+function uqIniciarTraducaoDinamica(){
+ if(uqObsIdioma||!document.body)return;
+ uqObsIdioma=new MutationObserver(muts=>{for(const m of muts){if(m.type==='childList'){for(const n of m.addedNodes)if(n.nodeType===1)uqTraduzirArvore(n);else if(n.nodeType===3)uqTraduzirArvore(n.parentElement||document.body);}else if(m.type==='characterData')uqTraduzirArvore(m.target.parentElement||document.body);}});
+ uqObsIdioma.observe(document.body,{childList:true,subtree:true,characterData:true});
+}
 function trq(k){return (IDIOMAS[cfg.idioma]||IDIOMAS.pt)[k]||IDIOMAS.pt[k]||k;}
 function aplicarIdioma(){
  const lang=IDIOMAS[cfg.idioma]?cfg.idioma:'pt'; cfg.idioma=lang;
@@ -590,6 +660,7 @@ function aplicarIdioma(){
  const hint=document.querySelector('#lobbyBottom .playHint'); if(hint)hint.textContent=trq('sobrevive');
  const sel=$('idioma'); if(sel && sel.value!==lang)sel.value=lang;
  aplicarVolume();
+ uqIniciarTraducaoDinamica(); uqTraduzirArvore();
 }
 
 
