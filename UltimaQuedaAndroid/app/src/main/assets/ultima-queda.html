@@ -512,7 +512,7 @@ const FASES = [[40,32,140,2],[30,26,80,3],[25,22,40,5],[18,20,18,8],[14,22,0,12]
 const cfg = {skinsArma:{}, volume:70, sens:100, musica:true, sons:true, dif:'auto', clima:'auto', jog:30, nome:'', hud:{}, hudEsc:100, hudOp:100, roupa:0, cabelo:0, estilo:0, olhos:0, boca:0, traje:0, pq:0, prancha:0, hab:0, tr:0, ajuda:false, armas:0, gelo:0, granada:0, sensDono:100};
 // dificuldade dos bots e clima do mapa
 const DIFS = {facil:{nome:'Fácil',erro:1.8,dano:.4,reacao:1.6,cab:.03}, normal:{nome:'Normal',erro:1,dano:.55,reacao:1,cab:.07}, dificil:{nome:'Difícil',erro:.55,dano:.8,reacao:.6,cab:.13}};
-const CLIMAS = {dia:{nome:'Dia',ceu:0x8ecae6,hemi:.85,sol:.65,solCor:0xfff0cc,far:300}, tarde:{nome:'Entardecer',ceu:0xf4a261,hemi:.7,sol:.7,solCor:0xff9f43,far:260}, noite:{nome:'Noite',ceu:0x0b1530,hemi:.4,sol:.2,solCor:0x8aa5ff,far:180}, nevoa:{nome:'Névoa',ceu:0xb9c6cc,hemi:.62,sol:.42,solCor:0xdfe8ee,far:110}};
+const CLIMAS = {dia:{nome:'Dia',ceu:0x8ecae6,hemi:.95,sol:.85,solCor:0xfff0cc,far:300}, tarde:{nome:'Entardecer',ceu:0xf4a261,hemi:.7,sol:.7,solCor:0xff9f43,far:260}, noite:{nome:'Noite',ceu:0x0b1530,hemi:.4,sol:.2,solCor:0x8aa5ff,far:180}, nevoa:{nome:'Névoa',ceu:0xb9c6cc,hemi:.62,sol:.42,solCor:0xdfe8ee,far:110}};
 const NIVEL_BOT = [   // um nível por patente: bots erram menos, reagem mais rápido, usam gelo e granadas melhor
   {nome:'Novatos',erro:2.1,dano:.35,reacao:1.9,cab:.02,vel:.9,ge:0,gran:.3},
   {nome:'Casuais',erro:1.55,dano:.45,reacao:1.5,cab:.04,vel:.95,ge:.1,gran:.6},
@@ -3985,6 +3985,7 @@ function uqPrepararMundo() {
   mundo = new THREE.Group(); cena.add(mundo);
   colisores = []; casas = []; morros = []; itens = []; arvores = []; caixas = []; lagos = []; rochas = []; placas = []; neve = null;
   uqPoisMapa = [];
+  window.uqEscadas = [];
   window.BUNKER = null;
 }
 
@@ -4045,15 +4046,25 @@ function uqArvoresInst(lista) {
 }
 
 /* Escada real: degraus ≤0,45 (o controlador sobe degraus automaticamente). */
-function uqEscada(x, y, z, dirX, dirZ, larg, n, cor) {
-  const passo = .5, ah = .34;
+function uqEscada(x, y, z, dirX, dirZ, larg, n, cor, passo) {
+  passo = passo || .5;
+  const ah = .34;
+  const g = { topoY: 0, topoX: 0, topoZ: 0, passos: [] };
   for (let i = 0; i < n; i++) {
     const sx = x + dirX * passo * (i + .5), sz = z + dirZ * passo * (i + .5);
     const w = dirX ? passo : larg, d = dirZ ? passo : larg;
-    cubo(mundo, cor, w, ah * (i + 1), d, sx, y + ah * (i + 1) / 2, sz);
-    colisor(sx, y, sz, w, ah * (i + 1), d);
+    const alt = ah * (i + 1);
+    const cub = cubo(mundo, cor, w, alt, d, sx, y + alt / 2, sz);
+    cub.userData.escada = true;
+    colisor(sx, y, sz, w, alt, d);
+    g.passos.push({ x: sx, z: sz, y0: y, y1: y + alt, w: w, d: d });
   }
-  return { topoY: y + ah * n, topoX: x + dirX * passo * n, topoZ: z + dirZ * passo * n };
+  g.topoY = y + ah * n;
+  g.topoX = x + dirX * passo * n;
+  g.topoZ = z + dirZ * passo * n;
+  g.dirX = dirX; g.dirZ = dirZ; g.larg = larg; g.passo = passo;
+  window.uqEscadas.push(g);
+  return g;
 }
 
 /* Parede com vão de porta (2 segmentos + verga). */
@@ -4185,6 +4196,7 @@ function gerarCidade() {
       const ang = a * 1.05, bx = Math.cos(ang) * 10, bz = Math.sin(ang) * 10;
       cubo(mundo, 0x6d4c33, 2.4, .18, .7, bx, altura(bx, bz) + .55, bz);
       cubo(mundo, 0x55402c, 2.4, .55, .14, bx, altura(bx, bz) + .85, bz + (Math.abs(bz) > Math.abs(bx) ? .4 : 0));
+      for (const s2 of [-1, 1]) cubo(mundo, 0x55402c, .16, .46, .6, bx + s2 * 1.05, altura(bx, bz) + .23, bz);  // pernas
       colisor(bx, altura(bx, bz), bz, 2.4, .8, .8);
     }
     uqPoisMapa.push({ nome: 'Praça da Fonte', x: 0, z: 0, r: 26 });
@@ -4232,8 +4244,22 @@ function gerarCidade() {
 
 function uqPredioCidade(l, corP) {
   const { x, z, w, d } = l, y = l.y || altura(x, z);
-  const andares = l.marco ? (l.tipo === 'shopping' ? 2 : 3) : (Math.random() < .3 ? 3 : Math.random() < .6 ? 2 : 1);
+  let andares = l.marco ? (l.tipo === 'shopping' ? 2 : 3) : (Math.random() < .3 ? 3 : Math.random() < .6 ? 2 : 1);
   const A = 3.3, esp = .4, marco = l.marco;
+  /* A escada precisa caber na profundidade do lote: ajusta andares/degrau antes. */
+  const disp = d - 3;
+  let passoE = .5, nE = Math.round((A * andares) / .34);
+  if (nE * passoE > disp) {
+    passoE = disp / nE;
+    /* passo < .5 cria "zona morta": o capsule (.4) encosta no degrau+2 e o
+       chaoEm (.28) ainda não alcança o degrau+1 — o jogador trava p/ sempre. */
+    if (passoE < .5) {
+      andares = Math.max(1, Math.floor(disp / (A * .5 / .34)));
+      nE = Math.round((A * andares) / .34);
+      passoE = Math.min(.5, disp / nE);
+      if (nE * passoE > disp) { nE = Math.floor(disp / .5); passoE = disp / nE; }
+    }
+  }
   /* Base + entrada (frente para a rua mais próxima = lado z). */
   const frente = l.lado || (z > 0 ? -1 : 1);
   cubo(mundo, 0x9c9c92, w + 2.4, .12, d + 2.4, x, y + .04, z);              // calçada
@@ -4244,20 +4270,22 @@ function uqPredioCidade(l, corP) {
     const px = x + s * w / 2;
     parede(px, y, z, esp, A, d, corP);
   }
-  /* Interior: divisórias com porta + móveis. */
+  /* Interior: divisórias com porta + móveis (divisória deslocada p/ não cruzar a escada). */
   const divY = y;
-  uqMuroInterno(x - w * .18, divY, z, w * .5, A - .2, .3, 0x8d8578, 'x');
+  const divX0 = x - w / 2 + 3.2, divX1 = x + w * .07;
+  if (divX1 - divX0 > 2.1) uqMuroInterno((divX0 + divX1) / 2, divY, z, divX1 - divX0, A - .2, .3, 0x8d8578, 'x');
   if (w > 16) uqMuroInterno(x + w * .2, divY, z - d * .15, .3, A - .2, d * .5, 0x8d8578, 'z');
   parede(x - w * .3, y + .1, zFundo + frente * 1.2, 2.6, 1.7, .55, 0x6f4a22);   // estante
   colisor(x - w * .3, y + .1, zFundo + frente * 1.2, 2.6, 1.7, .55);
   parede(x + w * .25, y + .1, z + 1, 1.7, .85, .85, 0x8b5e34);                  // mesa
   colisor(x + w * .25, y + .1, z + 1, 1.7, .85, .85);
-  /* Laje + escada até o último andar (acesso real aos andares de cima). */
-  const esc = uqEscada(x - w / 2 + 1.4, y, zFundo + frente * 2, 0, -frente, 2.6, Math.round((A * andares) / .34), 0x9a9186);
+  /* Laje + escada até o último andar (acesso real aos andares de cima).
+     A escada SÓBE para dentro do prédio (dir = +frente), partindo2m do fundo. */
+  const esc = uqEscada(x - w / 2 + 1.4, y, zFundo + frente * 2, 0, frente, 2.6, nE, 0x9a9186, passoE);
   for (let a = 1; a <= andares; a++) {
     const yy = y + A * a;
-    /* laje com vãos (buraco da escada em x-w/2+1.4..+4) */
-    const holeX0 = x - w / 2 + 1.2, holeX1 = x - w / 2 + 4.2;
+    /* laje com vãos (vão cobre toda a escada, encostado na parede esquerda) */
+    const holeX0 = x - w / 2 + .2, holeX1 = x - w / 2 + 3.0;
     const seg1 = holeX0 - (x - w / 2), seg2 = (x + w / 2) - holeX1;
     if (seg1 > .3) parede(x - w / 2 + seg1 / 2, yy - .3, z, seg1, .3, d, 0xb7b0a4);
     if (seg2 > .3) parede(holeX1 + seg2 / 2, yy - .3, z, seg2, .3, d, 0xb7b0a4);
@@ -4461,14 +4489,19 @@ function uqRefugio(c) {
 
 function uqMirante(c) {
   const { x, z, w, d } = c, y = c.y || altura(x, z);
+  /* Postos + plataforma a6m: escada interna com passo.45 (o probe do controlador
+     só sobe degraus com profundidade ≥ ~.45 — .34 travava no2º degrau). */
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-    cubo(mundo, 0x6d4c33, .5, 9, .5, x + sx * (w / 2 - .6), y + 4.5, z + sz * (d / 2 - .6));
-    colisor(x + sx * (w / 2 - .6), y, z + sz * (d / 2 - .6), .5, 9, .5);
+    cubo(mundo, 0x6d4c33, .5, 5.4, .5, x + sx * (w / 2 - .6), y + 2.7, z + sz * (d / 2 - .6));
+    colisor(x + sx * (w / 2 - .6), y, z + sz * (d / 2 - .6), .5, 5.4, .5);
   }
-  const plat = y + 9;
-  parede(x, plat, z, w, .3, d, 0x7a5a3a);
+  const plat = y + 5.4;
+  /* Laje em3 peças com VÃO onde a escada sobe (degraus de topo ficam a céu aberto). */
+  parede((x - w / 2 + x - 1.5) / 2, plat, z, (x - 1.5) - (x - w / 2), .3, d, 0x7a5a3a);
+  parede((x + 1.5 + x + w / 2) / 2, plat, z, (x + w / 2) - (x + 1.5), .3, d, 0x7a5a3a);
+  parede(x, plat, (z + .5 + z + d / 2) / 2, 3, .3, (z + d / 2) - (z + .5), 0x7a5a3a);
   for (const s of [-1, 1]) { parede(x + s * w / 2, plat + .3, z, .2, 1, d, 0x6d4c33); parede(x, plat + .3, z + s * d / 2, w, 1, .2, 0x6d4c33); }
-  const esc = uqEscada(x, y, z + d / 2 + .4, 0, -1, 2.4, Math.round(9 / .34), 0x6d4c33);
+  const esc = uqEscada(x, y, z + d / 2 - .3, 0, -1, 2.4, 16, 0x6d4c33, .5);
   /* toldo */
   const toldo = new THREE.Mesh(new THREE.ConeGeometry(w * .75, 2.4, 4), mat(0x4a3626));
   toldo.position.set(x, plat + 3.4, z); toldo.rotation.y = Math.PI / 4; mundo.add(toldo);
@@ -4531,9 +4564,10 @@ function uqJardim(c) {
   /* arco de flores */
   for (const s of [-1, 1]) cubo(mundo, 0x6d4c33, .3, 3, .3, x + s * 2, y + 1.5, z + d / 2 - 2);
   cubo(mundo, 0x9dc97f, 4.6, .5, .5, x, y + 3.1, z + d / 2 - 2);
-  /* banco */
+  /* banco (com pernas — antes flutuava) */
   cubo(mundo, 0x6d4c33, 2.6, .18, .7, x + 4, y + .55, z + 3);
   cubo(mundo, 0x55402c, 2.6, .6, .14, x + 4, y + .85, z + 3.35);
+  for (const s2 of [-1, 1]) cubo(mundo, 0x55402c, .16, .46, .6, x + 4 + s2 * 1.15, y + .23, z + 3);
   colisor(x + 4, y, z + 3, 2.6, .8, .8);
 }
 
@@ -4598,20 +4632,24 @@ function gerarIndustrial() {
     }
   }
 
-  /* Torre de controle. */
+  /* Torre de controle: paredes9m + cabine com vão p/ escada interna (passo.34). */
   {
     const { x, z, w, d } = torre, y = torre.y || altura(x, z);
-    parede(x, y, z - d / 2, w, 10, .5, 0x9a9488); parede(x, y, z + d / 2, w, 10, .5, 0x9a9488);
-    parede(x - w / 2, y, z, .5, 10, d, 0x9a9488);
-    uqPortao(x + w / 2, y, z, .5, 10, d, 0x9a9488, 'z', 2.4);
-    const cab = y + 10;
-    parede(x, cab, z, w + 2.4, .4, d + 2.4, 0x6f6a5f);
+    parede(x, y, z - d / 2, w, 6, .5, 0x9a9488); parede(x, y, z + d / 2, w, 6, .5, 0x9a9488);
+    parede(x - w / 2, y, z, .5, 6, d, 0x9a9488);
+    uqPortao(x + w / 2, y, z, .5, 6, d, 0x9a9488, 'z', 2.4);
+    const cab = y + 5.9;   /* piso5.9..6.3: degrau de topo (6.12) encosta em cima */
+    /* Piso da cabine em3 peções com vão [x±1.3] onde a escada sobe. */
+    const hwT = 1.3, mei = w / 2 + 1.2;
+    parede((x - mei + x - hwT) / 2, cab, z, (x - hwT) - (x - mei), .4, d + 2.4, 0x6f6a5f);
+    parede((x + hwT + x + mei) / 2, cab, z, (x + mei) - (x + hwT), .4, d + 2.4, 0x6f6a5f);
+    parede(x, cab, (z - .5 + z + d / 2 + 1.2) / 2, hwT * 2, .4, (z + d / 2 + 1.2) - (z - .5), 0x6f6a5f);
     for (const s2 of [-1, 1]) { parede(x + s2 * (w / 2 + 1), cab + .4, z, .3, 2.6, d + 2.4, 0x27333c); parede(x, cab + .4, z + s2 * (d / 2 + 1), w + 2.4, 2.6, .3, 0x27333c); }
     parede(x, cab + 3, z, w + 2.8, .4, d + 2.8, 0x55524b);
-    uqEscada(x, y, z + d / 2 + .5, 0, -1, 2.2, Math.round(10 / .34), 0x6f6a5f);
-    cubo(mundo, 0xd8b23a, .3, 5, .3, x + w / 2, y + 15, z);                 /* antena */
+    uqEscada(x, y, z + d / 2 - .4, 0, -1, 2.2, 18, 0x6f6a5f, .5);
+    cubo(mundo, 0xd8b23a, .3, 5, .3, x + w / 2, y + 11.1, z);               /* antena */
     const luzT = new THREE.Mesh(new THREE.SphereGeometry(.4, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff4d4d }));
-    luzT.position.set(x + w / 2, y + 17.6, z); mundo.add(luzT);
+    luzT.position.set(x + w / 2, y + 13.7, z); mundo.add(luzT);
   }
 
   /* Pátio de contêineres (pilhas escalonadas = rotas alternativas). */
@@ -4626,16 +4664,17 @@ function gerarIndustrial() {
         const y = y0 + k * 2.7;
         cubo(mundo, cores[(i + k) % cores.length], 7, 2.6, 2.9, cx, y + 1.3, cz);
         /* corrugação */
-        for (let r = -2; r <= 2; r++) cubo(mundo, 0x00000022 ? 0x222222 : 0x222222, .1, 2.4, 2.95, cx + r * 1.3, y + 1.3, cz);
+        for (let r = -2; r <= 2; r++) cubo(mundo, 0x222222, .1, 2.4, 2.95, cx + r * 1.3, y + 1.3, cz);
         colisor(cx, y, cz, 7, 2.6, 2.9);
       }
-      /* degraus de contenção para subir (≤.45) */
-      const yTop = y0 + n * 2.7;
-      for (let s2 = 0; s2 < Math.ceil((n * 2.7) / .42); s2++) {
-        const sx = cx + 4.2 + s2 * .0;
-        const sy = y0 + s2 * .42;
-        cubo(mundo, 0x9aa1ad, 1.2, sy - y0 + .42, 1.4, cx + 4.4, (y0 + sy + .42) / 2, cz + s2 * .5 - 1);
-        colisor(cx + 4.4, y0, cz + s2 * .5 - 1, 1.2, sy - y0 + .42, 1.4);
+      /* escada de contenção ao lado: leque em Z (cabe no corredor de6.1m entre filas) */
+      const altC = n * 2.7, mC = Math.ceil(altC / .42), dirZ = cz < z ? 1 : -1;
+      for (let k = 0; k < mC; k++) {
+        const hcol = altC - k * .42;
+        if (hcol <= .05) break;
+        const szk = cz + dirZ * (1.6 + k * .3);
+        cubo(mundo, 0x9aa1ad, 1.4, hcol, .3, cx, y0 + hcol / 2, szk);
+        colisor(cx, y0, szk, 1.4, hcol, .3);
       }
     }
   }
@@ -4657,8 +4696,10 @@ function gerarIndustrial() {
     const vy = altura(fx + 1.4, -30);
     cubo(mundo, 0x7d4a3a, 3, 3, 12, fx + 1.4, vy + 1.8, -30);
     cubo(mundo, 0x5b362b, 3.2, .4, 12.2, fx + 1.4, vy + 3.5, -30);
-    colisor(fx + 1.4, vy, -30, 3, 3.5, 12);
-    uqEscada(fx + 4.6, vy, -30, -1, 0, 2, 6, 0x6f6a5f);
+    colisor(fx + 1.4, vy, -30, 3, 3.7, 12);
+    /* escada EXTERNA a partir do chão (antes ela atravessava o corpo do vagão) */
+    uqEscada(fx + 7.85, vy, -30, -1, 0, 2, 10, 0x6f6a5f);
+    window.uqEscadas[window.uqEscadas.length - 1].externa = true;
   }
 
   /* Tubulações suspensas (passagem por baixo). */
@@ -4718,8 +4759,10 @@ function uqGalpao(g) {
   if (w >= 30) {
     const mz = z - frente * (d / 4);
     parede(x, y + 3.4, mz, w - 2, .35, d / 2 - 1, 0x7d766b);
-    for (let i = 0; i < 10; i++) { /* escada lateral */
-      const sx = x - w / 2 + 1.6, sz = mz + frente * (d / 4 - 1) - i * .5 * frente;
+    /* escada lateral: sobe TODA fora da laje e monta na borda livre (sem teto baixo) */
+    const aresta = mz + frente * (d / 2 - 1) / 2;
+    for (let i = 0; i < 10; i++) {
+      const sx = x - w / 2 + 1.6, sz = aresta + frente * (.4 + (9 - i) * .5);
       const sy = y + i * .34;
       cubo(mundo, 0x8f8a80, 2.4, sy - y + .34, .5, sx, (y + sy + .34) / 2, sz);
       colisor(sx, y, sz, 2.4, sy - y + .34, .5);
