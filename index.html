@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
+<script src="https://sdk.crazygames.com/crazygames-sdk-v3.js" defer></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Última Queda</title>
 <meta name="claude:search" content="Última Queda is a 3D battle royale shooter game played in the browser, with touch controls. You drop in, loot weapons, watch the minimap and health bar, and try to be the last one standing. Similar to Fortnite or Free Fire. Ice walls are crystal-like and bots build them too, bot skill grows with rank, and winning triggers a champion celebration. Characters have jointed arms and legs and each weapon has its own model. Includes ranks, daily missions, a daily login streak, coins, a free season pass, chests, achievements, a player profile and weekend bonuses, and unlockable character looks.">
@@ -2422,6 +2423,7 @@ function telas(nome){
   if (nome !== null) mostrar('explorHud', false);
   mostrar('kc', false);
   const jogo = nome === null;
+  try { window.UQCrazyGames?.setGameplay(jogo && estado === 'jogando'); } catch (e) {}
   mostrar('treinoReset', jogo && modoTreino);
   mostrar('hud', jogo); mostrar('bPausa', jogo); mostrar('toque', jogo && toque);
 }
@@ -2499,7 +2501,9 @@ function confete(){
 }
 function terminar(venceu, pos){
   if (estado !== 'jogando') return;
-  estado = 'fim'; soltarTudo(); ligarVento(false); jingle(venceu);
+  estado = 'fim';
+  try { window.UQCrazyGames?.setGameplay(false); if (venceu) window.UQCrazyGames?.happyTime(); } catch (e) {}
+  soltarTudo(); ligarVento(false); jingle(venceu);
   if (venceu) { jogador.celebra = true; jogador.celT = performance.now(); jogador.m.g.visible = true; ['hud','toque','bPausa'].forEach(i => mostrar(i, false)); }
   if (!venceu && jogador.assassino) { $('kc').textContent = '☠ Eliminado por ' + jogador.assassino.nome; mostrar('kc', true); mostrar('toque', false); mostrar('bPausa', false); jogador.killT = performance.now(); }
   if (document.exitPointerLock) document.exitPointerLock();
@@ -5461,5 +5465,76 @@ try { if (typeof atualizarDia === 'function') atualizarDia(); } catch (e) {}
 try { if (typeof mostrarProg === 'function') mostrarProg(); } catch (e) {}
 try { if (typeof estado !== 'undefined' && estado === 'menu') { if (typeof gerarMundo === 'function') gerarMundo(); if (typeof telas === 'function') telas('inicio'); } } catch (e) {}
 </script>
+
+<script>
+/* ===== Integração CrazyGames HTML5 SDK v3 =====
+   O jogo continua funcionando normalmente fora da plataforma.
+   Chamadas do SDK só são feitas após init e em ambientes suportados. */
+(function () {
+  let ready = false;
+  let wantsGameplay = false;
+  let gameplayActive = false;
+
+  function sdk() {
+    return window.CrazyGames && window.CrazyGames.SDK;
+  }
+
+  function supported(instance) {
+    return !!instance && instance.environment !== 'disabled' &&
+      instance.environment !== 'uninitialized';
+  }
+
+  function syncGameplay() {
+    if (!ready) return;
+    const instance = sdk();
+    if (!supported(instance) || !instance.game) return;
+    try {
+      if (wantsGameplay && !gameplayActive) {
+        instance.game.gameplayStart();
+        gameplayActive = true;
+      } else if (!wantsGameplay && gameplayActive) {
+        instance.game.gameplayStop();
+        gameplayActive = false;
+      }
+    } catch (error) {
+      console.warn('[CrazyGames] gameplay lifecycle:', error);
+    }
+  }
+
+  window.UQCrazyGames = {
+    setGameplay(active) {
+      wantsGameplay = !!active;
+      syncGameplay();
+    },
+    happyTime() {
+      const instance = sdk();
+      if (!ready || !supported(instance) || !instance.game) return;
+      try { instance.game.happytime(); }
+      catch (error) { console.warn('[CrazyGames] happytime:', error); }
+    },
+    isReady() { return ready; }
+  };
+
+  async function initializeCrazyGames() {
+    const instance = sdk();
+    if (!instance || typeof instance.init !== 'function') return;
+    try {
+      await instance.init();
+      ready = true;
+      console.info('[CrazyGames] SDK v3 initialized:', instance.environment);
+      syncGameplay();
+    } catch (error) {
+      console.warn('[CrazyGames] SDK initialization unavailable; standalone mode remains active.', error);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initializeCrazyGames, { once: true });
+  } else {
+    initializeCrazyGames();
+  }
+})();
+</script>
+
 </body>
 </html>
