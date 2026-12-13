@@ -543,7 +543,7 @@ function calcularPontos(pos, abates, capas){
   const dif = cfg.dif === 'auto' ? AUTO[Math.min(idx, AUTO.length-1)] : difChave();
   if (base > 0) base = Math.round(base*({facil:.7, normal:1, dificil:1.25}[dif] || 1));
   try { const ev = eventoDoDia(); if (ev && ev.rp) base = Math.round(base * ev.rp); } catch (e) {}
-  return base + abates*6 + capas*3;
+  return base + abates*2 + capas*1;
 }
 // recordes salvos
 const rec = {partidas:0, vitorias:0, abates:0, capas:0, melhor:0, pontos:0};

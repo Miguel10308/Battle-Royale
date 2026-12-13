@@ -89,7 +89,7 @@ function calcularPontosServidor(rpAtual, pos, abates, capas, totalJogadores, dif
   if (base > 0) base = Math.round(base * ({ facil: .7, normal: 1, dificil: 1.25 }[dif] || 1));
   const ev = eventoServidor();
   if (ev.rp && base > 0) base = Math.round(base * ev.rp);
-  return base + abates * 6 + capas * 3;
+  return base + abates * 2 + capas * 1;
 }
 
 function calcularXpServidor(pos, abates, capas, venceu, xp2Pendente) {
