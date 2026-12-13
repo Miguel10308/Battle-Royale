@@ -2685,10 +2685,11 @@ function atualizarPers(){
   $('bOlhos').textContent = 'Olhos: ' + OLHOS[cfg.olhos||0].nome;
   $('bBoca').textContent = 'Boca: ' + BOCAS[cfg.boca||0].nome;
   const e = cfg.estilo, h = $('pHair').style;
-  $('pCab').style.cssText = 'left:27px;top:15px;width:50px;height:48px;border-radius:34%;background:' + hex(TONS_PELE[cfg.pele||0]) + ';overflow:hidden;border:2px solid #6e4328';
+  $('pCab').style.cssText = 'position:relative;left:27px;top:15px;width:50px;height:48px;border-radius:34%;background:' + hex(TONS_PELE[cfg.pele||0]) + ';overflow:hidden;border:2px solid #6e4328';
   $('pCorpo').style.cssText = 'left:19px;top:64px;width:68px;height:76px;border-radius:13px 13px 5px 5px;background:' + hex(ROUPAS[cfg.roupa]);
   h.cssText = 'background:' + hex(CABELOS[cfg.cabelo]) + ';display:' + (e===3?'none':'block') + ';' +
     (e===0 ? 'left:26px;top:7px;width:52px;height:15px;z-index:4;border-radius:50% 50% 8% 8%' : e===1 ? 'left:26px;top:7px;width:52px;height:54px;z-index:4;border-radius:50% 50% 8% 8%' : 'left:47px;top:0;width:12px;height:25px;z-index:4');
+  if (e===4 || e===5) { const v=[.82,1,1.22][cfg.volume]; h.cssText='background:'+hex(CABELOS[cfg.cabelo])+';display:block;position:absolute;left:'+(e===4?22:20)+'px;top:'+(e===4?0:-5)+'px;width:'+(e===4?58:62)*v+'px;height:'+(e===4?30:56)*v+'px;z-index:4;border-radius:50%'; }
   const olhoEl = $('pOlhos'); olhoEl.style.opacity = cfg.olhos===4 ? '.8' : '1';
   const iris = [0x4b3428,0x18a8e0,0x2f9e44,0x4de7ff,0x4b3428,0x9b5de5][cfg.olhos||0];
   olhoEl.querySelectorAll('i').forEach(i => { i.style.background = cfg.olhos===3 ? '#172235' : '#fff'; i.style.borderRadius = cfg.olhos===3 ? '2px' : '50%'; i.style.height = cfg.olhos===4 ? '2px' : '8px'; i.style.marginTop = cfg.olhos===4 ? '3px' : '0'; i.style.borderColor = hex(iris); });
@@ -2700,6 +2701,8 @@ function atualizarPers(){
     'border:0;border-radius:50%;background:#d94870;height:5px;top:35px',
     'border:0;border-radius:2px;background:#482025;height:8px;top:34px' ];
   bocaEl.style.cssText = 'left:18px;width:15px;z-index:5;' + bocasCss[cfg.boca||0];
+  let pm=$('pMascara'); if(!pm){pm=document.createElement('div');pm.id='pMascara';$('pCab').appendChild(pm);}
+  pm.style.cssText=cfg.mascara?'position:absolute;left:8px;top:31px;width:31px;height:10px;z-index:8;border-radius:3px 3px 7px 7px;background:'+hex(CORES_MASCARAS[cfg.mascara])+';border:1px solid #111;box-shadow:0 1px 2px #0008':'display:none';
   persLoja();
   if (lobbyAvatarRoot) atualizarLobbyRosto();
 }
