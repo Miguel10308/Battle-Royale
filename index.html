@@ -1559,41 +1559,60 @@ function criarModelo(cor, ap, pai = mundo){
   if (ap) {
     const hc = CABELOS[ap.cabelo] || CABELOS[0], es = Number(ap.estilo)||0;
     const vol = [0.82,1,1.22][Math.max(0,Math.min(2,Number(ap.volumeCabelo ?? 1)))];
-    if (es < 2) { cubo(cabecaG,hc,.4*vol,.14*vol,.4*vol,0,.42,0); if(es===1)cubo(cabecaG,hc,.4*vol,.55*vol,.1*vol,0,.16,.22); }
-    if (es === 2) cubo(cabecaG,hc,.1*vol,.22*vol,.44*vol,0,.48,0);
-    if (es === 4) { for (let n=0;n<19;n++) { const a=n/19*Math.PI*2, y=n%3===0?.47:.42, r=n%3===0?.205:.17; junta(cabecaG,hc,.075*vol,Math.cos(a)*r,y,Math.sin(a)*r*.78); } junta(cabecaG,hc,.18*vol,0,.46,0); }
-    if (es === 5) { junta(cabecaG,hc,.255*vol,0,.43,0); for(const x of [-.19,.19]) junta(cabecaG,hc,.13*vol,x,.35,0); }
+    // Base contínua: touca de cabelo cobre topo e contorna toda a cabeça.
+    const capGeo = new THREE.SphereGeometry(1,18,12,0,Math.PI*2,0,Math.PI/2);
+    const cap = new THREE.Mesh(capGeo, rostoMat(hc));
+    cap.scale.set(.405*vol,.25*vol,.405*vol); cap.position.set(0,.31,0); cabecaG.add(cap);
+    if (es === 0) { // curto: laterais e nuca preenchidas
+      cubo(cabecaG,hc,.12,.24,.29,-.34,.22,.015);
+      cubo(cabecaG,hc,.12,.24,.29,.34,.22,.015);
+      cubo(cabecaG,hc,.34,.19,.12,0,.16,.32);
+      cubo(cabecaG,hc,.28,.075,.13,0,.43,-.20);
+    } else if (es === 1) { // longo: queda visível atrás e dos dois lados
+      cubo(cabecaG,hc,.16,.48,.22,-.31,.02,.13);
+      cubo(cabecaG,hc,.16,.48,.22,.31,.02,.13);
+      cubo(cabecaG,hc,.48,.52,.17,0,-.015,.31);
+      cubo(cabecaG,hc,.34,.10,.13,0,.40,-.22);
+    } else if (es === 2) { // moicano com laterais raspadas
+      cubo(cabecaG,hc,.12,.30,.16,0,.49,.015);
+      cubo(cabecaG,hc,.10,.12,.31,0,.34,.015);
+    } else if (es === 4) { // cacheado: cachos ao redor, inclusive atrás
+      for (let n=0;n<28;n++) { const a=n/28*Math.PI*2; junta(cabecaG,hc,.066*vol,Math.cos(a)*.31,.31+(n%3)*.045,Math.sin(a)*.31); }
+      for(let n=0;n<9;n++){const a=n/9*Math.PI*2;junta(cabecaG,hc,.07*vol,Math.cos(a)*.19,.43,Math.sin(a)*.19);}
+    } else if (es === 5) { // black power arredondado e volumoso em 360 graus
+      junta(cabecaG,hc,.29*vol,0,.34,0);
+      for(let n=0;n<24;n++){const a=n/24*Math.PI*2;junta(cabecaG,hc,.105*vol,Math.cos(a)*.27,.30,Math.sin(a)*.27);}
+    }
     const mi = Math.max(0,Math.min(MASCARAS.length-1,Number(ap.mascara)||0));
     if (mi > 0) {
-      const mc = CORES_MASCARAS[mi];
-      // Máscaras de personagem: placas faciais com silhuetas e detalhes próprios.
+      const mc = CORES_MASCARAS[mi], escuro = 0x17191e;
+      // Máscaras anatômicas: placas achatadas sobre a frente do rosto, sem esfera.
       if (mi === 1) { // Caveira
-        junta(cabecaG,mc,.235,0,.12,-.205);
-        cubo(cabecaG,0x171717,.095,.09,.025,-.09,.17,-.405);
-        cubo(cabecaG,0x171717,.095,.09,.025,.09,.17,-.405);
-        cubo(cabecaG,0x171717,.045,.075,.025,0,.055,-.414);
-        cubo(cabecaG,0xf5edda,.17,.055,.035,0,-.005,-.405);
-        for (const x of [-.105,-.035,.035,.105]) cubo(cabecaG,0x292522,.018,.055,.018,x,-.045,-.424);
-        for (const x of [-.19,.19]) cubo(cabecaG,mc,.055,.13,.07,x,.28,-.19);
+        cubo(cabecaG,mc,.34,.28,.055,0,.105,-.225);
+        cubo(cabecaG,0x171717,.105,.085,.018,-.09,.17,-.258);
+        cubo(cabecaG,0x171717,.105,.085,.018,.09,.17,-.258);
+        cubo(cabecaG,0x171717,.052,.085,.022,0,.075,-.265);
+        cubo(cabecaG,0xf5edda,.20,.065,.035,0,-.025,-.258);
+        for(const x of [-.12,-.06,0,.06,.12]) cubo(cabecaG,0x292522,.014,.05,.012,x,-.03,-.28);
       } else if (mi === 2) { // Oni
-        junta(cabecaG,mc,.235,0,.12,-.205);
-        for (const x of [-.105,.105]) cubo(cabecaG,0x21151b,.09,.065,.025,x,.16,-.407);
-        for (const x of [-.18,.18]) junta(cabecaG,0xe8d0a0,.055,x,.34,-.2);
-        cubo(cabecaG,0xeee0c8,.045,.12,.04,-.13,.015,-.39);
-        cubo(cabecaG,0xeee0c8,.045,.12,.04,.13,.015,-.39);
-        cubo(cabecaG,0x4b1724,.13,.035,.025,0,.015,-.415);
+        cubo(cabecaG,mc,.36,.29,.06,0,.11,-.225);
+        for(const x of [-.10,.10]) cubo(cabecaG,0x21151b,.10,.07,.02,x,.17,-.26);
+        for(const x of [-.19,.19]) { const h=cubo(cabecaG,0xeee0c8,.07,.20,.07,x,.34,-.19); h.rotation.z=x<0?.28:-.28; }
+        cubo(cabecaG,0x4b1724,.15,.045,.025,0,.015,-.27);
+        cubo(cabecaG,0xffe5d0,.045,.075,.025,-.12,.015,-.27);
+        cubo(cabecaG,0xffe5d0,.045,.075,.025,.12,.015,-.27);
       } else if (mi === 3) { // Demônio
-        junta(cabecaG,mc,.235,0,.12,-.205);
-        for (const x of [-.105,.105]) cubo(cabecaG,0xc92a3a,.095,.055,.03,x,.16,-.405);
-        for (const x of [-.18,.18]) cubo(cabecaG,mc,.07,.22,.07,x,.34,-.18);
-        cubo(cabecaG,0x0b0b12,.14,.06,.03,0,.035,-.414);
-        for (const x of [-.09,.09]) cubo(cabecaG,0xd8d2c8,.035,.09,.035,x,-.015,-.405);
-      } else if (mi === 4) { // Predador futurista
-        junta(cabecaG,mc,.235,0,.12,-.205);
-        cubo(cabecaG,0x111923,.31,.105,.035,0,.17,-.405);
-        cubo(cabecaG,0x41d9e8,.22,.025,.025,0,.17,-.43);
-        cubo(cabecaG,0x273b4b,.12,.09,.035,0,.035,-.405);
-        for (const x of [-.18,.18]) cubo(cabecaG,0x9eb5c2,.045,.18,.055,x,.12,-.19);
+        cubo(cabecaG,mc,.35,.28,.06,0,.11,-.225);
+        for(const x of [-.10,.10]) cubo(cabecaG,0xc92a3a,.10,.06,.022,x,.17,-.26);
+        for(const x of [-.19,.19]) { const h=cubo(cabecaG,mc,.075,.24,.075,x,.36,-.18); h.rotation.z=x<0?.32:-.32; }
+        cubo(cabecaG,0x0b0b12,.16,.07,.025,0,.025,-.27);
+        for(const x of [-.09,.09]) cubo(cabecaG,0xd8d2c8,.035,.085,.025,x,-.005,-.28);
+      } else if (mi === 4) { // Predador: visor tecnológico e respirador angular
+        cubo(cabecaG,0x111923,.37,.20,.055,0,.17,-.23);
+        cubo(cabecaG,0x41d9e8,.25,.035,.025,0,.18,-.265);
+        cubo(cabecaG,0x273b4b,.22,.13,.065,0,.035,-.235);
+        for(const x of [-.19,.19]) cubo(cabecaG,0x9eb5c2,.055,.18,.07,x,.10,-.19);
+        for(const x of [-.07,.07]) cubo(cabecaG,0x41d9e8,.025,.075,.02,x,.025,-.28);
       }
     }
   }
