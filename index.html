@@ -666,7 +666,7 @@ function uqTraduzirArvore(root=document.body){
   const trim=original.trim(); if(!trim)continue;
   let translated=null;
   // Mantém emojis/símbolos no início do texto, traduzindo o rótulo que vem depois.
-  const prefixMatch=trim.match(/^[^\\p{L}\\p{N}]+/u);
+  const prefixMatch=trim.match(/^[^\p{L}\p{N}]+/u);
   const visualPrefix=prefixMatch?prefixMatch[0]:'';
   const body=trim.slice(visualPrefix.length);
   for(const [pt,arr] of Object.entries(UQ_TEXTOS)){
