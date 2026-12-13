@@ -2414,7 +2414,7 @@ function atualizarHUD(dt){
     el.classList.toggle('ativo', i===c.atual);
     el.textContent = `${i+1}. ` + (s ? `${ARMAS[s.tipo].nome} ${s.pente}/${s.reserva}` : 'vazio');
   }
-  if (!$('painelMochila').classList.contains('oculto')) atualizarPainelMochila();
+  if (!$('painelMochila').classList.contains('oculto')) { tMochilaRefresh -= dt; if (tMochilaRefresh <= 0) { atualizarPainelMochila(); tMochilaRefresh = .35; } }
   if (c.recarregando > 0) $('aviso').textContent = 'Recarregando ' + c.recarregando.toFixed(1) + 's';
   else if (c.noAr) $('aviso').textContent = `Altura ${Math.ceil(c.pos.y-altura(c.pos.x,c.pos.z))} m · mova para escolher o pouso`;
   else if (tAviso <= 0) $('aviso').textContent = '';
@@ -2435,6 +2435,7 @@ function atualizarHUD(dt){
   });
 }
 
+let tMochilaRefresh = 0;
 function atualizarPainelMochila(){
   const c = jogador; if (!c) return;
   $('mochilaResumo').innerHTML = ['❄ Gelos: '+(c.gelos||0), '💣 Granadas: '+(c.granadas||0), '✚ Kits: '+(c.kits||0), '🛡 Colete: '+(c.colete||0), '⛑ Capacete: '+(c.capacete||0), '🔇 Silenciadores: '+(c.silenciadores||0)].map(x=>'<span>'+x+'</span>').join('');
