@@ -525,12 +525,12 @@ const NIVEL_BOT = [   // um nível por patente: bots erram menos, reagem mais r�
 const DIF = () => cfg.dif === 'auto' ? NIVEL_BOT[Math.min(NIVEL_BOT.length-1, Math.floor(indicePatente(rpAtual()) * NIVEL_BOT.length / PATENTES.length))] : DIFS[difChave()];
 // patentes: pontos mínimos de cada uma
 const PATENTES = [
-  {n:'Bronze I',min:0,cor:'#cd7f32',ic:'🥉'},{n:'Bronze II',min:160,cor:'#c9743a',ic:'🥉'},{n:'Bronze III',min:320,cor:'#b8652f',ic:'🥉'},
-  {n:'Prata I',min:520,cor:'#cfd6de',ic:'🥈'},{n:'Prata II',min:680,cor:'#c2cad3',ic:'🥈'},{n:'Prata III',min:840,cor:'#b4bdc7',ic:'🥈'},
-  {n:'Ouro I',min:1080,cor:'#ffd43b',ic:'🥇'},{n:'Ouro II',min:1260,cor:'#f5c518',ic:'🥇'},{n:'Ouro III',min:1440,cor:'#e0b40f',ic:'🥇'},{n:'Ouro IV',min:1620,cor:'#c9a20a',ic:'🥇'},
-  {n:'Cristal I',min:1900,cor:'#7dd3fc',ic:'🔷'},{n:'Cristal II',min:2100,cor:'#6ec7f5',ic:'🔷'},{n:'Cristal III',min:2300,cor:'#5dbbee',ic:'🔷'},{n:'Cristal IV',min:2500,cor:'#4dAFE8'.replace('A','a'),ic:'🔷'},
-  {n:'Diamante I',min:2840,cor:'#60a5fa',ic:'💎'},{n:'Diamante II',min:3040,cor:'#5499f0',ic:'💎'},{n:'Diamante III',min:3240,cor:'#4a8de6',ic:'💎'},{n:'Diamante IV',min:3440,cor:'#4081dc',ic:'💎'},{n:'Diamante V',min:3640,cor:'#3775d2',ic:'💎'},
-  {n:'Master',min:4000,cor:'#f43f5e',ic:'👑'},{n:'Master I',min:4300,cor:'#e73856',ic:'👑'},{n:'Master II',min:4600,cor:'#d62f4e',ic:'👑'},{n:'Master III',min:5000,cor:'#c42646',ic:'👑'}];
+  {n:'Bronze I',min:0,cor:'#cd7f32',ic:'🥉'},{n:'Bronze II',min:80,cor:'#c9743a',ic:'🥉'},{n:'Bronze III',min:160,cor:'#b8652f',ic:'🥉'},
+  {n:'Prata I',min:260,cor:'#cfd6de',ic:'🥈'},{n:'Prata II',min:340,cor:'#c2cad3',ic:'🥈'},{n:'Prata III',min:420,cor:'#b4bdc7',ic:'🥈'},
+  {n:'Ouro I',min:540,cor:'#ffd43b',ic:'🥇'},{n:'Ouro II',min:630,cor:'#f5c518',ic:'🥇'},{n:'Ouro III',min:720,cor:'#e0b40f',ic:'🥇'},{n:'Ouro IV',min:810,cor:'#c9a20a',ic:'🥇'},
+  {n:'Cristal I',min:950,cor:'#7dd3fc',ic:'🔷'},{n:'Cristal II',min:1050,cor:'#6ec7f5',ic:'🔷'},{n:'Cristal III',min:1150,cor:'#5dbbee',ic:'🔷'},{n:'Cristal IV',min:1250,cor:'#4dAFE8'.replace('A','a'),ic:'🔷'},
+  {n:'Diamante I',min:1420,cor:'#60a5fa',ic:'💎'},{n:'Diamante II',min:1520,cor:'#5499f0',ic:'💎'},{n:'Diamante III',min:1620,cor:'#4a8de6',ic:'💎'},{n:'Diamante IV',min:1720,cor:'#4081dc',ic:'💎'},{n:'Diamante V',min:1820,cor:'#3775d2',ic:'💎'},
+  {n:'Master',min:2000,cor:'#f43f5e',ic:'👑'},{n:'Master I',min:2150,cor:'#e73856',ic:'👑'},{n:'Master II',min:2300,cor:'#d62f4e',ic:'👑'},{n:'Master III',min:2500,cor:'#c42646',ic:'👑'}];
 const indicePatente = pts => { let i = 0; PATENTES.forEach((p,k) => { if (pts >= p.min) i = k; }); return i; };
 const AUTO = PATENTES.map((p,i) => i < 6 ? 'facil' : i < 13 ? 'normal' : 'dificil');   // dificuldade automática por patente
 const difChave = () => cfg.dif === 'auto' ? AUTO[Math.min(indicePatente(rankTrack().rp), AUTO.length-1)] : (DIFS[cfg.dif] ? cfg.dif : 'normal');
