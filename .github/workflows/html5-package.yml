@@ -1,0 +1,37 @@
+name: Build HTML5 package
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/crazygames-preparacao
+    paths:
+      - 'index.html'
+      - 'server.js'
+      - 'scripts/build-html5.mjs'
+      - '.github/workflows/html5-package.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build HTML5 ZIP
+        env:
+          UQ_API_BASE: https://ultima-queda.onrender.com
+        run: node scripts/build-html5.mjs
+      - name: Upload package
+        uses: actions/upload-artifact@v4
+        with:
+          name: ultima-queda-html5
+          path: dist/ultima-queda-html5.zip
+          if-no-files-found: error
+          retention-days: 30
