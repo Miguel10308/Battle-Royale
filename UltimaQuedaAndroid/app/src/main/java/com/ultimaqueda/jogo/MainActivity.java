@@ -5,11 +5,13 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.Gravity;
 import android.view.View;
-import android.view.Window;
 import android.view.WindowManager;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -20,15 +22,31 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 
 /**
- * Inicialização do Última Queda com splash nativa da marca.
- * O jogo continua sendo carregado no WebView, sem alterar seus sistemas.
+ * Aplicativo Android oficial do Última Queda.
+ * Mantém uma abertura nativa enquanto o jogo remoto inicia, inclusive
+ * durante o tempo em que o serviço Render está acordando.
  */
 public class MainActivity extends Activity {
+    private static final String GAME_URL = "https://ultima-queda.onrender.com";
+    private static final long RETRY_DELAY_MS = 2800L;
+
+    private final Handler handler = new Handler(Looper.getMainLooper());
     private WebView web;
     private View splash;
     private ProgressBar progress;
     private TextView status;
-    private boolean paginaPronta = false;
+    private boolean jogoPronto = false;
+    private boolean retryAgendado = false;
+
+    private final Runnable tentarNovamente = new Runnable() {
+        @Override public void run() {
+            retryAgendado = false;
+            if (!jogoPronto && web != null) {
+                status.setText("CONECTANDO AO SERVIDOR...");
+                web.loadUrl(GAME_URL);
+            }
+        }
+    };
 
     @Override
     protected void onCreate(Bundle estado) {
@@ -38,12 +56,13 @@ public class MainActivity extends Activity {
         getWindow().setNavigationBarColor(Color.rgb(7, 13, 24));
 
         FrameLayout root = new FrameLayout(this);
-
         web = new WebView(this);
         web.setBackgroundColor(Color.rgb(11, 20, 40));
+
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
-        s.setDomStorageEnabled(true); // mantém volume, sensibilidade e dados locais
+        s.setDomStorageEnabled(true);
+        s.setDatabaseEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
 
         splash = criarSplash();
@@ -59,8 +78,10 @@ public class MainActivity extends Activity {
             @Override
             public void onProgressChanged(WebView view, int valor) {
                 if (progress != null) progress.setProgress(valor);
-                if (status != null && !paginaPronta) {
-                    status.setText(valor < 100 ? "PREPARANDO SUA PARTIDA  •  " + valor + "%" : "FINALIZANDO...");
+                if (status != null && !jogoPronto && !retryAgendado) {
+                    status.setText(valor < 100
+                            ? "CARREGANDO ÚLTIMA QUEDA  •  " + valor + "%"
+                            : "VERIFICANDO CONEXÃO...");
                 }
             }
         });
@@ -69,25 +90,61 @@ public class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
-                if (!paginaPronta) {
-                    paginaPronta = true;
-                    splash.animate().alpha(0f).setDuration(420).withEndAction(() -> {
-                        if (splash != null) splash.setVisibility(View.GONE);
-                    }).start();
-                }
+                if (!GAME_URL.equals(url) && !url.startsWith(GAME_URL + "/")) return;
+                verificarPaginaDoJogo();
             }
 
             @Override
             public void onReceivedError(WebView view, WebResourceRequest request,
-                                        android.webkit.WebResourceError error) {
+                                        WebResourceError error) {
                 super.onReceivedError(view, request, error);
-                if (request.isForMainFrame() && status != null) {
-                    status.setText("NÃO FOI POSSÍVEL ABRIR O JOGO");
+                if (request.isForMainFrame() && !jogoPronto) {
+                    status.setText("AGUARDANDO O SERVIDOR...");
+                    agendarNovaTentativa();
                 }
             }
         });
 
-        web.loadUrl("file:///android_asset/ultima-queda.html");
+        status.setText("INICIANDO ÚLTIMA QUEDA...");
+        web.loadUrl(GAME_URL);
+    }
+
+    /*
+     * O Render pode apresentar uma página intermediária enquanto o serviço
+     * acorda. Mantemos a tela da marca e tentamos novamente até vir o jogo.
+     */
+    private void verificarPaginaDoJogo() {
+        if (web == null || jogoPronto) return;
+        web.evaluateJavascript(
+                "(function(){var t=(document.body&&document.body.innerText||'').toLowerCase();" +
+                "return /application loading|service waking up|incoming http request|" +
+                "allocating compute resources|preparing instance for initialization/.test(t);" +
+                "})()",
+                resultado -> {
+                    if (jogoPronto || isFinishing()) return;
+                    if ("true".equals(resultado)) {
+                        status.setText("PREPARANDO O SERVIDOR DO JOGO...");
+                        agendarNovaTentativa();
+                    } else {
+                        mostrarJogo();
+                    }
+                });
+    }
+
+    private void agendarNovaTentativa() {
+        if (retryAgendado || jogoPronto) return;
+        retryAgendado = true;
+        handler.postDelayed(tentarNovamente, RETRY_DELAY_MS);
+    }
+
+    private void mostrarJogo() {
+        if (jogoPronto) return;
+        jogoPronto = true;
+        handler.removeCallbacks(tentarNovamente);
+        retryAgendado = false;
+        splash.animate().alpha(0f).setDuration(450).withEndAction(() -> {
+            if (splash != null) splash.setVisibility(View.GONE);
+        }).start();
     }
 
     private View criarSplash() {
@@ -157,8 +214,7 @@ public class MainActivity extends Activity {
         fraseLp.topMargin = dp(9);
         bloco.addView(frase, fraseLp);
 
-        LinearLayout.LayoutParams barraLp = new LinearLayout.LayoutParams(
-                dp(250), dp(5));
+        LinearLayout.LayoutParams barraLp = new LinearLayout.LayoutParams(dp(250), dp(5));
         barraLp.topMargin = dp(34);
         bloco.addView(progress, barraLp);
 
@@ -167,10 +223,9 @@ public class MainActivity extends Activity {
         statusLp.topMargin = dp(12);
         bloco.addView(status, statusLp);
 
-        FrameLayout.LayoutParams centro = new FrameLayout.LayoutParams(
+        fundo.addView(bloco, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT,
-                Gravity.CENTER);
-        fundo.addView(bloco, centro);
+                Gravity.CENTER));
 
         FrameLayout.LayoutParams rodapeLp = new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT,
@@ -194,6 +249,12 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    public void onBackPressed() {
+        if (web != null && web.canGoBack()) web.goBack();
+        else super.onBackPressed();
+    }
+
+    @Override
     protected void onPause() {
         super.onPause();
         if (web != null) { web.onPause(); web.pauseTimers(); }
@@ -207,6 +268,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        handler.removeCallbacksAndMessages(null);
         if (web != null) web.destroy();
         super.onDestroy();
     }
