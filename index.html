@@ -584,7 +584,7 @@ function aplicarIdioma(){
  const set=(id,v)=>{const el=$(id);if(el)el.textContent=v;};
  set('idiomaLabel',trq('idioma')); set('idiomaLabel',trq('idioma'));
  const cfgTitle=document.querySelector('#config h2'); if(cfgTitle)cfgTitle.textContent=trq('config');
- const labels=document.querySelectorAll('#config label span'); if(labels[0])labels[0].textContent=trq('volume'); if(labels[1])labels[1].textContent=trq('sens');
+ const labels=document.querySelectorAll('#config label span'); if(labels[0])labels[0].textContent=trq('idioma'); if(labels[1])labels[1].textContent=trq('volume'); if(labels[2])labels[2].textContent=trq('sens');
  set('bHud',trq('hud')); set('voltar',trq('voltar')); set('sair',trq('sair'));
  set('jogar',trq('jogar')); set('bTreino',trq('treino')); set('bPers',trq('pers')); set('bLoja',trq('loja')); set('bRanked',trq('ranked')); set('bModos',trq('modos')); set('bSocial',trq('social')); set('bPerfil',trq('perfil'));
  const hint=document.querySelector('#lobbyBottom .playHint'); if(hint)hint.textContent=trq('sobrevive');
