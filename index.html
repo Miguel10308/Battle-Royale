@@ -625,20 +625,21 @@ const UQ_TEXTOS = {
  'GELO':['GLOO','GLOO','ग्लू','กำแพงน้ำแข็ง','冰墙','빙벽']
 };
 const UQ_LANGS=['en','es','hi','th','zh','ko'];
-const UQ_TRADUZIDOS=new WeakMap();
+const UQ_TRADUZIDOS=new WeakMap(), UQ_NOS_TRADUZIDOS=new Set();
 function uqTraduzirArvore(root=document.body){
- const lang=cfg.idioma||'pt'; if(lang==='pt')return;
+ const lang=cfg.idioma||'pt';
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
  const nodes=[]; while(walker.nextNode())nodes.push(walker.currentNode);
  for(const node of nodes){
   const original=UQ_TRADUZIDOS.get(node)||node.nodeValue;
+  if(lang==='pt'){if(UQ_TRADUZIDOS.has(node)&&node.nodeValue!==original)node.nodeValue=original;continue;}
   const trim=original.trim(); if(!trim)continue;
   let translated=null;
   for(const [pt,arr] of Object.entries(UQ_TEXTOS)){
    if(trim===pt){translated=arr[UQ_LANGS.indexOf(lang)];break;}
    if(pt.endsWith(' ')&&trim.startsWith(pt)){const idx=UQ_LANGS.indexOf(lang);translated=arr[idx]+trim.slice(pt.length);break;}
   }
-  if(translated&&translated!==trim){UQ_TRADUZIDOS.set(node,original);node.nodeValue=original.replace(trim,translated);}
+  if(translated&&translated!==trim){UQ_TRADUZIDOS.set(node,original);UQ_NOS_TRADUZIDOS.add(node);const desired=original.replace(trim,translated);if(node.nodeValue!==desired)node.nodeValue=desired;}
  }
 }
 let uqObsIdioma=null;
