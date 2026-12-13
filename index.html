@@ -665,9 +665,13 @@ function uqTraduzirArvore(root=document.body){
   }
   const trim=original.trim(); if(!trim)continue;
   let translated=null;
+  // Mantém emojis/símbolos no início do texto, traduzindo o rótulo que vem depois.
+  const prefixMatch=trim.match(/^[^\\p{L}\\p{N}]+/u);
+  const visualPrefix=prefixMatch?prefixMatch[0]:'';
+  const body=trim.slice(visualPrefix.length);
   for(const [pt,arr] of Object.entries(UQ_TEXTOS)){
-   if(trim===pt){translated=arr[UQ_LANGS.indexOf(lang)];break;}
-   if(pt.endsWith(' ')&&trim.startsWith(pt)){const idx=UQ_LANGS.indexOf(lang);translated=arr[idx]+trim.slice(pt.length);break;}
+   if(body===pt){translated=visualPrefix+arr[UQ_LANGS.indexOf(lang)];break;}
+   if(pt.endsWith(' ')&&body.startsWith(pt)){const idx=UQ_LANGS.indexOf(lang);translated=visualPrefix+arr[idx]+body.slice(pt.length);break;}
   }
   if(translated&&translated!==trim){
    const desired=original.replace(trim,translated);
