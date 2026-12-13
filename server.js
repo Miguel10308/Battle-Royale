@@ -32,6 +32,27 @@ const pool = process.env.DATABASE_URL ? new Pool({
 }) : null;
 
 app.disable('x-powered-by');
+
+/* CORS restrito para testar a build HTML5 servida localmente no Android.
+   Somente estas duas origens e portas exatas recebem autorização. */
+const uqLocalTestOrigins = new Set([
+  'http://127.0.0.1:8082',
+  'http://localhost:8082'
+]);
+app.use((req, res, next) => {
+  const origin = req.headers.origin;
+  if (origin && uqLocalTestOrigins.has(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Authorization,Content-Type');
+    res.setHeader('Access-Control-Max-Age', '600');
+  }
+  if (req.method === 'OPTIONS') {
+    return res.sendStatus(origin && uqLocalTestOrigins.has(origin) ? 204 : 403);
+  }
+  next();
+});
 app.use(express.json({ limit: '256kb' }));
 app.use('/peerjs', ExpressPeerServer(server, { proxied: true, debug: false }));
 
