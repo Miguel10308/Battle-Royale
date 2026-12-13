@@ -1404,6 +1404,7 @@ function criarItem(tipo, x, z, extra){
   else if (tipo === 'colete') { cor = 0x69db7c; cubo(g, 0x2f9e44, .5,.55,.22, 0,0,0); cubo(g, 0x1b5e20, .5,.1,.24, 0,.18,0); }
   else if (tipo === 'granada') { const gs=SKINS_GRANADAS[cfg.granada|0]||SKINS_GRANADAS[0]; cor=gs[5]; cubo(g,gs[5],.28,.34,.28,0,0,0); cubo(g,0x495057,.12,.1,.12,0,.22,0); cubo(g,0xffffff,.3,.035,.3,0,.02,0); }
   else if (tipo === 'gelo') { cor=0x9fdcff; cubo(g,0x9fdcff,.42,.72,.42,0,.08,0); cubo(g,0xffffff,.18,.78,.18,0,.1,0); cubo(g,0x4dabf7,.52,.06,.52,0,-.34,0); }
+  else if (tipo === 'silenciador') { cor=0xadb5bd; cubo(g,0x202a35,.18,.22,.55,0,0,0); cubo(g,0x868e96,.2,.04,.1,0,.08,-.22); }
   else { cor = 0x74c0fc; cubo(g, extra===2?0x364fc7:0x868e96, .45,.28,.45, 0,0,0); cubo(g, 0x222222, .47,.08,.47, 0,-.14,0); }
   cubo(g, cor, .8,.03,.8, 0,-.45,0);
   const y = altura(x,z) + .55;
@@ -2311,7 +2312,8 @@ function animar(c, dt){
     (an ? Math.sin(ph)*.18 : Math.sin(T*.9)*.02) + (arm ? .2 : 0), an ? Math.sin(ph)*.05 : Math.sin(T*1.7)*.012 + (ar ? Math.sin(T*1.4)*.05 : 0));
   m.arma.visible = arm;
   const tp = s ? s.tipo : 'fuzil';
-  if (m.tipoArma !== tp) { m.arma.clear(); modeloArma(tp, m.arma); m.tipoArma = tp; if (c === jogador) aplicarSkinArma(m.arma,tp); }
+  if (m.tipoArma !== tp) { m.arma.clear(); modeloArma(tp, m.arma); m.tipoArma = tp; m.silenciadorVisual = null; m.silenciadorMesh = null; if (c === jogador) aplicarSkinArma(m.arma,tp); }
+  if (m.silenciadorVisual !== !!(s && s.silenciador)) { if (m.silenciadorMesh) m.arma.remove(m.silenciadorMesh); m.silenciadorMesh = null; if (s && s.silenciador) { m.silenciadorMesh = new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.34,8), mat(0x171d25)); m.silenciadorMesh.rotation.x = Math.PI/2; m.silenciadorMesh.position.set(0,.045,-.53); m.arma.add(m.silenciadorMesh); } m.silenciadorVisual = !!(s && s.silenciador); }
   m.arma.position.set(.3, .41, -.5 + rc*.07); m.arma.rotation.set(rc*.05, 0, 0);
   const [dR, dL] = m.bracos, [eR, eL] = m.cotovelos, [pR, pL] = m.pulsos;
   pR.rotation.x = pL.rotation.x = 0;
