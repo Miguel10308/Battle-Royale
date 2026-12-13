@@ -800,14 +800,14 @@ const TITULO = n => n < 5 ? 'Novato' : n < 10 ? 'Paraquedista' : n < 20 ? 'Caça
 const PASSE = t => t % 5 === 0 ? {bau:1, txt:'📦'} : {moedas:15 + t*3, txt:'🪙' + (15 + t*3)};
 let bauMsg = '';
 const RARN = ['Comum','Raro','Épico','Lendário'], RARC = ['#adb5bd','#4dabf7','#b366ff','#ffa94d'];
-const rar = p => p >= 5000 ? 3 : p >= 2500 ? 2 : p >= 1500 ? 1 : 0;   // faixas atualizadas de preço
+const rar = (p, k) => k === 'traje' ? (p >= 12000 ? 3 : p >= 8000 ? 2 : p >= 5000 ? 1 : 0) : (p >= 5000 ? 3 : p >= 3500 ? 2 : p >= 2000 ? 1 : 0); // raridade considera peça ou conjunto
 const CATS = () => ({roupa:['Cor de roupa','👕',ROUPAS], cabelo:['Cor de cabelo','💇',CABELOS], estilo:['Estilo de cabelo','💇',ESTILOS], traje:['Traje','🧥',TRAJES], pq:['Paraquedas','🪂',PQS], prancha:['Prancha','🏄',PRANCHAS], tr:['Traçante','✨',TRS], armas:['Skins de armas','🔫',SKINS_ARMAS], gelo:['Paredes de gelo','❄',SKINS_GELO], granada:['Skins de granadas','💣',SKINS_GRANADAS], emote:['Emotes','💬',EMOTE_NOMES]});
 let drop = null;
 function bauAbrir(){
   if (prog.bau < 1) return '';
   prog.bau--;
   const sorte = Math.random(), alvo = sorte < .04 ? 3 : sorte < .15 ? 2 : sorte < .40 ? 1 : 0, C = CATS(), lock = [];   // 60% comum · 25% raro · 11% épico · 4% lendário
-  for (const k in C) for (let i = 0; i < C[k][2].length; i++) if (!tem(k, i)) lock.push({k, i, r:rar(PRECO[k](i))});
+  for (const k in C) for (let i = 0; i < C[k][2].length; i++) if (!tem(k, i)) lock.push({k, i, r:rar(PRECO[k](i), k)});
   let achou = null;
   if (lock.length && Math.random() > .3) for (let r = alvo; r >= 0 && !achou; r--) { const pool = lock.filter(x => x.r === r); if (pool.length) achou = sorteio(pool); }
   if (achou) {
@@ -901,9 +901,11 @@ const PALETAS_SKIN = [
 const PADROES_SKIN = ['hex','zigzag','escamas','galaxia','onda','raio','caveira','losango','espiral','estrela','flor','chama','lua','coracao','coroa'];
 const criarColecao = (prefixo, precoBase) => PALETAS_SKIN.map((v,i)=>[v[0]+' '+prefixo, PADROES_SKIN[i%PADROES_SKIN.length], v[1], v[2], i===0?precoBase:precoBase + (i%5)*15 + Math.floor(i/5)*10, parseInt(v[2].slice(1),16)]);
 const SKINS_ARMAS = criarColecao('Arsenal',180), SKINS_GELO = criarColecao('Parede de Gelo',130), SKINS_GRANADAS = criarColecao('Granada',110);
-const precoAtualizado = p => p <= 0 ? 0 : p > 200 ? 7000 : p > 120 ? 4000 : p > 70 ? 2000 : 1000;
+const precoAtualizado = p => p <= 0 ? 0 : p > 200 ? 5000 : p > 120 ? 3500 : p > 70 ? 2000 : 1000;
 for (const lista of [PQS, PRANCHAS, TRS, SKINS_ARMAS, SKINS_GELO, SKINS_GRANADAS]) for (const item of lista) item[4] = precoAtualizado(item[4]);
 for (const k of KS) { const anterior = PRECO[k]; PRECO[k] = i => precoAtualizado(anterior(i)); }
+// Trajes são conjuntos completos: cada compra libera o visual inteiro.
+PRECO.traje = i => i <= 0 ? 0 : i <= 3 ? 3000 : i <= 6 ? 5000 : i <= 8 ? 8000 : 12000;
 PRECO.pq = i => PQS[i][4]; PRECO.prancha = i => PRANCHAS[i][4]; PRECO.tr = i => TRS[i][4];
 PRECO.armas = i => SKINS_ARMAS[i][4]; PRECO.gelo = i => SKINS_GELO[i][4]; PRECO.granada = i => SKINS_GRANADA[i][4];
 for (const k of ['armas','gelo','granada']) prog.desb[k] = prog.desb[k] || [];
